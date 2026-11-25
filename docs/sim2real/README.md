@@ -26,6 +26,13 @@ First tests of the standing policy on the real robot. Introduces the scripted `d
 - The static stiffness measured in MIT is 1.7 to 1.9 times the commanded kp, a direct sim-to-real gap to confirm with a known mass.
 - It also explains, from Nathann's thesis, why the stack uses MIT (bandwidth 6 Hz against 1.9 Hz in servo mode, and a law that matches MuJoCo), and whether SET_POS could work (standing probably, running no). It ends with next steps and a message to CubeMars.
 
+**[`DASH01_journal_2026-11-25.md`](DASH01_journal_2026-11-25.md): free-cam bench. The oscillation lives in the drives' force-control (MIT) path.**
+- On one AKE90-8 detached from the leg (left cam), `mit_bench` reproduces the oscillation with the same acoustic lines as the standing robot (about 700 Hz with harmonics, about 7.1 kHz): the leg mechanics are not the cause.
+- **Once started, the oscillation continues under MIT frames with kp = kd = 0, and stops within one feedback frame when SET_CURRENT 0 is sent.** Servo modes (SET_POS, SET_CURRENT, SET_RPM) never oscillated. To stop it, send SET_CURRENT 0 (LIMP), not a zero-gain MIT frame.
+- It needs a disturbance to start (press, turning by hand, a moving rotor). kd = 5 makes it start every time; kd ≤ 0.5 never did.
+- Also: what the CubeMars manual says (MIT block diagram, AKE90-8 ranges and Kt), the drive gains read with the CubeMars tool (the 2026-11-24 left/right gains came from the `DRIVE_GAINS` constant, not from the drives), and the kp factor of about 1.85 (legs) and 4 (hip rolls), consistent with the firmware using kp·err as a current.
+- Next: write to CubeMars, run the same bench on a thigh and a hip roll, a LIMP guard in the daemon, and evaluate an impedance law sent as SET_CURRENT instead of MIT.
+
 **[`DASH01_tuto_retest_CubeMars.md`](DASH01_tuto_retest_CubeMars.md): step-by-step procedure for the next session.**
 Record the six drives' configuration and firmware with the CubeMars tool, then run a reference "press test" (suspended, MIT hold). Change one setting on one board at a time and retest after each change. Once the press test passes, validate standing (SET_POS, MIT hold, frozen runs D and B) and analyse the logs. Includes the safety rules and the sheets to fill in.
 

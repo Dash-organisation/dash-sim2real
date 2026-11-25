@@ -1,0 +1,405 @@
+nemo@running:~/running_robot/robot $ ../.venv/bin/python tools/mit_bench.py --channel can1 --id 105 --phase A
+mit_bench phase A  channel can1 id 105
+SYNC (always first): alignment: one sharp tap on the cam (audio + Iq peak)
+step      s  command                                          operator
+A0        5  SET_CURRENT 0                                    5 s still
+             -> measurement noise floor
+             speed limit 3.0 rad/s (4813 ERPM)
+A1       15  SET_POS at the measured position                 5 s still + 10 s press
+             -> servo reference (should be quiet)
+             speed limit 3.0 rad/s (4813 ERPM)
+A2a       5  MIT kp 0 kd 0, target = measured position        5 s still
+             -> MIT engaged, null law: oscillation with no current? (H1)
+             speed limit 3.0 rad/s (4813 ERPM)
+A2b       5  MIT kp 0.1 kd 0.1, target = measured position    5 s still
+             -> reproduces 2026-11-24
+             speed limit 3.0 rad/s (4813 ERPM)
+A2c      15  MIT kp 5 kd 0.5, target = measured position      5 s still + 10 s press
+             speed limit 3.0 rad/s (4813 ERPM)
+A2d      15  MIT kp 50 kd 1, target = measured position       5 s still + 10 s press
+             -> the 2026-11-24 press-test setting
+             speed limit 3.0 rad/s (4813 ERPM)
+A2e      15  MIT kp 50 kd 0.1, target = measured position     5 s still + 10 s press
+             -> effect of kd
+             speed limit 3.0 rad/s (4813 ERPM)
+A2f      15  MIT kp 50 kd 5, target = measured position       5 s still + 10 s press
+             -> effect of kd
+             speed limit 3.0 rad/s (4813 ERPM)
+A2g      15  MIT kp 200 kd 1, target = measured position      5 s still + 10 s press
+             -> the policy's max effort
+             speed limit 3.0 rad/s (4813 ERPM)
+A3a      10  MIT kp 0 kd 1, target = measured position        10 s turn
+             -> kd term alone, moving
+             speed limit 3.0 rad/s (4813 ERPM)
+A3b      10  MIT kp 0 kd 5, target = measured position        10 s turn
+             -> kd term alone, moving
+             speed limit 3.0 rad/s (4813 ERPM)
+A4a       5  MIT kp 0 kd 1 v_des +1 rad/s, target = measured position 5 s still
+             -> MIT in slow rotation
+             speed limit 3.0 rad/s (4813 ERPM)
+A4b       5  SET_RPM +1604 ERPM (~+1.00 rad/s output)         5 s still
+             -> same speed in servo (reference)
+             speed limit 3.0 rad/s (4813 ERPM)
+total ~190 s (3.2 min) including pauses and releases
+
+Check: cam NOT linked to the leg, daemon stopped, battery 50-51 V, charger off, E-STOP in reach, phone RECORDING 20 cm from the cam.
+Type 'go' to start: go
+[   0.000 s | 17:31:24.032] preflight
+[   0.502 s | 17:31:24.533] preflight_ok rx_hz=200.0 pos_deg=-222.3 temp=42 err=0
+[   0.502 s | 17:31:24.533] release why=session start
+
+==============================================================================
+NEXT: SYNC  (5 s)  SET_CURRENT 0
+      alignment: one sharp tap on the cam (audio + Iq peak)
+        tap: 5 s  TAP the cam ONCE, sharply, when told
+      say the step id aloud for the recording
+==============================================================================
+   starts in 3 ...
+   starts in 2 ...
+   starts in 1 ...
+[   4.704 s | 17:31:28.736] step_start step=SYNC cmd=SET_CURRENT 0 pos0_deg=-222.3
+[   4.704 s | 17:31:28.736] sub_start step=SYNC sub=tap
+  SYNC  5s  attends                    pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   42 C
+  SYNC  4s  attends                    pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   42 C
+  SYNC  3s  TAPE MAINTENANT (une fois) pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   42 C
+  SYNC  2s  attends                    pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   42 C
+  SYNC  1s  attends                    pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   42 C
+[   9.705 s | 17:31:33.736] step_end step=SYNC outcome=ok
+[   9.705 s | 17:31:33.737] release why=ok
+
+==============================================================================
+NEXT: A0  (5 s)  SET_CURRENT 0
+      measurement noise floor
+      still: 5 s  hands off
+      say the step id aloud for the recording
+==============================================================================
+   starts in 3 ...
+   starts in 2 ...
+   starts in 1 ...
+[  13.909 s | 17:31:37.940] step_start step=A0 cmd=SET_CURRENT 0 pos0_deg=-222.3
+[  13.909 s | 17:31:37.941] sub_start step=A0 sub=still
+    A0  5s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   42 C
+    A0  4s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   42 C
+    A0  3s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   42 C
+    A0  2s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   42 C
+    A0  1s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   42 C
+[  18.910 s | 17:31:42.941] step_end step=A0 outcome=ok
+[  18.910 s | 17:31:42.941] release why=ok
+
+==============================================================================
+NEXT: A1  (15 s)  SET_POS at the measured position
+      servo reference (should be quiet)
+      still: 5 s  hands off
+      press: 10 s  press on the cam by hand, progressively, then release
+      say the step id aloud for the recording
+==============================================================================
+   starts in 3 ...
+   starts in 2 ...
+   starts in 1 ...
+[  23.114 s | 17:31:47.145] step_start step=A1 cmd=SET_POS at the measured position pos0_deg=-222.3
+[  23.114 s | 17:31:47.146] sub_start step=A1 sub=still
+    A1  5s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   42 C
+    A1  4s  ne touche pas              pos   -222.2  v  +0.00 rad/s (pos  +0.00)  Iq  +0.62 A   42 C
+    A1  3s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.67 A   42 C
+    A1  2s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  -0.00)  Iq  +0.62 A   42 C
+    A1  1s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.64 A   42 C
+[  28.114 s | 17:31:52.146] sub_start step=A1 sub=press
+    A1 10s  APPUIE PROGRESSIVEMENT     pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.64 A   42 C
+    A1  9s  APPUIE PROGRESSIVEMENT     pos   -222.3  v  +0.00 rad/s (pos  -0.00)  Iq  +0.64 A   42 C
+    A1  8s  APPUIE PROGRESSIVEMENT     pos   -222.2  v  +0.00 rad/s (pos  +0.00)  Iq  +0.28 A   42 C
+    A1  7s  APPUIE PROGRESSIVEMENT     pos   -222.2  v  +0.00 rad/s (pos  +0.00)  Iq  -1.71 A   42 C
+    A1  6s  APPUIE PROGRESSIVEMENT     pos   -222.2  v  +0.00 rad/s (pos  +0.00)  Iq  -3.24 A   42 C
+    A1  5s  APPUIE PROGRESSIVEMENT     pos   -222.2  v  +0.00 rad/s (pos  +0.00)  Iq  -3.90 A   42 C
+    A1  4s  APPUIE PROGRESSIVEMENT     pos   -222.2  v  +0.00 rad/s (pos  +0.00)  Iq  -4.27 A   42 C
+    A1  3s  RELÂCHE                    pos   -222.4  v  +0.00 rad/s (pos  -0.00)  Iq  -0.79 A   42 C
+    A1  2s  RELÂCHE                    pos   -222.2  v  -0.01 rad/s (pos  +0.00)  Iq  -1.87 A   42 C
+    A1  1s  RELÂCHE                    pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.53 A   42 C
+[  38.115 s | 17:32:02.146] step_end step=A1 outcome=ok
+[  38.115 s | 17:32:02.147] release why=ok
+
+==============================================================================
+NEXT: A2a  (5 s)  MIT kp 0 kd 0, target = measured position
+      MIT engaged, null law: oscillation with no current? (H1)
+      still: 5 s  hands off
+      say the step id aloud for the recording
+==============================================================================
+   starts in 3 ...
+   starts in 2 ...
+   starts in 1 ...
+[  42.319 s | 17:32:06.350] step_start step=A2a cmd=MIT kp 0 kd 0, target = measured position pos0_deg=-222.3
+[  42.319 s | 17:32:06.351] sub_start step=A2a sub=still
+   A2a  5s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   43 C
+   A2a  4s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   43 C
+   A2a  3s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.02 A   43 C
+   A2a  2s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  -0.06 A   43 C
+   A2a  1s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.03 A   43 C
+[  47.319 s | 17:32:11.351] step_end step=A2a outcome=ok
+[  47.320 s | 17:32:11.351] release why=ok
+
+==============================================================================
+NEXT: A2b  (5 s)  MIT kp 0.1 kd 0.1, target = measured position
+      reproduces 2026-11-24
+      still: 5 s  hands off
+      say the step id aloud for the recording
+==============================================================================
+   starts in 3 ...
+   starts in 2 ...
+   starts in 1 ...
+[  51.522 s | 17:32:15.554] step_start step=A2b cmd=MIT kp 0.1 kd 0.1, target = measured position pos0_deg=-222.3
+[  51.522 s | 17:32:15.554] sub_start step=A2b sub=still
+   A2b  5s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   43 C
+   A2b  4s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.07 A   43 C
+   A2b  3s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   43 C
+   A2b  2s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.04 A   43 C
+   A2b  1s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  -0.01 A   43 C
+[  56.523 s | 17:32:20.554] step_end step=A2b outcome=ok
+[  56.523 s | 17:32:20.555] release why=ok
+
+==============================================================================
+NEXT: A2c  (15 s)  MIT kp 5 kd 0.5, target = measured position
+      still: 5 s  hands off
+      press: 10 s  press on the cam by hand, progressively, then release
+      say the step id aloud for the recording
+==============================================================================
+   starts in 3 ...
+   starts in 2 ...
+   starts in 1 ...
+[  60.726 s | 17:32:24.758] step_start step=A2c cmd=MIT kp 5 kd 0.5, target = measured position pos0_deg=-222.3
+[  60.727 s | 17:32:24.758] sub_start step=A2c sub=still
+   A2c  5s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   43 C
+   A2c  4s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  -0.03 A   43 C
+   A2c  3s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.04 A   43 C
+   A2c  2s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.03 A   43 C
+   A2c  1s  ne touche pas              pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.01 A   43 C
+[  65.727 s | 17:32:29.758] sub_start step=A2c sub=press
+   A2c 10s  APPUIE PROGRESSIVEMENT     pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   43 C
+   A2c  9s  APPUIE PROGRESSIVEMENT     pos   -222.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.03 A   43 C
+   A2c  8s  APPUIE PROGRESSIVEMENT     pos   -221.0  v  +0.00 rad/s (pos  +0.05)  Iq  -0.09 A   43 C
+   A2c  7s  APPUIE PROGRESSIVEMENT     pos   -214.5  v  +0.00 rad/s (pos  +0.17)  Iq  -0.64 A   43 C
+   A2c  6s  APPUIE PROGRESSIVEMENT     pos   -208.1  v  +0.00 rad/s (pos  +0.09)  Iq  -1.17 A   43 C
+   A2c  5s  APPUIE PROGRESSIVEMENT     pos   -198.9  v  -0.03 rad/s (pos  +0.04)  Iq  -1.88 A   43 C
+   A2c  4s  APPUIE PROGRESSIVEMENT     pos   -219.8  v  +0.00 rad/s (pos  -0.02)  Iq  -0.15 A   43 C
+   A2c  3s  RELÂCHE                    pos   -210.6  v  +0.31 rad/s (pos  +0.32)  Iq  -1.07 A   43 C
+   A2c  2s  RELÂCHE                    pos   -209.4  v  -1.71 rad/s (pos  -0.05)  Iq  -0.26 A   43 C
+   A2c  1s  RELÂCHE                    pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  -0.17 A   43 C
+[  75.727 s | 17:32:39.759] step_end step=A2c outcome=ok
+[  75.728 s | 17:32:39.759] release why=ok
+
+==============================================================================
+NEXT: A2d  (15 s)  MIT kp 50 kd 1, target = measured position
+      the 2026-11-24 press-test setting
+      still: 5 s  hands off
+      press: 10 s  press on the cam by hand, progressively, then release
+      say the step id aloud for the recording
+==============================================================================
+   starts in 3 ...
+   starts in 2 ...
+   starts in 1 ...
+[  79.931 s | 17:32:43.962] step_start step=A2d cmd=MIT kp 50 kd 1, target = measured position pos0_deg=-219.70000000000002
+[  79.931 s | 17:32:43.963] sub_start step=A2d sub=still
+   A2d  5s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   44 C
+   A2d  4s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.07 A   44 C
+   A2d  3s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.04 A   44 C
+   A2d  2s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.07 A   44 C
+   A2d  1s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.10 A   44 C
+[  84.932 s | 17:32:48.963] sub_start step=A2d sub=press
+   A2d 10s  APPUIE PROGRESSIVEMENT     pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.03 A   44 C
+   A2d  9s  APPUIE PROGRESSIVEMENT     pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.07 A   44 C
+   A2d  8s  APPUIE PROGRESSIVEMENT     pos   -220.9  v  -0.25 rad/s (pos  -0.04)  Iq  +1.33 A   44 C
+   A2d  7s  APPUIE PROGRESSIVEMENT     pos   -222.0  v  +0.00 rad/s (pos  -0.01)  Iq  +2.05 A   44 C
+   A2d  6s  APPUIE PROGRESSIVEMENT     pos   -222.4  v  +0.00 rad/s (pos  -0.01)  Iq  +2.41 A   44 C
+   A2d  5s  APPUIE PROGRESSIVEMENT     pos   -222.5  v  +0.00 rad/s (pos  +0.00)  Iq  +2.53 A   44 C
+   A2d  4s  APPUIE PROGRESSIVEMENT     pos   -223.2  v  +0.00 rad/s (pos  -0.00)  Iq  +3.14 A   44 C
+   A2d  3s  RELÂCHE                    pos   -223.2  v  +0.00 rad/s (pos  +0.00)  Iq  +3.04 A   44 C
+   A2d  2s  RELÂCHE                    pos   -219.7  v  +0.00 rad/s (pos  +0.08)  Iq  +0.02 A   44 C
+   A2d  1s  RELÂCHE                    pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  -0.04 A   44 C
+[  94.932 s | 17:32:58.964] step_end step=A2d outcome=ok
+[  94.932 s | 17:32:58.964] release why=ok
+
+==============================================================================
+NEXT: A2e  (15 s)  MIT kp 50 kd 0.1, target = measured position
+      effect of kd
+      still: 5 s  hands off
+      press: 10 s  press on the cam by hand, progressively, then release
+      say the step id aloud for the recording
+==============================================================================
+   starts in 3 ...
+   starts in 2 ...
+   starts in 1 ...
+[  99.136 s | 17:33:03.167] step_start step=A2e cmd=MIT kp 50 kd 0.1, target = measured position pos0_deg=-219.70000000000002
+[  99.136 s | 17:33:03.167] sub_start step=A2e sub=still
+   A2e  5s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   44 C
+   A2e  4s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.05 A   44 C
+   A2e  3s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  -0.02 A   44 C
+   A2e  2s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.12 A   44 C
+   A2e  1s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.03 A   44 C
+[ 104.136 s | 17:33:08.168] sub_start step=A2e sub=press
+   A2e 10s  APPUIE PROGRESSIVEMENT     pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   44 C
+   A2e  9s  APPUIE PROGRESSIVEMENT     pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.06 A   44 C
+   A2e  8s  APPUIE PROGRESSIVEMENT     pos   -222.3  v  +0.00 rad/s (pos  -0.02)  Iq  +2.30 A   44 C
+   A2e  7s  APPUIE PROGRESSIVEMENT     pos   -223.1  v  -0.02 rad/s (pos  -0.03)  Iq  +3.05 A   44 C
+   A2e  6s  APPUIE PROGRESSIVEMENT     pos   -223.7  v  +0.00 rad/s (pos  -0.01)  Iq  +4.34 A   44 C
+   A2e  5s  APPUIE PROGRESSIVEMENT     pos   -223.8  v  +0.00 rad/s (pos  -0.00)  Iq  +3.10 A   44 C
+   A2e  4s  APPUIE PROGRESSIVEMENT     pos   -223.8  v  +0.00 rad/s (pos  +0.00)  Iq  +3.57 A   44 C
+   A2e  3s  RELÂCHE                    pos   -223.8  v  +0.00 rad/s (pos  +0.00)  Iq  +3.33 A   44 C
+   A2e  2s  RELÂCHE                    pos   -219.7  v  +0.00 rad/s (pos  +0.15)  Iq  +0.06 A   44 C
+   A2e  1s  RELÂCHE                    pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.02 A   44 C
+[ 114.137 s | 17:33:18.169] step_end step=A2e outcome=ok
+[ 114.137 s | 17:33:18.169] release why=ok
+
+==============================================================================
+NEXT: A2f  (15 s)  MIT kp 50 kd 5, target = measured position
+      effect of kd
+      still: 5 s  hands off
+      press: 10 s  press on the cam by hand, progressively, then release
+      say the step id aloud for the recording
+==============================================================================
+   starts in 3 ...
+   starts in 2 ...
+   starts in 1 ...
+[ 118.340 s | 17:33:22.372] step_start step=A2f cmd=MIT kp 50 kd 5, target = measured position pos0_deg=-219.70000000000002
+[ 118.341 s | 17:33:22.372] sub_start step=A2f sub=still
+   A2f  5s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   45 C
+   A2f  4s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.01 A   45 C
+   A2f  3s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.09 A   45 C
+   A2f  2s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  -0.01 A   45 C
+   A2f  1s  ne touche pas              pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.12 A   45 C
+[ 123.341 s | 17:33:27.373] sub_start step=A2f sub=press
+   A2f 10s  APPUIE PROGRESSIVEMENT     pos   -219.7  v  +0.00 rad/s (pos  +0.00)  Iq  +0.05 A   45 C
+   A2f  9s  APPUIE PROGRESSIVEMENT     pos   -220.1  v  -0.02 rad/s (pos  -0.01)  Iq  +0.54 A   45 C
+   A2f  8s  APPUIE PROGRESSIVEMENT     pos   -222.1  v  -0.01 rad/s (pos  -0.00)  Iq  -1.05 A   45 C
+[ 126.046 s | 17:33:30.078] step_end step=A2f outcome=abort:current
+[ 126.046 s | 17:33:30.078] release why=abort:current
+
+==============================================================================
+NEXT: A2g  (15 s)  MIT kp 200 kd 1, target = measured position
+      the policy's max effort
+      still: 5 s  hands off
+      press: 10 s  press on the cam by hand, progressively, then release
+      say the step id aloud for the recording
+==============================================================================
+   starts in 3 ...
+   starts in 2 ...
+   starts in 1 ...
+[ 130.250 s | 17:33:34.282] step_start step=A2g cmd=MIT kp 200 kd 1, target = measured position pos0_deg=-218.4
+[ 130.250 s | 17:33:34.282] sub_start step=A2g sub=still
+   A2g  5s  ne touche pas              pos   -218.4  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   45 C
+   A2g  4s  ne touche pas              pos   -218.4  v  +0.00 rad/s (pos  +0.00)  Iq  +0.07 A   45 C
+   A2g  3s  ne touche pas              pos   -218.4  v  +0.00 rad/s (pos  +0.00)  Iq  +0.07 A   45 C
+   A2g  2s  ne touche pas              pos   -218.4  v  +0.00 rad/s (pos  +0.00)  Iq  +0.09 A   45 C
+   A2g  1s  ne touche pas              pos   -218.4  v  +0.00 rad/s (pos  +0.00)  Iq  +0.05 A   45 C
+[ 135.251 s | 17:33:39.282] sub_start step=A2g sub=press
+   A2g 10s  APPUIE PROGRESSIVEMENT     pos   -218.4  v  +0.00 rad/s (pos  +0.00)  Iq  +0.14 A   45 C
+   A2g  9s  APPUIE PROGRESSIVEMENT     pos   -218.6  v  -0.01 rad/s (pos  -0.01)  Iq  +0.76 A   45 C
+   A2g  8s  APPUIE PROGRESSIVEMENT     pos   -218.9  v  +0.00 rad/s (pos  +0.00)  Iq  +2.11 A   45 C
+   A2g  7s  APPUIE PROGRESSIVEMENT     pos   -219.2  v  +0.00 rad/s (pos  -0.00)  Iq  +2.93 A   45 C
+   A2g  6s  APPUIE PROGRESSIVEMENT     pos   -219.3  v  +0.00 rad/s (pos  +0.00)  Iq  +3.42 A   45 C
+   A2g  5s  APPUIE PROGRESSIVEMENT     pos   -218.5  v  +0.00 rad/s (pos  +0.00)  Iq  +0.54 A   45 C
+   A2g  4s  APPUIE PROGRESSIVEMENT     pos   -219.3  v  +0.00 rad/s (pos  -0.01)  Iq  +3.57 A   45 C
+   A2g  3s  RELÂCHE                    pos   -219.3  v  +0.00 rad/s (pos  +0.00)  Iq  +2.79 A   45 C
+   A2g  2s  RELÂCHE                    pos   -218.5  v  +0.00 rad/s (pos  +0.03)  Iq  +0.51 A   45 C
+   A2g  1s  RELÂCHE                    pos   -218.5  v  +0.00 rad/s (pos  +0.00)  Iq  +0.51 A   45 C
+[ 145.251 s | 17:33:49.283] step_end step=A2g outcome=ok
+[ 145.252 s | 17:33:49.283] release why=ok
+
+==============================================================================
+NEXT: A3a  (10 s)  MIT kp 0 kd 1, target = measured position
+      kd term alone, moving
+       turn: 10 s  turn the cam slowly by hand, both ways
+      say the step id aloud for the recording
+==============================================================================
+   starts in 3 ...
+   starts in 2 ...
+   starts in 1 ...
+[ 149.455 s | 17:33:53.486] step_start step=A3a cmd=MIT kp 0 kd 1, target = measured position pos0_deg=-218.5
+[ 149.455 s | 17:33:53.487] sub_start step=A3a sub=turn
+   A3a 10s  fais tourner lentement     pos   -218.5  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   45 C
+   A3a  9s  fais tourner lentement     pos   -218.5  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   45 C
+   A3a  8s  fais tourner lentement     pos   -218.5  v  +0.00 rad/s (pos  +0.00)  Iq  +0.01 A   45 C
+   A3a  7s  fais tourner lentement     pos   -204.0  v  +0.62 rad/s (pos  +0.49)  Iq  -0.63 A   45 C
+   A3a  6s  fais tourner lentement     pos   -170.9  v  +0.45 rad/s (pos  +0.48)  Iq  -0.44 A   45 C
+   A3a  5s  fais tourner lentement     pos   -141.9  v  +0.69 rad/s (pos  +0.51)  Iq  -0.63 A   45 C
+   A3a  4s  fais tourner lentement     pos   -115.2  v  +0.51 rad/s (pos  +0.48)  Iq  -0.56 A   45 C
+   A3a  3s  fais tourner lentement     pos    -83.0  v  +0.39 rad/s (pos  +0.52)  Iq  -0.41 A   45 C
+   A3a  2s  fais tourner lentement     pos    -75.3  v  +0.00 rad/s (pos  +0.00)  Iq  +0.01 A   45 C
+   A3a  1s  fais tourner lentement     pos    -58.1  v  +0.57 rad/s (pos  +0.57)  Iq  -0.51 A   45 C
+[ 159.455 s | 17:34:03.487] step_end step=A3a outcome=ok
+[ 159.456 s | 17:34:03.487] release why=ok
+
+==============================================================================
+NEXT: A3b  (10 s)  MIT kp 0 kd 5, target = measured position
+      kd term alone, moving
+       turn: 10 s  turn the cam slowly by hand, both ways
+      say the step id aloud for the recording
+==============================================================================
+   starts in 3 ...
+   starts in 2 ...
+   starts in 1 ...
+[ 163.660 s | 17:34:07.691] step_start step=A3b cmd=MIT kp 0 kd 5, target = measured position pos0_deg=123.10000000000001
+[ 163.660 s | 17:34:07.691] sub_start step=A3b sub=turn
+   A3b 10s  fais tourner lentement     pos   +123.1  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   45 C
+   A3b  9s  fais tourner lentement     pos   +123.1  v  +0.00 rad/s (pos  +0.00)  Iq  +0.07 A   45 C
+   A3b  8s  fais tourner lentement     pos   +124.6  v  +0.15 rad/s (pos  +0.05)  Iq  -0.88 A   45 C
+   A3b  7s  fais tourner lentement     pos   +138.6  v  +0.28 rad/s (pos  +0.26)  Iq  -1.33 A   46 C
+   A3b  6s  fais tourner lentement     pos   +147.5  v  +0.29 rad/s (pos  +0.16)  Iq  -1.52 A   46 C
+   A3b  5s  fais tourner lentement     pos   +164.6  v  -0.02 rad/s (pos  +0.27)  Iq  -0.99 A   46 C
+   A3b  4s  fais tourner lentement     pos   +164.4  v  +0.03 rad/s (pos  -0.00)  Iq  +0.99 A   46 C
+   A3b  3s  fais tourner lentement     pos   +164.4  v  -0.02 rad/s (pos  +0.00)  Iq  +0.46 A   46 C
+   A3b  2s  fais tourner lentement     pos   +164.4  v  -0.01 rad/s (pos  +0.00)  Iq  +0.24 A   46 C
+[ 172.041 s | 17:34:16.073] step_end step=A3b outcome=runaway trigger=iq_std iq_mean=0.282
+[ 172.042 s | 17:34:16.073] release why=runaway
+
+==============================================================================
+NEXT: A4a  (5 s)  MIT kp 0 kd 1 v_des +1 rad/s, target = measured position
+      MIT in slow rotation
+      still: 5 s  hands off
+      say the step id aloud for the recording
+==============================================================================
+   starts in 3 ...
+   starts in 2 ...
+   starts in 1 ...
+[ 176.245 s | 17:34:20.276] step_start step=A4a cmd=MIT kp 0 kd 1 v_des +1 rad/s, target = measured position pos0_deg=113.5
+[ 176.245 s | 17:34:20.276] sub_start step=A4a sub=still
+   A4a  5s  ne touche pas              pos   +113.5  v  +0.00 rad/s (pos  +0.00)  Iq  +0.00 A   46 C
+   A4a  4s  ne touche pas              pos   +144.1  v  +0.65 rad/s (pos  +0.61)  Iq  +0.33 A   46 C
+   A4a  3s  ne touche pas              pos   +176.1  v  +0.60 rad/s (pos  +0.54)  Iq  +0.41 A   46 C
+   A4a  2s  ne touche pas              pos   +212.2  v  +0.63 rad/s (pos  +0.59)  Iq  +0.45 A   46 C
+   A4a  1s  ne touche pas              pos   +248.3  v  +0.41 rad/s (pos  +0.67)  Iq  +0.64 A   46 C
+[ 181.245 s | 17:34:25.277] step_end step=A4a outcome=ok
+[ 181.246 s | 17:34:25.277] release why=ok
+
+==============================================================================
+NEXT: A4b  (5 s)  SET_RPM +1604 ERPM (~+1.00 rad/s output)
+      same speed in servo (reference)
+      still: 5 s  hands off
+      say the step id aloud for the recording
+==============================================================================
+   starts in 3 ...
+   starts in 2 ...
+   starts in 1 ...
+[ 185.449 s | 17:34:29.481] step_start step=A4b cmd=SET_RPM +1604 ERPM (~+1.00 rad/s output) pos0_deg=449.90000000000003
+[ 185.450 s | 17:34:29.481] sub_start step=A4b sub=still
+   A4b  5s  ne touche pas              pos   +449.9  v  +0.00 rad/s (pos  +0.90)  Iq  +0.00 A   46 C
+[ 185.846 s | 17:34:29.877] step_end step=A4b outcome=abort:current
+[ 185.846 s | 17:34:29.878] release why=abort:current
+
+saved mit_bench_105_20260822_173124.npz  (37410 frames)
+
+step    rx_Hz  I_mean I_ripple_A v_flip  I_max temp_max  v_rad/s    v_pos  outcome
+----------------------------------------------------------------------------------
+SYNC    200.0    0.00       0.00   0.00   0.00     42.0     0.00     0.00  ok
+A0      200.0    0.00       0.00   0.00   0.00     42.0     0.00     0.00  ok
+A1      200.0   -0.63       0.03   0.00   4.30     42.0    -0.00     0.00  ok
+A2a     200.0    0.02       0.04   0.00   0.14     43.0     0.00     0.00  ok
+A2b     200.0    0.02       0.03   0.00   0.13     43.0     0.00     0.00  ok
+A2c     200.0   -0.37       0.04   0.00   2.55     43.0     0.00     0.00  ok
+A2d     200.0    0.99       0.06   0.00   3.42     44.0     0.00     0.00  ok
+A2e     200.0    1.37       0.25   0.00   4.53     45.0     0.00     0.00  ok
+A2f     200.0    0.52       1.43   0.03  15.94     45.0    -0.00    -0.00  abort:current
+A2g     200.0    1.21       0.18   0.00   4.20     45.0     0.00    -0.00  ok
+A3a     200.0   -0.32       0.06   0.00   1.03     45.0     0.35     0.35  ok
+A3b     200.0   -0.41       2.54   0.13  13.68     46.0     0.08     0.09  runaway
+A4a     200.0    0.42       0.08   0.00   0.96     46.0     0.59     0.60  ok
+A4b     200.2    3.20       1.08   0.00  17.40     46.0     0.93     0.96  abort:current
+tx frames: {'current': 5514, 'servo_pos': 1500, 'mit': 10108, 'servo_rpm': 40, 'limp_mit': 1500}   foreign command frames: 0
+nemo@running:~/running_robot/robot $ 

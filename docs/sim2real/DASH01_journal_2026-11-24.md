@@ -8,6 +8,11 @@ s'entretient une fois lancée.**
 
 Analyse chiffrée des runs : `Logs/DASH01_kd_2026-11-24/ANALYSE.md` (+ `summary.md`, figures).
 
+> **Mise à jour du 25/11** (`DASH01_journal_2026-11-25.md`) : sur un moteur seul, l'oscillation
+> continue sous trame MIT à gains nuls et s'arrête net au `SET_CURRENT 0` ; elle est propre au chemin
+> MIT du firmware. Les gains de courant G/D cités au §5.3 venaient de la constante `DRIVE_GAINS`,
+> pas d'une lecture des drives.
+
 ---
 
 ## 1. Consigne de sécurité (à lire avant tout essai en MIT)
