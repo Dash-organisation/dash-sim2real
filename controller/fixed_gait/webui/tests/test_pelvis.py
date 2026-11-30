@@ -98,6 +98,10 @@ def test_refusals_at_the_stand(robot):
     ok, why = d.pelvis_set(4)
     assert not ok and "IMU" in why
     d.sense = FakeIMU()
+    d.sense.mount = type("M", (), {"calibrated": False})()
+    ok, why = d.pelvis_set(4)
+    assert not ok and "mount" in why                     # chip axes are not robot axes
+    d.sense = FakeIMU()
     d._pelvis_lut, d._pelvis_lut_why = None, "pelvis table is stale: test"
     ok, why = d.pelvis_set(4)
     assert not ok and "stale" in why
@@ -174,6 +178,52 @@ def test_current_and_stale_imu_freeze(robot, monkeypatch):
     imu.age = 0.5
     assert _wait(lambda: _pel(d)["frozen"], 1.0)
     assert "IMU" in _pel(d)["why"]
+
+
+class FakeNet:
+    """fklut stand-in: rejects any pose with a thigh above `thigh_max` (normalized deg)."""
+    available = True
+
+    def __init__(self, thigh_max):
+        self.thigh_max = thigh_max
+
+    def feasible_check(self, side, cam, thigh):
+        if thigh > self.thigh_max:
+            return False, f"{side} thigh {thigh:+.1f} outside the band"
+        return True, ""
+
+
+def test_the_feasibility_net_refuses_a_path_that_leaves_the_band(robot):
+    d, cal, _b, _dir = robot
+    _ready(d, cal)
+    lut = d._pelvis_lut
+    with d.lock:
+        base = d._stand_targets()
+    # negative offsets raise the thigh (dnorm > 0 for -mm): put the band edge 4 deg above the stand
+    assert lut.offsets(-80)["left.thigh"] > 4.0
+    d.fklut = FakeNet(base["left.thigh"] + 4.0)
+    ok, why = d.pelvis_set(-80)
+    assert not ok and "band" in why
+    ok, why = d.pelvis_set(-10)
+    assert ok, why
+    assert not _pel(d)["relaxed"]
+
+
+def test_a_net_that_rejects_the_stand_itself_runs_relaxed_like_home(robot):
+    d, cal, _b, _dir = robot
+    _ready(d, cal)
+    with d.lock:
+        base = d._stand_targets()
+    d.fklut = FakeNet(base["left.thigh"] - 5.0)          # the stand is "outside the band"
+    ok, why = d.pelvis_set(6)
+    assert ok, why
+    assert _pel(d)["relaxed"]
+    assert _wait(lambda: _pel(d)["cur_mm"] == 6.0, 3.0)
+    assert not _pel(d)["frozen"]
+    off = d._pelvis_lut.offsets(6.0)
+    # the tick did not hold the pose back: the joints reach the offset targets
+    assert _wait(lambda: all(abs(cal.norm(n, d.by_name[n].pos) - (base[n] + off[n])) < 1.0
+                             for n in off), 3.0)
 
 
 def test_leaving_manual_or_another_action_drops_the_slider(robot):

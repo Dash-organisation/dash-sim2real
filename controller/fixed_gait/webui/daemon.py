@@ -731,7 +731,7 @@ class RobotDaemon(threading.Thread):
         # pelvis slider: active / requested and ramped offset (mm) / freeze + reason / the pose
         # the offsets are added to (the trimmed standing pose at activation, never the current one)
         self._pelvis = dict(active=False, req_mm=0.0, cur_mm=0.0, frozen=False, why="", base=None,
-                            homing=False)
+                            homing=False, relax=False)
         self._pelvis_cap = None             # a running "capture this point" window (tick fills it)
         self._pelvis_lut, self._pelvis_lut_why = pelvismod.PelvisLut.load(
             pelvis_lut_file or pelvismod.LUT_FILE)
@@ -892,10 +892,11 @@ class RobotDaemon(threading.Thread):
         h_lo, h_hi = self._hard_bounds(side, role)
         return max(lo, h_lo), min(hi, h_hi)
 
-    def _validate_pose(self, targets, override):
+    def _validate_pose(self, targets, override, net=True):
         """Check a FULL normalized pose {name: deg} (hard clamps + workspace / feasibility).
         Called from HTTP threads at request time so refusals are immediate and the daemon never
-        chases an out-of-band target."""
+        chases an out-of-band target. net=False skips the feasibility net (a pelvis slider whose
+        standing pose the net itself rejects, like Home's relax); the hard clamps always apply."""
         for n, v in targets.items():
             side, role = paths.split_name(n)
             lo, hi = self._hard_bounds(side, role)
@@ -913,7 +914,7 @@ class RobotDaemon(threading.Thread):
                                              targets[f"{side}.cam"], targets[f"{side}.thigh"])
                 if not ok:
                     return False, reason
-        if override and self.fklut is not None and self.fklut.available:
+        if override and net and self.fklut is not None and self.fklut.available:
             for side in paths.SIDES:
                 ok, reason = self.fklut.feasible_check(side, targets[f"{side}.cam"],
                                                        targets[f"{side}.thigh"])
@@ -1307,9 +1308,16 @@ class RobotDaemon(threading.Thread):
         if not lut.inside(req):
             return False, (f"{req:+.0f} mm is outside the table's feasible range "
                            f"[{lut.feasible[0]:+.0f}, {lut.feasible[1]:+.0f}] mm")
-        if not _homing and self._balance_imu() is None:
-            return False, ("no live IMU attitude: the pelvis slider freezes on pitch, it needs the "
-                           "Sense HAT running")
+        if not _homing:
+            if self._balance_imu() is None:
+                return False, ("no live IMU attitude: the pelvis slider freezes on pitch, it needs "
+                               "the Sense HAT running")
+            mount = getattr(self.sense, "mount", None)
+            if mount is not None and (not getattr(mount, "calibrated", True)
+                                      or getattr(mount, "conflict", False)):
+                return False, ("the IMU mount is not calibrated (or its tilts conflict): the pitch "
+                               "guard would read chip axes -- run the mount calibration in the "
+                               "sensor panel first")
         with self.lock:
             if self._bal is not None:
                 return False, "⚖ Balance is running: stop it first"
@@ -1327,10 +1335,18 @@ class RobotDaemon(threading.Thread):
                 return False, (f"not at the standing pose ({worst} is {off[worst]:+.1f} deg off, "
                                f"limit {PELVIS_START_TOL_DEG:.0f}): press 🏠 Home and wait for it "
                                "to arrive")
-            p.update(base=base, cur_mm=0.0)
+            # Home's rule: if the feasibility net rejects the standing pose ITSELF (a model_map that
+            # does not fit this robot), it cannot judge offsets around it either -- run on the hard
+            # clamps and the tracking trip, as Home does to get there, and say so in the state
+            relax = any(not self.fklut.feasible_check(side, base[f"{side}.cam"],
+                                                      base[f"{side}.thigh"])[0]
+                        for side in paths.SIDES) if (
+                self.fklut is not None and getattr(self.fklut, "available", False)) else False
+            p.update(base=base, cur_mm=0.0, relax=relax)
         a, b = sorted((p["cur_mm"], req))
         for mm in list(np.arange(a, b, lut.step)) + [b]:
-            ok, why = self._validate_pose(self._pelvis_pose(p["base"], float(mm)), True)
+            ok, why = self._validate_pose(self._pelvis_pose(p["base"], float(mm)), True,
+                                          net=not p["relax"])
             if not ok:
                 with self.lock:
                     self._last_reject = f"pelvis {mm:+.0f} mm: {why}"
@@ -1341,7 +1357,8 @@ class RobotDaemon(threading.Thread):
             q = self._pelvis
             first = not q["active"]
             if first:
-                q.update(active=True, base=p["base"], cur_mm=0.0, frozen=False, why="")
+                q.update(active=True, base=p["base"], cur_mm=0.0, frozen=False, why="",
+                         relax=p["relax"])
                 self._home_active = False
                 self._stand_hold = False
                 for s in self._sine.values():
@@ -1408,6 +1425,7 @@ class RobotDaemon(threading.Thread):
             if not p["active"] or self._bal is not None:
                 return False
             cur, req, frozen, homing, base = p["cur_mm"], p["req_mm"], p["frozen"], p["homing"], p["base"]
+            relax = p["relax"]
         why = self._pelvis_guard()
         froze = ""
         new = cur
@@ -1416,7 +1434,7 @@ class RobotDaemon(threading.Thread):
         elif not frozen and cur != req:
             step = PELVIS_RATE_MM_S * dt
             new = cur + float(np.clip(req - cur, -step, step))
-            ok, reason = self._validate_pose(self._pelvis_pose(base, new), True)
+            ok, reason = self._validate_pose(self._pelvis_pose(base, new), True, net=not relax)
             if not ok:
                 froze, new = f"target refused: {reason}", cur
         with self.lock:
@@ -1520,9 +1538,13 @@ class RobotDaemon(threading.Thread):
         out = {"available": lut is not None, "why_unavailable": self._pelvis_lut_why,
                "active": p["active"], "req_mm": p["req_mm"], "cur_mm": round(p["cur_mm"], 2),
                "frozen": p["frozen"], "why": p["why"], "homing": p["homing"],
+               "relaxed": p["active"] and p["relax"],
                "capturing": self._pelvis_cap is not None and not self._pelvis_cap["done"].is_set(),
                "rate_mm_s": PELVIS_RATE_MM_S, "pitch_stop_deg": PELVIS_PITCH_STOP_DEG,
-               "amp_stop": PELVIS_AMP_STOP}
+               "amp_stop": PELVIS_AMP_STOP, "imu_pitch_deg": None}
+        imu = self._balance_imu() if self.sense is not None else None
+        if imu is not None:
+            out["imu_pitch_deg"] = round(float(imu[0]), 2)
         if lut is not None:
             out.update(lut.info())
             out["predicted"] = lut.predict(p["cur_mm"])
@@ -2833,6 +2855,7 @@ class RobotDaemon(threading.Thread):
             bal = self._bal
             # homing (and the pelvis slider) trusts the feasibility net, not the eroded gait polygon
             override = self._manual_override or homing or pelvis_on
+            pelvis_relax = pelvis_on and self._pelvis["relax"]
             slew = self._home_slew if homing else self._slew_dps
             sine = {n: dict(s) for n, s in self._sine.items()}
 
@@ -2904,7 +2927,7 @@ class RobotDaemon(threading.Thread):
                     break
             if not bad:
                 self._home_relax = False                   # back in the band: re-arm the net
-            elif not (homing and self._home_relax):
+            elif not ((homing and self._home_relax) or pelvis_relax):
                 self._last_reject = bad
                 self._held = held_before
                 return
@@ -2914,7 +2937,9 @@ class RobotDaemon(threading.Thread):
                 # Home / ⌖ Centre. The destination was validated before the move was accepted, the
                 # slew is slow, and the hard clamps, the tracking-error trip and the E-STOP all
                 # still apply. The net re-arms the moment the leg is back inside the band (above).
-                note = f"recovering toward a checked target — {bad}"
+                note = (f"pelvis slider on the hard clamps only (the net rejects its standing "
+                        f"pose) — {bad}" if pelvis_relax and not homing
+                        else f"recovering toward a checked target — {bad}")
         self._last_reject = note
 
         if homing and not self._was_homing:              # (d) each new guided move: fresh budget
