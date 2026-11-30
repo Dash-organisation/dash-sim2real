@@ -414,6 +414,26 @@ Les 4 droites se croisent à 3–4 mm près. x ne dépend pas de l'endroit où l
   (Tim). Abandonné : les jambes font 14 % de la masse et le centre de gravité global colle au modèle
   à 1 cm près.
 
+### 5.10 Unités de kd_MIT (M4), tirées des bancs déjà faits
+
+Pas de nouvel essai : les étapes A3 (kp_MIT 0, kd_MIT 1 puis 5, came libre tournée à la main) et A4a
+(kp_MIT 0, kd_MIT 1, ω* = 1 rad/s) des bancs du 25/11 et du 30/11 suffisent. Vitesse tirée de la
+position (dérivée, lissage 25 ms), régression Iq contre ω :
+
+| banc | kd_MIT 1 : dIq/dω | kd_MIT 5 : dIq/dω |
+|---|---|---|
+| 25/11, gains d'origine | − 0,99 A·s/rad (r = 0,999) | − 5,16 (r = 0,88, emballement) |
+| 30/11, ÷ 2 | − 1,00 | − 4,88 |
+| 30/11, ÷ 4 | − 1,01 | − 4,86 |
+
+A4a (ω* = 1 rad/s) : pente − 0,96, ordonnée + 0,99 A, soit Iq = 1 × (1 − ω).
+
+**Conclusion : le drive applique Iq = kp_MIT·(θ* − θ) + kd_MIT·(ω* − ω) avec θ en rad et ω en rad/s
+côté sortie, kp en A/rad, kd en A·s/rad.** Couple de sortie = Iq × kt_joint × η : 1 unité de kd vaut
+≈ 1,85 N·m·s/rad sur un AKE90-8 (2,176 × 0,85, `jointmap.py`), ≈ 4 sur un AK60-39, exactement comme
+kp. Un modèle qui lit kp et kd en N·m et N·m·s/rad sous-estime donc raideur ET amortissement réels
+d'un facteur 1,85 (cames, cuisses) et ≈ 4 (abductions).
+
 ## 6. Ce qu'on a compris
 
 1. **La boucle de courant du drive fait partie du problème.** Le 25/11, on concluait que

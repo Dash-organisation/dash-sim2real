@@ -114,6 +114,9 @@ run.py` en tire Kt, frottement et masses × centres de gravité des segments (ou
 **M4 — Actionneur, sur le banc came libre** (`mit_bench`) : unités de kd_MIT (came tournée à vitesse
 connue, kp_MIT = 0 : Iq / ω), et confirmation de kp_MIT (déjà mesuré : Iq = kp·err en A).
 
+**Résultat M4 (30/11, journal §5.10) :** kd_MIT en A·s/rad côté sortie, comme kp en A/rad ; mesuré
+sur les bancs existants, aucun nouvel essai.
+
 **M5 — Boucle de courant ÷ 3 sous vraie charge** (décision Tim 30/11 : on passe à ÷ 3 ; retour à ÷ 2 si ça
 ne marche pas). Les 4 AKE90-8 à ÷ 3 (≈ 0,069 / 800, depuis la
 sauvegarde de chacun). Pose de départ en SET_POS, MIT hold, harnais réglé pour que les cames tirent
