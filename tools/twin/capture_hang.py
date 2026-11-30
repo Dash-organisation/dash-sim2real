@@ -31,7 +31,9 @@ import time
 import urllib.request
 
 ACC_STD_MAX_G = 0.004      # per-axis accel std over the window; above this the robot is swinging
-GYRO_RMS_MAX_DPS = 1.0     # body-rate rms; above this the robot is still turning/swinging
+GYRO_STD_MAX_DPS = 1.0     # body-rate std over the window; above this the robot is swinging.
+                           # std, not rms: a constant offset (stale gyro bias, slow spin about the
+                           # cord) does not move the CoM line and must not fail the capture
 JOINT_STD_MAX = 0.002      # per-field std of joint positions (units of the API); pose must not drift
 
 
@@ -107,22 +109,23 @@ def main():
     S, M = stats(sen), stats(mot)
     acc_std = [S[f"acc_chip.{i}"]["std"] for i in range(3)]
     g = [S.get(f"values.g{c}", {"mean": 0.0, "std": 0.0}) for c in "xyz"]
-    gyro_rms = math.sqrt(sum(x["mean"] ** 2 + x["std"] ** 2 for x in g))
+    gyro_std = math.sqrt(sum(x["std"] ** 2 for x in g))
+    gyro_mean = math.sqrt(sum(x["mean"] ** 2 for x in g))
     pos_keys = [k for k in M if k.endswith(("pos_norm", "pos", "pos_deg", "q"))]
     joint_std = max([M[k]["std"] for k in pos_keys], default=0.0)
-    ok = (max(acc_std) < ACC_STD_MAX_G and gyro_rms < GYRO_RMS_MAX_DPS and joint_std < JOINT_STD_MAX)
+    ok = (max(acc_std) < ACC_STD_MAX_G and gyro_std < GYRO_STD_MAX_DPS and joint_std < JOINT_STD_MAX)
     acc = [S[f"acc_chip.{i}"]["mean"] for i in range(3)]
     out = {"hole": a.hole.upper(), "note": a.note, "t_start": t0, "secs": a.secs,
            "acc_chip_mean_g": acc, "acc_chip_std_g": acc_std, "acc_norm_g": math.sqrt(sum(x * x for x in acc)),
-           "gyro_rms_dps": gyro_rms, "joint_pos_std_max": joint_std, "still": ok,
-           "thresholds": {"acc_std_g": ACC_STD_MAX_G, "gyro_rms_dps": GYRO_RMS_MAX_DPS,
+           "gyro_std_dps": gyro_std, "gyro_mean_dps": gyro_mean, "joint_pos_std_max": joint_std, "still": ok,
+           "thresholds": {"acc_std_g": ACC_STD_MAX_G, "gyro_std_dps": GYRO_STD_MAX_DPS,
                           "joint_std": JOINT_STD_MAX},
            "sensors": S, "motors": M, "raw_sensors": sen, "raw_motors": mot}
     path = os.path.expanduser(f"~/hang_{a.hole.upper()}_{time.strftime('%Y%m%d_%H%M%S')}.json")
     with open(path, "w") as f:
         json.dump(out, f)
     print(f"\nacc_chip mean = ({acc[0]:+.4f}, {acc[1]:+.4f}, {acc[2]:+.4f}) g, |a| = {out['acc_norm_g']:.4f} g")
-    print(f"acc std max = {max(acc_std)*1000:.1f} mg   gyro rms = {gyro_rms:.2f} deg/s   "
+    print(f"acc std max = {max(acc_std)*1000:.1f} mg   gyro std = {gyro_std:.2f} deg/s (mean {gyro_mean:.2f})   "
           f"joint pos std max = {joint_std:.4f}")
     print(("STILL: ok" if ok else "NOT STILL: wait for the swing to die out and capture again") + f"\nsaved {path}")
     for k in sorted(pos_keys):
