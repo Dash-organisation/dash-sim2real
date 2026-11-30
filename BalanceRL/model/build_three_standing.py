@@ -1,5 +1,12 @@
-"""Build isolated standing plants: one continuous V1 sole, two V2/X-shape pads."""
+"""Build isolated standing plants: one continuous V1 sole, two V2/X-shape pads.
+
+Usage: build_three_standing.py [v1] [v2] [xshape] [--masses PATH] [--suffix NAME]
+--masses replaces the X-shape mass file (default: the draft transfer audit);
+--suffix NAME writes stand_<model>_NAME.xml and built-<model>_NAME.json next to
+the defaults instead of over them.
+"""
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import os
@@ -16,6 +23,7 @@ import make_cad_v2_plant as v2
 
 OUT = Path(__file__).parent
 AUDIT = ROOT / "report/data/standing03"
+DRAFT_MASSES = AUDIT / "mass-transfer-draft.json"
 
 
 def absolute_assets(root, source):
@@ -30,14 +38,14 @@ def sole_patches(path, down_local):
     return v2.sole_patches(path=path, down_local=down_local)
 
 
-def xshape():
+def xshape(masses_path=DRAFT_MASSES):
     source = ROOT / "xshape_closed/EXPORT_assembly-v8_closed.xml"
     original_model = mujoco.MjModel.from_xml_path(str(source))
     original_data = mujoco.MjData(original_model)
     mujoco.mj_forward(original_model, original_data)
     root = ET.parse(source).getroot()
     absolute_assets(root, source)
-    masses = json.loads((AUDIT / "mass-transfer-draft.json").read_text())["bodies"]
+    masses = json.loads(Path(masses_path).read_text())["bodies"]
     rename = {"EXPORT_body-v4_1": "torso", "EXPORT_foot-v2_1": "foot_R", "EXPORT_foot-v2_2": "foot_L"}
     for raw, stem in (("hip", "hip"), ("cam", "cam"), ("pushrod", "rod"),
                       ("thight", "thigh"), ("tibia", "leg"), ("achilles", "achilles")):
@@ -100,9 +108,10 @@ def xshape():
     return root
 
 
-def build(name):
+def build(name, masses_path=DRAFT_MASSES, suffix=""):
+    stem = name + ("_" + suffix if suffix else "")
     if name == "xshape":
-        root = xshape()
+        root = xshape(masses_path)
         model = v2.compile_root(root)
         qpos, _ = v2.solve_pose(model, root)
     else:
@@ -131,7 +140,7 @@ def build(name):
                 toe.set("size", v2.fs(sa+offset))
                 parent = next(b for b in root.iter("body") if heel in list(b))
                 parent.remove(heel)
-    root.set("model", "standing_compare_" + name)
+    root.set("model", "standing_compare_" + stem)
     model = v2.compile_root(root)
     # Recompute a genuinely contact-loaded, free-base reference after contact edits.
     seed = None
@@ -153,7 +162,7 @@ def build(name):
     for mesh in root.findall("asset/mesh"):
         mesh.set("file", os.path.relpath(mesh.get("file"), OUT).replace("\\", "/"))
     ET.indent(root, space="  ")
-    path = OUT / f"stand_{name}.xml"
+    path = OUT / f"stand_{stem}.xml"
     path.write_text(ET.tostring(root, encoding="unicode") + "\n", encoding="utf-8")
     model = mujoco.MjModel.from_xml_path(str(path))
     data = mujoco.MjData(model)
@@ -179,14 +188,27 @@ def build(name):
                  xml_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                  contact_definition="one continuous sole" if name == "v1" else "two separated mesh-derived pads",
                  all_base_dofs_free=True, mass_estimates_provisional=(name == "xshape"))
+    if name == "xshape":
+        audit["com_source"] = os.path.relpath(Path(masses_path).resolve(), ROOT).replace("\\", "/")
     return audit
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("models", nargs="*", choices=["v1", "v2", "xshape"], metavar="MODEL",
+                        help="v1, v2 and/or xshape (default: all three)")
+    parser.add_argument("--masses", type=Path, default=DRAFT_MASSES,
+                        help="X-shape mass file (default: report/data/standing03/mass-transfer-draft.json)")
+    parser.add_argument("--suffix", default="", help="write stand_<model>_SUFFIX.xml / built-<model>_SUFFIX.json")
+    args = parser.parse_args()
+    models = args.models or ["v1", "v2", "xshape"]
+    if args.masses.resolve() != DRAFT_MASSES.resolve() and models != ["xshape"]:
+        parser.error("--masses applies to the xshape model only; build it alone")
     AUDIT.mkdir(parents=True, exist_ok=True)
     audits = []
-    for name in (sys.argv[1:] or ["v1", "v2", "xshape"]):
-        audit = build(name)
+    for name in models:
+        audit = build(name, args.masses, args.suffix)
         audits.append(audit)
-        (AUDIT / f"built-{name}.json").write_text(json.dumps(audit, indent=2) + "\n")
+        stem = name + ("_" + args.suffix if args.suffix else "")
+        (AUDIT / f"built-{stem}.json").write_text(json.dumps(audit, indent=2) + "\n")
         print(json.dumps(audit), flush=True)
