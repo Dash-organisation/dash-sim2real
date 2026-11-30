@@ -92,6 +92,9 @@ autres trous → contrôle (écart des droites = erreur mesurée).
 - Référence de repère : `capture_hang.py LEVEL`, plaque mise de niveau sur les deux axes au téléphone.
   Sans elle, le repère est celui de la calibration du support de l'IMU, dont la référence « debout »
   est le robot pendu au harnais, donc incliné d'un angle qui dépend justement du centre de gravité.
+- **Fait (Tim, 30/11) :** la calibration du support de l'IMU a été faite plaque mise de niveau au
+  téléphone ; le repère de l'IMU est donc celui de la plaque à ≈ ± 0,3°. Pas de capture LEVEL ;
+  `hang_com.py --frame-sigma-deg 0.3`. Vérifier la date `updated` de `sensehat_mount.json`.
 - Calcul : `tools/twin/hang_com.py` (auto-test : `--selftest`). Incertitude attendue ≈ ± 2 mm (1σ) si
   les trous sont connus à ± 1,5 mm et le repère à ± 0,3° (inclinaison) / ± 2° (cap).
 - À fournir : coordonnées des 4 points d'attache dans le repère `torso` du modèle (X avant, Y gauche,
