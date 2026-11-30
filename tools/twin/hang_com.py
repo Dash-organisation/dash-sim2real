@@ -71,12 +71,12 @@ def rot_axis(axis, deg):
     return np.eye(3) + np.sin(t) * K + (1 - np.cos(t)) * K @ K
 
 
-def monte_carlo(S, U, n=4000, seed=0):
+def monte_carlo(S, U, n=4000, seed=0, frame_tilt_deg=SIGMA_TILT_DEG):
     rng = np.random.default_rng(seed)
     out = []
     for _ in range(n):
         Rh = rot_axis([0, 0, 1], rng.normal(0, SIGMA_HEADING_DEG))      # shared by all hangs
-        Rl = rot_axis([1, 0, 0], rng.normal(0, SIGMA_TILT_DEG)) @ rot_axis([0, 1, 0], rng.normal(0, SIGMA_TILT_DEG))
+        Rl = rot_axis([1, 0, 0], rng.normal(0, frame_tilt_deg)) @ rot_axis([0, 1, 0], rng.normal(0, frame_tilt_deg))
         Up = []
         for u in U:
             e = rng.normal(0, np.radians(SIGMA_TILT_DEG) / 2, 3)          # per-capture noise
@@ -86,14 +86,14 @@ def monte_carlo(S, U, n=4000, seed=0):
     return np.std(out, axis=0)
 
 
-def report(names, S, U, model_com=None):
+def report(names, S, U, model_com=None, frame_tilt_deg=SIGMA_TILT_DEG):
     c, d, cond = solve(S, U)
     print("\nhang   attachment S [mm] (torso)        up in torso        tilt from upright")
     for n, s, u in zip(names, S, U):
         print(f"  {n:5s} ({s[0]*1e3:+7.1f},{s[1]*1e3:+7.1f},{s[2]*1e3:+7.1f})   "
               f"({u[0]:+.3f},{u[1]:+.3f},{u[2]:+.3f})   {np.degrees(np.arccos(np.clip(u[2], -1, 1))):5.1f} deg")
     ang = [np.degrees(np.arccos(abs(np.dot(U[i], U[j])))) for i in range(len(U)) for j in range(i + 1, len(U))]
-    sd = monte_carlo(S, U)
+    sd = monte_carlo(S, U, frame_tilt_deg=frame_tilt_deg)
     print(f"\nCoM, torso frame:  x = {c[0]*1e3:+7.1f} +- {sd[0]*1e3:.1f} mm  (forward)")
     print(f"                   y = {c[1]*1e3:+7.1f} +- {sd[1]*1e3:.1f} mm  (left)")
     print(f"                   z = {c[2]*1e3:+7.1f} +- {sd[2]*1e3:.1f} mm  (up)")
@@ -141,6 +141,9 @@ def main():
     ap.add_argument("--level", help="hang_LEVEL_*.json (top plate level) -- strongly recommended")
     ap.add_argument("--model-com", nargs=3, type=float, metavar=("X", "Y", "Z"),
                     help="model CoM in the torso frame at the same pose [m], for comparison")
+    ap.add_argument("--frame-sigma-deg", type=float, default=1.5,
+                    help="1-sigma tilt of the mount's upright vs the real torso, used without --level "
+                         "(default 1.5: robot held upright by hand during the mount calibration)")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
@@ -152,7 +155,7 @@ def main():
     R_mount = json.load(open(a.mount))["_R_chip_to_body"]
     level = json.load(open(a.level))["acc_chip_mean_g"] if a.level else None
     if level is None:
-        print("WARNING: no --level capture: the torso frame is the IMU mount's frame, not the plate")
+        print(f"no --level capture: torso frame = IMU mount frame, assumed level to +-{a.frame_sigma_deg} deg (1 sigma)")
     R_ct = rot_chip_to_torso(R_mount, level)
 
     names, S, U, poses = [], [], [], []
@@ -172,7 +175,8 @@ def main():
     if common:
         spread = max(max(p[k] for p in poses) - min(p[k] for p in poses) for k in common)
         print(f"joint pose spread across hangs (max over joints, API units): {spread:.4f}")
-    report(names, np.array(S, float), np.array(U, float), a.model_com)
+    report(names, np.array(S, float), np.array(U, float), a.model_com,
+           frame_tilt_deg=SIGMA_TILT_DEG if level is not None else a.frame_sigma_deg)
 
 
 if __name__ == "__main__":
