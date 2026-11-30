@@ -29,7 +29,7 @@ robot), Claude Code (scripts, modèle) et Léo-Paul (entraînement). Branche pro
 
 | # | Élément | Valeur actuelle du modèle | Ce qu'on sait du robot | Mesure prévue |
 |---|---|---|---|---|
-| 1 | masse totale | 14,54 kg | 15,14 kg pesés le 03/08, avant dépose du ressort de cheville | **M1** pesée |
+| 1 | masse totale | 14,54 kg | **≈ 14,4 kg (30/11, balance peu précise), sans ressorts de cheville, tubes carbone conformes au modèle** ; 15,14 kg le 03/08 avec ressorts | **M1 fait** |
 | 2 | centre de gravité (avant–arrière, hauteur, côté) | draft (CAD + 1 kg estimé) | ≈ 12° de bascule nécessaire | **M2** planche sur deux balances |
 | 3 | masses des segments de jambe | draft | — | **M3** balayages statiques jambes suspendues |
 | 4 | loi MIT | τ = kp·err − kd·ω en N·m | Iq [A] = kp·err ; kd non mesuré | **M4** banc |
@@ -55,6 +55,20 @@ Chaque relevé passe par `capture_pose.py <nom>` (lecture seule, sur le Pi, dans
 (batterie, harnais, câbles). Vérifier aussi ce que contient chaque tibia (ressort de cheville déposé
 ou non : `dynstore.py` compte encore 0,249 kg par tibia ; le modèle d'entraînement a un « achilles »
 de 50 g).
+
+**Résultat M1 (30/11).** ≈ 14,4 kg pour le robot entier, sans ressorts de cheville ; les « achilles » sont
+les tubes carbone, de même forme que dans le modèle. Le modèle fait 14,54 kg : écart ≈ − 1 %, dans la
+précision de la balance. **La masse totale n'explique donc pas les ≈ 12°.** Dans le modèle, torse +
+hanches = 12,5 kg sur 14,5 (86 %) : c'est la position avant–arrière de ce bloc qui décide de
+l'équilibre, d'où la priorité à M0 et M2. À noter : 15,14 − 2 × 0,249 + 2 × 0,04 ≈ 14,72 kg attendus
+par rapport au 03/08, soit ≈ 0,3 kg d'écart (précision de la balance, ou batterie/câbles différents).
+
+**M0 — Angles réels contre angles du modèle (avant M2, 15 min).** Un décalage de zéro d'un codeur
+déplace la pose sans changer la masse, et donnerait le même symptôme. Robot en pose de départ en
+SET_POS, pieds à plat : photo de profil (appareil à hauteur des hanches, perpendiculaire) +
+`capture_pose.py m0_depart`. Comparer à la pose du modèle mise aux mêmes angles : angle du torse
+(tangage IMU contre tangage calculé), angle de la cuisse, de la came, du tibia. Écart > 2–3° sur un
+segment → recaler le zéro de ce joint avant tout ajustement de masse.
 
 **M2 — Planche sur deux balances (centre de gravité).** Une planche rigide posée sur deux appuis
 étroits (cornières, tubes) espacés de L ≈ 40–60 cm, chaque appui sur une balance. Robot debout sur la
@@ -148,7 +162,7 @@ Le modèle recalé doit reproduire, sans réglage supplémentaire :
 
 ```
 M5 (÷ 3, kd_max) ─────────────────────────────┐
-M1, M2, M7 ── fit_com ── plant recalé ── §5 validation ── §6 entraînement ── §7 déploiement
+M0, M1 ✓, M2, M7 ── fit_com ── plant recalé ── §5 validation ── §6 entraînement ── §7 déploiement
 M3 (option) ─┘                 │
 M4 (kd) ───────────── actionneur┘
 M6 (torse plat) ───────────────────────────── validation de la nouvelle pose
