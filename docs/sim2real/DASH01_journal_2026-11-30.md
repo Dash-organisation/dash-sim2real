@@ -19,6 +19,11 @@ part : A2f (kd_MIT 5), coupé à 15,9 A le 25/11, ne montre plus que des bouffé
 s'éteignent seules, et A3b passe d'emballement à calme. **÷ 2 repousse l'instabilité sans la
 supprimer** (seuil ≈ 3–4 A à kd_MIT 5) : insuffisant seul pour le robot debout (≈ 11 A, kd_MIT 5).
 
+**Banc complet à ÷ 4.** Avec Kp_I / Ki_I ÷ 4 (0,0517 / 600), plus aucune bouffée sur les étapes avec
+appui, A2f (kd_MIT 5) compris, jusqu'à 5,2 A d'appui (là où ÷ 2 en montrait dès 3–4 A). Il reste un
+petit ripple borné (± 1,5 A) en rotation à kd_MIT 5 (A3b). La tendance continue ; reste à monter
+vers 10–12 A, l'effort debout, et à mesurer ce que coûte une boucle de courant 4 fois plus lente.
+
 ---
 
 ## 1. Deux paires de gains à ne pas confondre
@@ -62,6 +67,7 @@ Le drive contient **deux boucles en cascade**, et chacune a ses gains :
 | ÷ 2 supprime-t-il tout ? | **non, il repousse** | essai ÷ 2 n° 2 : petit ripple (sauts ≤ 1,5 A trame à trame) vers 5–5,5 A, qui ne diverge pas (§5.2) |
 | Raideur statique en MIT | **Iq = kp_MIT × écart, en A** | pente 49,2–49,9 A/rad pour kp_MIT = 50, r ≥ 0,998, identique pour tous les Kp_I / Ki_I (§5.3) |
 | Le détecteur d'emballement de `mit_bench` | **trop lent** | il a laissé passer 3,6 s d'oscillation à × 1,5 (§5.4) |
+| Banc complet à ÷ 4 | **propre sous appui jusqu'à 5–6 A** | A2f : 0 bouffée jusqu'à 5,2 A ; A2e jusqu'à 6,1 A ; seul A3b (rotation, kd_MIT 5) garde un ripple borné ± 1,5 A (§5.6) |
 | Banc complet à ÷ 2 (A2d–A3b) contre le 25/11 aux gains d'origine | **plus d'emballement, mais pas propre** | A2f (kd_MIT 5) : coupure à 15,9 A le 25/11 → 5 bouffées de 0,3–0,5 s qui s'éteignent seules ; A3b : emballement → calme ; ton à 700 Hz d'A2e disparu ; ripple dès ≈ 3–4 A à kd_MIT 5 et ≈ 6 A à kd_MIT 1 (§5.5) |
 
 Un essai par réglage (deux pour ÷ 2), appui à la main : la tendance est nette, mais ce n'est pas
@@ -227,6 +233,39 @@ supprimée. Le seuil dépend de kd_MIT : ≈ 3–4 A à kd_MIT 5, ≈ 5,5–6 A 
 d'A2e (kd_MIT 0,1) a disparu, ce qui rattache aussi ce ton à la boucle de courant. **Pour le robot,
 ÷ 2 seul ne suffit pas** : la politique utilise kd_MIT 5 et les cames tirent ≈ 11 A debout.
 
+### 5.6 Le banc complet avec Kp_I / Ki_I ÷ 4
+
+Même banc (A2d–A3b), Kp_I / Ki_I = 0,0517 / 600. Le fichier a été enregistré sur le Pi sous le nom
+`…gains_half.npz` (même `--out`) et renommé `mit_bench_105_gains_quarter.npz` au rapatriement ; la
+session démarre à 19:03:15 (horloge du Pi), contre 18:54:51 pour le banc ÷ 2. Cette fois, le coup
+de SYNC se voit dans les données : recalage audio automatique (décalage −1,49 s).
+
+On compte comme « bouffée » un groupe de sauts d'Iq > 1 A d'une trame à la suivante ; « appui » =
+Iq moyen glissant (90 ms) maximal, l'effort statique réellement appliqué.
+
+| Étape | kp_MIT / kd_MIT | ÷ 2 : appui, I_max, bouffées | ÷ 4 : appui, I_max, bouffées | ÷ 4 : audio |
+|---|---|---|---|---|
+| A2d | 50 / 1 | 2,4 A, 2,5 A, 0 | 4,7 A, 4,7 A, 0 | −58 dBFS |
+| A2e | 50 / 0,1 | 1,9 A, 1,9 A, 0 | 6,1 A, 6,3 A, 0 | −54 dBFS |
+| A2f | 50 / **5** | 4,9 A, **12,9 A, 4 bouffées** (dès 3–4 A) | 5,2 A, **5,6 A, 0** | −53 dBFS (÷ 2 : −28) |
+| A2g | 200 / 1 | 6,9 A, 8,6 A, 1 (ripple ≈ 2,6 s vers 6 A) | 4,9 A, 4,9 A, 0 | −54 dBFS |
+| A3a | 0 / 1 (rotation) | 1,0 A, 1,1 A, 0 | 1,2 A, 1,5 A, 0 | −56 dBFS |
+| A3b | 0 / **5** (rotation) | 3,6 A, 4,1 A, 0 | 3,6 A, 4,4 A, **4 petites** (sauts ≤ 3,7 A, ± 1,5 A) | −38 dBFS |
+
+- **A2f, l'étape de la politique (kd_MIT 5)** : à appui comparable (5,2 A contre 4,9 A), ÷ 4 ne
+  montre plus aucune bouffée, là où ÷ 2 en montrait quatre et le réglage d'origine allait jusqu'à
+  la coupure.
+- A2d et A2e ont été appuyés plus fort qu'à ÷ 2 (4,7 et 6,1 A) et restent propres.
+- A2g n'a été appuyé qu'à 4,9 A, sous le seuil de ripple vu à ÷ 2 (≈ 6 A) : pas de conclusion sur
+  ce point.
+- A3b garde deux plages de ripple de ± 1,5 A pendant la rotation à la main, sans divergence. Le
+  niveau audio de l'étape (−38 dBFS) mêle ce ripple, le bruit de la main et la came lancée à
+  6 rad/s juste après la relâche : non attribuable tel quel.
+
+**Lecture.** La tendance origine → ÷ 2 → ÷ 4 est monotone : le seuil d'apparition de l'oscillation
+monte quand la bande passante de la boucle de courant baisse. À ÷ 4, le banc libre est propre sous
+appui jusqu'à ≈ 5–6 A, mais **l'effort debout (≈ 11 A à kd_MIT 5) n'a pas encore été essayé**.
+
 ## 6. Ce qu'on a compris
 
 1. **La boucle de courant du drive fait partie du problème.** Le 25/11, on concluait que
@@ -251,15 +290,15 @@ d'A2e (kd_MIT 0,1) a disparu, ce qui rattache aussi ce ton à la boucle de coura
 |---|---|---|
 | 1 | Corriger le détecteur d'emballement (seuil 1,5 A, sauts trame à trame) | sécurité des prochains essais |
 | 2 | ~~Kp_I / Ki_I ÷ 2 : `--phase A --steps A2d…A3b`~~ **fait (§5.5)** | plus d'emballement, bouffées amorties à kd_MIT 5 |
-| 3 | Kp_I / Ki_I ÷ 4 : même banc (A2f, A2g, A3b) | la tendance continue-t-elle ? les bouffées de kd_MIT 5 disparaissent-elles ? |
-| 3 bis | Au meilleur réglage : hold kd_MIT 5, monter vers 10–12 A (effort debout) | le seuil passe-t-il au-delà de l'usage réel ? |
+| 3 | ~~Kp_I / Ki_I ÷ 4 : même banc~~ **fait (§5.6)** | propre sous appui jusqu'à 5–6 A, A3b ripple borné |
+| 3 bis | À ÷ 4 : hold kd_MIT 5, monter vers 10–12 A (effort debout) | le seuil passe-t-il au-delà de l'usage réel ? |
 | 4 | Répéter origine / ÷ 2 deux ou trois fois chacun, même geste | passer de « tendance » à « mesure » |
 | 5 | Masse + levier sur la came en MIT | confirmer le facteur Kt sur kp_MIT (§5.3) |
 | 6 | Réponse de la boucle de courant à ÷ 2 (échelon de couple) | ce qu'on perd en bande passante |
 | 7 | Test A5 du plan (`SET_CURRENT` sous charge) | l'oscillation est-elle propre au MIT ? |
 | 8 | Relever R, L de la came dans l'outil | chiffrer ω_c de la boucle de courant pour chaque réglage |
 
-**État du drive** : après les holds, Kp_I / Ki_I laissés à ÷ 2 sur la came gauche pour le banc §5.5.
+**État du drive** : Kp_I / Ki_I à ÷ 4 (0,0517 / 600) sur la came gauche après le banc §5.6.
 Gains d'origine à restaurer par Load from file (`came_G_gains_orig`) + Write + Read si on n'y touche plus. Ne pas utiliser *Motor Identification* pour restaurer : elle recalcule les
 gains.
 
@@ -272,5 +311,7 @@ gains.
   `analyse_gains_half/` (`summary.md`, figures par étape). L'audio `audio_gains_half.m4a` (2 Mo) et
   `analyse_gains_half/spectrogram.png` (2 Mo) dépassent 1 Mo : ils vont dans `dash-reports`
   (`tools/sync_reports.sh`), pas dans ce repo ;
+- `mit_bench_105_gains_quarter.npz` : banc A2d–A3b avec Kp_I / Ki_I ÷ 4 (§5.6) ; analyse dans
+  `analyse_gains_quarter/`. Audio `audio_gains_quarter.m4a` et `spectrogram.png` : `dash-reports` ;
 - `make_figures.py` : relit les cinq `.npz`, écrit `fig_holds_iq.png` et `fig_raideur.png`, et
   imprime le tableau du §5.1 (`python3 docs/sim2real/Logs/DASH01_banc_courant_2026-11-30/make_figures.py`).
