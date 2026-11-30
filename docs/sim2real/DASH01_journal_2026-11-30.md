@@ -531,6 +531,47 @@ Vidéos (côte à côte, ralenti × 0,5, centre de gravité projeté en rouge), 
   (§5.10). Correction `cc1bfa5` : division par kt_joint × 0,85 avant l'envoi (non testée sur le
   robot). Les bundles figés `kdval_H` / `kdval_I` envoient désormais kp 216 / 270 au drive.
 
+### 5.14 Plant mesuré `stand_xshape_measured.xml` (build, soir)
+
+Plan `DASH01_plan_jumeau_build_2026-11-30.md`. Branche `twin/measured-com`. Hors robot.
+
+**Construction.** `report/data/standing03/mass-measured-2026-11-30.json` = draft avec le CoM du torse
+à (− 25,42 ; + 5,29 ; − 57,87) mm (draft + (− 23,38 ; + 4,84 ; 0)), masses et inerties inchangées.
+`build_three_standing.py xshape --masses … --suffix measured` → `BalanceRL/model/stand_xshape_measured.xml`
+et `report/data/standing03/built-xshape_measured.json`. Contrôles du constructeur passés : 2 patins
+par pied en contact, 72,1 + 70,5 N = poids à 1 %. MuJoCo 3.17.
+
+**Reconstruction du plant actuel (prérequis 1.4).** Pas identique octet pour octet : masses,
+géométrie, contacts et actionneurs identiques, seules les sorties du solveur de stance diffèrent
+(`nominal_cmd` ≤ 2·10⁻⁴ rad = 0,01°, keyframe ≤ 3·10⁻⁶ rad). Le solveur s'arrête à `nfev` = 700 dans
+les deux builds : écart de convergence (version de MuJoCo), pas d'entrée modifiée.
+Deux réparations en chemin : `prepare_cad_v2.py` importait au chargement une fonction absente du
+`controller/` du Pi (`apply_body_inertials`), le constructeur ne démarrait plus (import déplacé là où
+il sert) ; `mit_hold_sim.py --model` ne trouvait pas les maillages dès que `xshape_closed/` est dans le
+dépôt (chemins relatifs résolus contre le dossier courant).
+
+| # | Test | Résultat | Critère | |
+|---|---|---|---|---|
+| V1 | `diff` draft / mesuré | `inertial` du torse (pos seule), `nominal_ctrl`, `nominal_cmd`, keyframe, + nom du modèle (`…_measured`) | limité à ces champs | ✅ |
+| V2 | CoM du robot, repère torse (`tools/twin/plant_com.py`) | pose 0 rad : (**+ 1,0 ; + 2,1 ; − 105,4**) mm ; cames − 1,5° / cuisses + 2,6° : (− 0,8 ; + 2,1) ; signes inverses : (+ 2,8 ; + 2,1) | (+ 1,0 ± 3 ; + 2,1 ± 3) | ✅ |
+| V3 | action 0, kp 200 / kd 5 N·m | tient 5 s, tangage 0,0° | tient, < 1° | ✅ |
+| V4 | action 0, kp 108 / kd 2,7 drive | tombe en arrière à 3,12 s (draft : 3,15 s) | ≥ 3 s | ✅ |
+| V5 | pose debout, kp 500 / kd 1 drive | **tient**, penché de 7,3° en arrière (max 9,0°), cames ≈ 9,6 A (draft : idem, 7,3°) | tombe en arrière | ❌ |
+| V6 | couples d'appui (V3) | cames 14,5–14,6 N·m (7,9 A), cuisses 5,3 N·m | 12–16 / 4–7 N·m | ✅ |
+| V7 | `nominal_cmd` mesuré − draft | cames ∓ 0,4°, cuisses ± 0,95° (pose debout : cames ∓ 0,5°, cuisses ± 1,0°) | ordre du degré | ✅ |
+
+V2 : le draft à 0 rad redonne le + 9,7 / − 105,4 mm du §5.9 (même outil), et le plant mesuré tombe
+sur la mesure. Le CoM au keyframe passe de (+ 6,7 ; + 0,3) à (− 2,7 ; + 2,1) mm.
+
+**Lecture de V5.** Le critère venait du §5.13, où le CoM mesuré était appliqué au plant draft
+(`--com-shift`) **sans recalculer la pose debout** : la chute à kp 500 y venait de là. Le build
+recalcule `nominal_ctrl` pour le CoM mesuré, et le plant redevient le draft à 9 mm près : il tient sur
+sa propre pose debout. **Le CoM mesuré n'explique donc pas, à lui seul, que le robot ne tienne pas**
+(cohérent avec le §5.9 : 9 mm ≈ 0,7° d'inclinaison). Ce qui reproduit le robot, dans les deux plants,
+c'est la pose qu'il reçoit vraiment, 0 rad (`--target zero`) : chute en 0,5–0,8 s pour kp 200, 500
+et 2000 drive, draft comme mesuré (en arrière ; le draft à kp 200 s'affaisse de plus de 5 cm). Restent les suspects du §5.9 : zéros des articulations
+et de l'IMU (test `depart_setpos`, §7 #17). Rien de changé aux gains ni au plant pour V5.
+
 ## 6. Ce qu'on a compris
 
 1. **La boucle de courant du drive fait partie du problème.** Le 25/11, on concluait que

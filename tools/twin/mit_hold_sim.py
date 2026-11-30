@@ -38,7 +38,12 @@ C_AKE, C_AK60 = 2.176 * 0.85, 4.655 * 0.85         # N*m per A at the joint (dep
 def load(com_shift=(0.0, 0.0), model=None):
     path = model or MODEL
     s = open(path).read()
-    if not os.path.exists(os.path.join(os.path.dirname(path), "../../xshape_closed/meshes")):
+    here = os.path.dirname(os.path.abspath(path))
+    if os.path.exists(os.path.join(here, "../../xshape_closed/meshes")):
+        # from_xml_string resolves relative files against the cwd, not the model: make them absolute
+        s = re.sub(r'file="(?!/)([^"]*)"',
+                   lambda g: 'file="' + os.path.normpath(os.path.join(here, g.group(1))) + '"', s)
+    else:
         s = re.sub(r'file="[^"]*/meshes/', 'file="' + MESHDIR, s)
     m = mujoco.MjModel.from_xml_string(s)
     t = m.body("torso").id
