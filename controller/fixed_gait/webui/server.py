@@ -744,9 +744,11 @@ def api_manual_policy_pose():
 
 @app.post("/api/manual/hold")
 def api_manual_hold_law():
-    """{"mit": bool?, "gains": {"abd"|"cam"|"thigh": {"kp": N*m/rad, "kd": N*m*s/rad}}?}: how MANUAL
+    """{"mit": bool?, "gains": {"abd"|"cam"|"thigh": {"kp": A/rad, "kd": A*s/rad}}?}: how MANUAL
     holds a pose. mit false = SET_POS (the drive's own servo loop), true = the MIT force frame at
-    these gains. Gains are clipped to daemon.HOLD_KP_MAX / HOLD_KD_MAX and kept across restarts."""
+    these gains. Gains are clipped to daemon.HOLD_KP_MAX / HOLD_KD_MAX and kept across restarts.
+    They are the DRIVE's units (its MIT law commands current, measured 2026-11-30): x1.85 for
+    N*m/rad on the cams and thighs, x3.96 on the hip rolls."""
     b = request.get_json(force=True, silent=True) or {}
     token, err = _acquire_control(b)
     if err:

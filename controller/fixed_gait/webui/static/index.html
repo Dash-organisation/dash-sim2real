@@ -376,8 +376,9 @@ Home, and like Home it works from a pose outside the safe region.">⌖ Centre (m
     <div class="row bal-row" id="hold-law">
       <label class="hint" title="How MANUAL holds a pose (sliders, Home, the standing hold, Balance).
 Off: SET_POS, the drive's own servo loop — its stiffness is set in the drive firmware.
-On: the MIT force frame, tau = Kp·(target − pos) − Kd·velocity, with the gains below per joint
-type. Same targets, slew and tracking trip; only the law at the drive changes.
+On: the MIT force frame, current Iq = Kp·(target − pos) − Kd·velocity, with the gains below per
+joint type, in the DRIVE's units (A/rad, A·s/rad, measured 2026-11-30). Torque = Iq × 1.85 N·m/A on
+the cams and thighs, × 3.96 on the hip rolls: Kp 100 on a cam ≈ 185 N·m/rad. Same targets, slew and tracking trip; only the law at the drive changes.
 Turning it ON works while holding. Turning it OFF needs LIMP first (LIMP releases the force frame).
 Playback, measure, thermal and sys-ID also need LIMP first after an MIT hold. Saved on the robot."><input
         type="checkbox" id="chk-hold-mit"> MIT hold (stiffness / damping)</label>
@@ -390,7 +391,7 @@ Playback, measure, thermal and sys-ID also need LIMP first after an MIT hold. Sa
       <label title="thigh (AKE90-8)">thigh Kp <input type="number" class="num small" data-hold="thigh.kp"
         min="0" max="300" step="5"></label>
       <label>Kd <input type="number" class="num small" data-hold="thigh.kd" min="0" max="5" step="0.1"></label>
-      <span class="hint">N·m/rad · N·m·s/rad</span>
+      <span class="hint" title="drive units; N·m/rad = A/rad × 1.85 (cam, thigh) or × 3.96 (abd)">A/rad · A·s/rad (drive)</span>
       <button id="btn-hold-default" class="btn small">defaults</button>
       <span id="hold-status" class="hint mono"></span>
     </div>

@@ -153,13 +153,17 @@ JOINT_TRIM_LIMIT_DEG = 20.0
 # MANUAL hold stiffness. By default a held joint is a SET_POS command, and its stiffness is the
 # drive's own servo position loop, configured in the firmware and not adjustable from here. With
 # the MIT hold on, MANUAL (the hold-before-move, sliders, Home, the standing hold, ⚖ Balance) sends
-# the force-control frame instead, tau = kp * (p_des - p) - kd * v, with the operator's kp/kd per
+# the force-control frame instead, Iq = kp * (p_des - p) - kd * v, with the operator's kp/kd per
 # joint role. Same targets, same slew, same tracking trip: only the law at the drive changes. Off
 # by default. The caps are the operator's range, well inside mit.py's 0-500 / 0-5 wire spans; the
 # policy's impedance channel spans kp 40-500, kd 1-5 for comparison, POLICY_APPROACH_KP 40 carries a
 # leg. Kept per role because the hip roll (AK60-39) and the sagittal pair (AKE90-8) differ.
-HOLD_KP_MAX = 300.0               # N*m/rad at the output shaft
-HOLD_KD_MAX = 5.0                 # N*m*s/rad
+# UNITS: these gains go to the drive as they are, and the drive's MIT law commands CURRENT (measured
+# 2026-11-30, journal §5.10, deploy/jointmap.py): kp is in A/rad and kd in A*s/rad at the output
+# shaft, NOT N*m/rad. The joint torque is Iq * kt_joint * 0.85, i.e. x1.85 N*m/A on the cams and
+# thighs (AKE90-8) and x3.96 on the hip rolls (AK60-39): kp 100 on a cam is ~185 N*m/rad.
+HOLD_KP_MAX = 300.0               # A/rad at the output shaft (drive units, see above)
+HOLD_KD_MAX = 5.0                 # A*s/rad
 HOLD_GAINS_DEFAULT = {"abd": {"kp": 100.0, "kd": 2.0}, "cam": {"kp": 100.0, "kd": 2.0},
                       "thigh": {"kp": 100.0, "kd": 2.0}}
 BALANCE_IMU_STALE_S = 0.3         # older attitude than this: stop balancing, hold the pose. A
