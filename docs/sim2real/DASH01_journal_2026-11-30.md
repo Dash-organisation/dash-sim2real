@@ -266,6 +266,37 @@ Iq moyen glissant (90 ms) maximal, l'effort statique réellement appliqué.
 monte quand la bande passante de la boucle de courant baisse. À ÷ 4, le banc libre est propre sous
 appui jusqu'à ≈ 5–6 A, mais **l'effort debout (≈ 11 A à kd_MIT 5) n'a pas encore été essayé**.
 
+### 5.7 Le spectre sonore : origine, ÷ 2, ÷ 4
+
+![Spectres origine / ÷ 2 / ÷ 4](Logs/DASH01_banc_courant_2026-11-30/fig_spectres_gains.png)
+
+*Figure 4 — En haut, les spectrogrammes des trois séances (même came, mêmes étapes A2d–A3b) ; en bas,
+le spectre moyen pendant l'appui de A2e, A2f, A2g et A3b. Chaque enregistrement est exprimé en dB
+au-dessus de **son propre fond** (moteur à 0 A : A0 le 25/11, l'attente avant SYNC le 30/11), ce qui
+rend les trois séances comparables malgré des niveaux d'enregistrement différents. Axe des
+fréquences logarithmique.*
+
+- **Origine** : dès que le MIT est engagé, des raies **permanentes** à ≈ 700 Hz, 1,6 kHz et
+  7,1–7,6 kHz, même sans toucher ; sous appui, A2e fait ressortir 691 Hz (+52 dB) et ses harmoniques,
+  et les emballements d'A2f et A3b remplissent tout le spectre (+40 à +78 dB).
+- **÷ 2** : les raies permanentes à 700 Hz et 1,6 kHz disparaissent ; il reste la raie faible à
+  7,1 kHz (signature du MIT engagé, déjà vue à loi nulle le 25/11). A2f montre des traits verticaux
+  fins : les bouffées courtes qui s'éteignent seules (§5.5). Vers 82 s (A2g, ≈ 8 A), une bouffée vers
+  550 Hz avec harmoniques.
+- **÷ 4** : A2e et A2f restent à moins de ≈ 10 dB au-dessus du fond sur presque tout le spectre ;
+  A2f (kd_MIT 5), qui remplissait le spectre aux gains d'origine, est plat sauf un pic isolé vers
+  7 kHz. A3b reste à +20–35 dB : le ripple borné de §5.6, plus la main et la came lancée après la
+  relâche.
+- La bande large vers 300–450 Hz en A2d / A2e du 30/11 (÷ 2) ne suit aucune étape : bruit de la
+  pièce, probablement. Les bouffées d'A2f à ÷ 2 sonnent surtout vers 2,1–2,7 kHz, comme le coup de
+  SYNC : une part de ce son peut être la résonance de la came secouée plutôt que la fréquence
+  électrique.
+
+**Lecture.** Le spectre confirme la tendance monotone des tableaux : la signature de l'oscillation
+(700 Hz, 1,6 kHz et le remplissage large bande) recule à ÷ 2 et disparaît presque à ÷ 4, aux efforts
+essayés (≤ 5–6 A). Figure : `make_fig_spectres.py --orig … --half … --quarter …` (audios dans
+`dash-reports`).
+
 ## 6. Ce qu'on a compris
 
 1. **La boucle de courant du drive fait partie du problème.** Le 25/11, on concluait que
@@ -313,5 +344,6 @@ gains.
   (`tools/sync_reports.sh`), pas dans ce repo ;
 - `mit_bench_105_gains_quarter.npz` : banc A2d–A3b avec Kp_I / Ki_I ÷ 4 (§5.6) ; analyse dans
   `analyse_gains_quarter/`. Audio `audio_gains_quarter.m4a` et `spectrogram.png` : `dash-reports` ;
+- `fig_spectres_gains.png` et `make_fig_spectres.py` : spectres sonores origine / ÷ 2 / ÷ 4 (§5.7) ;
 - `make_figures.py` : relit les cinq `.npz`, écrit `fig_holds_iq.png` et `fig_raideur.png`, et
   imprime le tableau du §5.1 (`python3 docs/sim2real/Logs/DASH01_banc_courant_2026-11-30/make_figures.py`).
