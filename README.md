@@ -49,6 +49,7 @@ Phase 1 of the migration: folders keep their names from the old repo, so the pat
 | `report/` | Léo-Paul's report workspace: write-ups, HTML galleries, figures, small data (files < 1 MiB; videos and heavy data are in `dash-reports`) |
 | `tools/` | repo tooling: git hooks, `install-hooks.sh`, `sync_reports.sh` |
 | `docs/sim2real/` | journals, plans B and C, motor noise, analyses of runs 3 to 9 (in French, with English summaries) |
+| `docs/hardware/` | battery, power and charging: the drives accept 18–52 V, so charge the 13S pack to 50–51 V |
 | `docs/rl/` | `EXPERIMENTS.md` (catalogue of the series) and `PROJECT_CONTEXT.md` |
 | `docs/scitas/` | how to use the EPFL SCITAS cluster (Izar) to train: SSH, venv, Slurm jobs |
 | `docs/experiments/` | experiment records (files < 1 MB; the rest is in `dash-reports`) |
@@ -89,7 +90,9 @@ python -m pytest controller/fixed_gait/webui/tests controller/deploy/tests
 python -m pytest BalanceRL/tests RLframework/tests
 python RLframework/smoke_test.py
 
-# view the plant of the deployed policy
+# view the current standing plant (measured CoM, 2026-11-30; use it for new training and twin checks)
+python -m mujoco.viewer --mjcf BalanceRL/model/stand_xshape_measured.xml
+# the plant the deployed policy (STAND-04/05, QUIET) was trained on: draft CoM, kept for the records
 python -m mujoco.viewer --mjcf BalanceRL/model/stand_xshape.xml
 ```
 

@@ -1,0 +1,34 @@
+{
+  "model": "xshape",
+  "mass_kg": 14.537322008016325,
+  "foot_contacts": [
+    {
+      "regions": 2,
+      "native_contact_points": 8,
+      "normal_force_n": 72.10526485591252
+    },
+    {
+      "regions": 2,
+      "native_contact_points": 8,
+      "normal_force_n": 70.50586421902439
+    }
+  ],
+  "equilibrium": {
+    "nfev": 700,
+    "max_acceleration": 1.7777939069566025e-07,
+    "max_pose_adjustment_rad": 1.6447752971592924e-05
+  },
+  "holding_torque_nm": [
+    -3.5550445124485153,
+    14.606603174436664,
+    5.258329086134873,
+    3.4741359593592533,
+    -14.520992366819856,
+    -5.266504810670405
+  ],
+  "xml_sha256": "51099467d18d1ce75efad85cf52e3e97df435793d366a84a373eea108e2942bf",
+  "contact_definition": "two separated mesh-derived pads",
+  "all_base_dofs_free": true,
+  "mass_estimates_provisional": true,
+  "com_source": "report/data/standing03/mass-measured-2026-11-30.json"
+}

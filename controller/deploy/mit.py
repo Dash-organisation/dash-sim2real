@@ -89,8 +89,10 @@ def pack(p_des, kp, kd, v_des=0.0, tau_ff=0.0, v_range=None, t_range=None):
     """Build the 8 payload bytes. Returns (bytes, clamped_fields).
 
     p_des  rad, drive origin (the same origin the 0x29 status frame reports)
-    kp     N*m/rad at the OUTPUT shaft
-    kd     N*m*s/rad at the output shaft
+    kp     A/rad at the OUTPUT shaft: the drive commands Iq = kp*(p_des - p) + kd*(v_des - v)
+           (measured 2026-11-30, journal §5.3); joint torque = Iq * kt_joint * 0.85. A policy's
+           N*m/rad goes through jointmap.JointMap.drive_gains first.
+    kd     A*s/rad at the output shaft (measured, journal §5.10)
     v_des  rad/s -- must be 0.0 unless v_range=(lo, hi) has been MEASURED for this motor
     tau_ff N*m   -- must be 0.0 unless t_range=(lo, hi) has been MEASURED for this motor
     """

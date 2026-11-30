@@ -50,6 +50,8 @@ controller/fixed_gait/webui/data/*
 # ...except the hand-authored artifacts (a drawn workspace, a taught gait): work, not runtime state.
 !controller/fixed_gait/webui/data/workspaces/
 !controller/fixed_gait/webui/data/trajectories/
+# ...and the pelvis slider's table, built offline by tools/twin/pelvis_lut.py (deploy ships it from git)
+!controller/fixed_gait/webui/data/pelvis_lut.json
 # Scratch validation renders
 controller/model/_*.png
 controller/fixed_gait/calibration/_selftest/
@@ -65,3 +67,5 @@ controller/fixed_gait/calibration/_selftest/
 # Keep deployed policies
 !controller/deploy/bundles/*.npz
 !checkpoints/**/best.msgpack
+# CAD export the standing-plant builder reads (copied from MuJoCo/EXPORT_assembly-xshape, not versioned)
+xshape_closed/

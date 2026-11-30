@@ -1,0 +1,3009 @@
+{
+ "label": "equilibre_avant",
+ "seconds": 5.0,
+ "n": 8,
+ "stats": {
+  "sensors.acc_chip.0": {
+   "mean": -0.1575875,
+   "std": 0.009187278908904417,
+   "min": -0.1664,
+   "max": -0.1395
+  },
+  "sensors.acc_chip.1": {
+   "mean": 0.014775,
+   "std": 0.009797671917348528,
+   "min": 0.0023,
+   "max": 0.0287
+  },
+  "sensors.acc_chip.2": {
+   "mean": 1.011425,
+   "std": 0.006713372848278298,
+   "min": 1.004,
+   "max": 1.0277
+  },
+  "sensors.gyro_bias.0": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "sensors.gyro_bias.1": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "sensors.gyro_bias.2": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "sensors.i2c_errors": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "sensors.loop.hz": {
+   "mean": 181.7,
+   "std": 12.685424707119584,
+   "min": 158.5,
+   "max": 199.7
+  },
+  "sensors.loop.nominal_hz": {
+   "mean": 200.0,
+   "std": 0.0,
+   "min": 200.0,
+   "max": 200.0
+  },
+  "sensors.loop.slip": {
+   "mean": 19.75,
+   "std": 8.59869176095992,
+   "min": 5,
+   "max": 26
+  },
+  "sensors.mount.captures.level.acc_mag_g": {
+   "mean": 1.0216,
+   "std": 0.0,
+   "min": 1.0216,
+   "max": 1.0216
+  },
+  "sensors.mount.captures.level.n": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300,
+   "max": 300
+  },
+  "sensors.mount.captures.level.spread_dps": {
+   "mean": 0.61,
+   "std": 0.0,
+   "min": 0.61,
+   "max": 0.61
+  },
+  "sensors.mount.captures.level.when": {
+   "mean": 1787349380.6702087,
+   "std": 0.0,
+   "min": 1787349380.6702087,
+   "max": 1787349380.6702087
+  },
+  "sensors.mount.check.pairs.fore_aft.disagree_deg": {
+   "mean": 1.5782401239732697,
+   "std": 0.0,
+   "min": 1.5782401239732697,
+   "max": 1.5782401239732697
+  },
+  "sensors.mount.check.pairs.fore_aft.n": {
+   "mean": 2.0,
+   "std": 0.0,
+   "min": 2,
+   "max": 2
+  },
+  "sensors.mount.check.pairs.lateral.disagree_deg": {
+   "mean": 15.976142943417809,
+   "std": 0.0,
+   "min": 15.976142943417809,
+   "max": 15.976142943417809
+  },
+  "sensors.mount.check.pairs.lateral.n": {
+   "mean": 2.0,
+   "std": 0.0,
+   "min": 2,
+   "max": 2
+  },
+  "sensors.mount.check.residual_deg.back": {
+   "mean": 1.1783980083168766,
+   "std": 0.0,
+   "min": 1.1783980083168766,
+   "max": 1.1783980083168766
+  },
+  "sensors.mount.check.residual_deg.fwd": {
+   "mean": 0.3998421156560139,
+   "std": 0.0,
+   "min": 0.3998421156560139,
+   "max": 0.3998421156560139
+  },
+  "sensors.mount.check.residual_deg.left": {
+   "mean": 7.598793525378528,
+   "std": 0.0,
+   "min": 7.598793525378528,
+   "max": 7.598793525378528
+  },
+  "sensors.mount.check.residual_deg.right": {
+   "mean": 8.37734941803917,
+   "std": 0.0,
+   "min": 8.37734941803917,
+   "max": 8.37734941803917
+  },
+  "sensors.mount.check.right_angle_deg": {
+   "mean": 0.7785558926593685,
+   "std": 0.0,
+   "min": 0.7785558926593685,
+   "max": 0.7785558926593685
+  },
+  "sensors.mount.tilts.back.acc_mag_g": {
+   "mean": 1.0078,
+   "std": 0.0,
+   "min": 1.0078,
+   "max": 1.0078
+  },
+  "sensors.mount.tilts.back.n": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300,
+   "max": 300
+  },
+  "sensors.mount.tilts.back.spread_dps": {
+   "mean": 2.35,
+   "std": 0.0,
+   "min": 2.35,
+   "max": 2.35
+  },
+  "sensors.mount.tilts.back.tilt_deg": {
+   "mean": 43.86340178882109,
+   "std": 0.0,
+   "min": 43.86340178882109,
+   "max": 43.86340178882109
+  },
+  "sensors.mount.tilts.back.when": {
+   "mean": 1787363542.1370025,
+   "std": 0.0,
+   "min": 1787363542.1370025,
+   "max": 1787363542.1370025
+  },
+  "sensors.mount.tilts.fwd.acc_mag_g": {
+   "mean": 1.0187,
+   "std": 0.0,
+   "min": 1.0187,
+   "max": 1.0187
+  },
+  "sensors.mount.tilts.fwd.n": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300,
+   "max": 300
+  },
+  "sensors.mount.tilts.fwd.spread_dps": {
+   "mean": 2.1,
+   "std": 0.0,
+   "min": 2.1,
+   "max": 2.1
+  },
+  "sensors.mount.tilts.fwd.tilt_deg": {
+   "mean": 45.82605953396109,
+   "std": 0.0,
+   "min": 45.82605953396109,
+   "max": 45.82605953396109
+  },
+  "sensors.mount.tilts.fwd.when": {
+   "mean": 1787363457.3149433,
+   "std": 0.0,
+   "min": 1787363457.3149433,
+   "max": 1787363457.3149433
+  },
+  "sensors.mount.tilts.left.acc_mag_g": {
+   "mean": 1.0262,
+   "std": 0.0,
+   "min": 1.0262,
+   "max": 1.0262
+  },
+  "sensors.mount.tilts.left.n": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300,
+   "max": 300
+  },
+  "sensors.mount.tilts.left.spread_dps": {
+   "mean": 2.62,
+   "std": 0.0,
+   "min": 2.62,
+   "max": 2.62
+  },
+  "sensors.mount.tilts.left.tilt_deg": {
+   "mean": 44.438309478529355,
+   "std": 0.0,
+   "min": 44.438309478529355,
+   "max": 44.438309478529355
+  },
+  "sensors.mount.tilts.left.when": {
+   "mean": 1787363475.5845616,
+   "std": 0.0,
+   "min": 1787363475.5845616,
+   "max": 1787363475.5845616
+  },
+  "sensors.mount.tilts.right.acc_mag_g": {
+   "mean": 1.006,
+   "std": 0.0,
+   "min": 1.006,
+   "max": 1.006
+  },
+  "sensors.mount.tilts.right.n": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300,
+   "max": 300
+  },
+  "sensors.mount.tilts.right.spread_dps": {
+   "mean": 2.01,
+   "std": 0.0,
+   "min": 2.01,
+   "max": 2.01
+  },
+  "sensors.mount.tilts.right.tilt_deg": {
+   "mean": 36.810813283284226,
+   "std": 0.0,
+   "min": 36.810813283284226,
+   "max": 36.810813283284226
+  },
+  "sensors.mount.tilts.right.when": {
+   "mean": 1787363497.640897,
+   "std": 0.0,
+   "min": 1787363497.640897,
+   "max": 1787363497.640897
+  },
+  "sensors.mount.up_chip.0": {
+   "mean": -0.044111644752602375,
+   "std": 0.0,
+   "min": -0.044111644752602375,
+   "max": -0.044111644752602375
+  },
+  "sensors.mount.up_chip.1": {
+   "mean": 0.048151810202201925,
+   "std": 0.0,
+   "min": 0.048151810202201925,
+   "max": 0.048151810202201925
+  },
+  "sensors.mount.up_chip.2": {
+   "mean": 0.9978655049511789,
+   "std": 0.0,
+   "min": 0.9978655049511789,
+   "max": 0.9978655049511789
+  },
+  "sensors.mount.updated": {
+   "mean": 1787363542.1404784,
+   "std": 0.0,
+   "min": 1787363542.1404784,
+   "max": 1787363542.1404784
+  },
+  "sensors.noise_status.n": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "sensors.odr_hz": {
+   "mean": 225.0,
+   "std": 0.0,
+   "min": 225.0,
+   "max": 225.0
+  },
+  "sensors.seq": {
+   "mean": 126904.625,
+   "std": 28.670269880138903,
+   "min": 126861,
+   "max": 126948
+  },
+  "sensors.up_body.0": {
+   "mean": -0.111275,
+   "std": 0.0014228053275132184,
+   "min": -0.1132,
+   "max": -0.1093
+  },
+  "sensors.up_body.1": {
+   "mean": -0.028425,
+   "std": 0.0029840199396116637,
+   "min": -0.0314,
+   "max": -0.0218
+  },
+  "sensors.up_body.2": {
+   "mean": 0.9933625,
+   "std": 0.00016535945694156172,
+   "min": 0.9931,
+   "max": 0.9936
+  },
+  "sensors.values.acc_mag": {
+   "mean": 1.0238375,
+   "std": 0.006551896194995757,
+   "min": 1.0137,
+   "max": 1.0384
+  },
+  "sensors.values.adc0": {
+   "mean": 0.543,
+   "std": 0.0020000000000000018,
+   "min": 0.54,
+   "max": 0.546
+  },
+  "sensors.values.adc1": {
+   "mean": 0.5437500000000001,
+   "std": 0.0015612494995996009,
+   "min": 0.542,
+   "max": 0.546
+  },
+  "sensors.values.adc2": {
+   "mean": 0.543,
+   "std": 0.001732050807568879,
+   "min": 0.54,
+   "max": 0.546
+  },
+  "sensors.values.adc3": {
+   "mean": 0.5387500000000001,
+   "std": 0.002436698586202243,
+   "min": 0.536,
+   "max": 0.542
+  },
+  "sensors.values.ax": {
+   "mean": -0.11295,
+   "std": 0.009225779099891782,
+   "min": -0.122,
+   "max": -0.0953
+  },
+  "sensors.values.ay": {
+   "mean": -0.033575,
+   "std": 0.009615319807473906,
+   "min": -0.0461,
+   "max": -0.0196
+  },
+  "sensors.values.az": {
+   "mean": 1.016925,
+   "std": 0.00690792117789429,
+   "min": 1.0083,
+   "max": 1.0333
+  },
+  "sensors.values.cct": {
+   "mean": 4364.8466375,
+   "std": 5.353015909498191,
+   "min": 4355.4386,
+   "max": 4369.7724
+  },
+  "sensors.values.clear": {
+   "mean": 4216.75,
+   "std": 7.495832175282475,
+   "min": 4205.0,
+   "max": 4225.0
+  },
+  "sensors.values.gx": {
+   "mean": 0.82265,
+   "std": 0.14586188672850767,
+   "min": 0.4942,
+   "max": 0.986
+  },
+  "sensors.values.gy": {
+   "mean": 0.33968750000000003,
+   "std": 0.08140811442202799,
+   "min": 0.2363,
+   "max": 0.503
+  },
+  "sensors.values.gyro_mag": {
+   "mean": 1.0719625,
+   "std": 0.10176287311072738,
+   "min": 0.8349,
+   "max": 1.1863
+  },
+  "sensors.values.gz": {
+   "mean": -0.5773125,
+   "std": 0.07821266581411225,
+   "min": -0.6912,
+   "max": -0.4124
+  },
+  "sensors.values.heading": {
+   "mean": 275.80219999999997,
+   "std": 14.306904328679915,
+   "min": 257.628,
+   "max": 304.0702
+  },
+  "sensors.values.humidity": {
+   "mean": 35.531225,
+   "std": 0.03004524712829022,
+   "min": 35.4813,
+   "max": 35.5743
+  },
+  "sensors.values.lux": {
+   "mean": 564.5227874999999,
+   "std": 0.9344661356056372,
+   "min": 563.1384,
+   "max": 565.8317
+  },
+  "sensors.values.mx": {
+   "mean": 5.701075,
+   "std": 1.7280006508606993,
+   "min": 3.6934,
+   "max": 9.5914
+  },
+  "sensors.values.my": {
+   "mean": 7.3667125,
+   "std": 0.6458556658369963,
+   "min": 6.3912,
+   "max": 8.5733
+  },
+  "sensors.values.mz": {
+   "mean": -44.087975,
+   "std": 1.707295226923275,
+   "min": -46.2353,
+   "max": -41.9457
+  },
+  "sensors.values.pitch": {
+   "mean": 6.3877875,
+   "std": 0.081513241830699,
+   "min": 6.2751,
+   "max": 6.4976
+  },
+  "sensors.values.pressure": {
+   "mean": 980.0048625000001,
+   "std": 0.01834100171065147,
+   "min": 979.9827,
+   "max": 980.0293
+  },
+  "sensors.values.rgb.0": {
+   "mean": 1577.125,
+   "std": 1.2686114456365274,
+   "min": 1575.0,
+   "max": 1579.0
+  },
+  "sensors.values.rgb.1": {
+   "mean": 1484.625,
+   "std": 2.6427968139832467,
+   "min": 1481.0,
+   "max": 1488.0
+  },
+  "sensors.values.rgb.2": {
+   "mean": 1240.375,
+   "std": 2.912795049432761,
+   "min": 1236.0,
+   "max": 1243.0
+  },
+  "sensors.values.roll": {
+   "mean": -1.6393875,
+   "std": 0.17261535590366814,
+   "min": -1.8122,
+   "max": -1.2549
+  },
+  "sensors.values.temp": {
+   "mean": 29.910249999999998,
+   "std": 0.02632916633697297,
+   "min": 29.8615,
+   "max": 29.9577
+  },
+  "sensors.values.temp_baro": {
+   "mean": 33.47875,
+   "std": 0.00330718913883008,
+   "min": 33.47,
+   "max": 33.48
+  },
+  "sensors.values.temp_imu": {
+   "mean": 33.9811,
+   "std": 0.19530310417399876,
+   "min": 33.6516,
+   "max": 34.2746
+  },
+  "sensors.values.yaw": {
+   "mean": -103.0987875,
+   "std": 0.9563391362867856,
+   "min": -104.5507,
+   "max": -101.6313
+  },
+  "state.blackbox.budget_bytes": {
+   "mean": 1200000000.0,
+   "std": 0.0,
+   "min": 1200000000,
+   "max": 1200000000
+  },
+  "state.blackbox.bytes_used": {
+   "mean": 1195856172.5,
+   "std": 9940.011758041335,
+   "min": 1195843340,
+   "max": 1195863872
+  },
+  "state.blackbox.dropped": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.blackbox.dropped_events": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.blackbox.dumps": {
+   "mean": 28.0,
+   "std": 0.0,
+   "min": 28,
+   "max": 28
+  },
+  "state.blackbox.queue_max": {
+   "mean": 4000.0,
+   "std": 0.0,
+   "min": 4000,
+   "max": 4000
+  },
+  "state.blackbox.queued": {
+   "mean": 5.0,
+   "std": 10.452272480183437,
+   "min": 0,
+   "max": 32
+  },
+  "state.blackbox.ring_s": {
+   "mean": 40.0,
+   "std": 0.0,
+   "min": 40.0,
+   "max": 40.0
+  },
+  "state.blackbox.samples": {
+   "mean": 632714.375,
+   "std": 90.63379267690391,
+   "min": 632583,
+   "max": 632859
+  },
+  "state.blackbox.tier_a_written": {
+   "mean": 126543.25,
+   "std": 18.026022855860358,
+   "min": 126517,
+   "max": 126572
+  },
+  "state.blackbox.uptime_s": {
+   "mean": 6346.125,
+   "std": 1.4677789343085745,
+   "min": 6343.9,
+   "max": 6348.4
+  },
+  "state.can_bus.can0.errors": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.can_bus.can0.skipped": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.can_bus.can1.errors": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.can_bus.can1.skipped": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.loop.hz": {
+   "mean": 100.0,
+   "std": 0.0,
+   "min": 100.0,
+   "max": 100.0
+  },
+  "state.loop.slip": {
+   "mean": 4839.125,
+   "std": 56.456703543512,
+   "min": 4755,
+   "max": 4927
+  },
+  "state.loop.ticks": {
+   "mean": 632724.375,
+   "std": 89.07291605757611,
+   "min": 632590,
+   "max": 632860
+  },
+  "state.manual.balance.defaults.kd": {
+   "mean": 0.8,
+   "std": 0.0,
+   "min": 0.8,
+   "max": 0.8
+  },
+  "state.manual.balance.defaults.kd_roll": {
+   "mean": -0.8,
+   "std": 0.0,
+   "min": -0.8,
+   "max": -0.8
+  },
+  "state.manual.balance.defaults.ki": {
+   "mean": 0.5,
+   "std": 0.0,
+   "min": 0.5,
+   "max": 0.5
+  },
+  "state.manual.balance.defaults.kp": {
+   "mean": 3.0,
+   "std": 0.0,
+   "min": 3.0,
+   "max": 3.0
+  },
+  "state.manual.balance.defaults.kp_roll": {
+   "mean": -6.0,
+   "std": 0.0,
+   "min": -6.0,
+   "max": -6.0
+  },
+  "state.manual.balance.gains.kd": {
+   "mean": 1.0,
+   "std": 0.0,
+   "min": 1.0,
+   "max": 1.0
+  },
+  "state.manual.balance.gains.kd_roll": {
+   "mean": -0.8,
+   "std": 0.0,
+   "min": -0.8,
+   "max": -0.8
+  },
+  "state.manual.balance.gains.ki": {
+   "mean": 0.3,
+   "std": 0.0,
+   "min": 0.3,
+   "max": 0.3
+  },
+  "state.manual.balance.gains.kp": {
+   "mean": 1.5,
+   "std": 0.0,
+   "min": 1.5,
+   "max": 1.5
+  },
+  "state.manual.balance.gains.kp_roll": {
+   "mean": -6.0,
+   "std": 0.0,
+   "min": -6.0,
+   "max": -6.0
+  },
+  "state.manual.balance.joint_trim.left.abd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.balance.joint_trim.left.cam": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.balance.joint_trim.left.thigh": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.balance.joint_trim.right.abd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.balance.joint_trim.right.cam": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.balance.joint_trim.right.thigh": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.balance.joint_trim_limit": {
+   "mean": 20.0,
+   "std": 0.0,
+   "min": 20.0,
+   "max": 20.0
+  },
+  "state.manual.balance.stand_pose.left.abd": {
+   "mean": -25.0,
+   "std": 0.0,
+   "min": -25.0,
+   "max": -25.0
+  },
+  "state.manual.balance.stand_pose.left.cam": {
+   "mean": 55.47,
+   "std": 0.0,
+   "min": 55.47,
+   "max": 55.47
+  },
+  "state.manual.balance.stand_pose.left.thigh": {
+   "mean": 17.11,
+   "std": 0.0,
+   "min": 17.11,
+   "max": 17.11
+  },
+  "state.manual.balance.stand_pose.right.abd": {
+   "mean": -25.0,
+   "std": 0.0,
+   "min": -25.0,
+   "max": -25.0
+  },
+  "state.manual.balance.stand_pose.right.cam": {
+   "mean": 55.25,
+   "std": 0.0,
+   "min": 55.25,
+   "max": 55.25
+  },
+  "state.manual.balance.stand_pose.right.thigh": {
+   "mean": 16.84,
+   "std": 0.0,
+   "min": 16.84,
+   "max": 16.84
+  },
+  "state.manual.balance.trim.com_x_mm": {
+   "mean": 14.0,
+   "std": 0.0,
+   "min": 14.0,
+   "max": 14.0
+  },
+  "state.manual.balance.trim.com_y_mm": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.balance.trim.pitch_deg": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.hold.defaults.abd.kd": {
+   "mean": 2.0,
+   "std": 0.0,
+   "min": 2.0,
+   "max": 2.0
+  },
+  "state.manual.hold.defaults.abd.kp": {
+   "mean": 100.0,
+   "std": 0.0,
+   "min": 100.0,
+   "max": 100.0
+  },
+  "state.manual.hold.defaults.cam.kd": {
+   "mean": 2.0,
+   "std": 0.0,
+   "min": 2.0,
+   "max": 2.0
+  },
+  "state.manual.hold.defaults.cam.kp": {
+   "mean": 100.0,
+   "std": 0.0,
+   "min": 100.0,
+   "max": 100.0
+  },
+  "state.manual.hold.defaults.thigh.kd": {
+   "mean": 2.0,
+   "std": 0.0,
+   "min": 2.0,
+   "max": 2.0
+  },
+  "state.manual.hold.defaults.thigh.kp": {
+   "mean": 100.0,
+   "std": 0.0,
+   "min": 100.0,
+   "max": 100.0
+  },
+  "state.manual.hold.gains.abd.kd": {
+   "mean": 1.0,
+   "std": 0.0,
+   "min": 1.0,
+   "max": 1.0
+  },
+  "state.manual.hold.gains.abd.kp": {
+   "mean": 200.0,
+   "std": 0.0,
+   "min": 200.0,
+   "max": 200.0
+  },
+  "state.manual.hold.gains.cam.kd": {
+   "mean": 1.0,
+   "std": 0.0,
+   "min": 1.0,
+   "max": 1.0
+  },
+  "state.manual.hold.gains.cam.kp": {
+   "mean": 200.0,
+   "std": 0.0,
+   "min": 200.0,
+   "max": 200.0
+  },
+  "state.manual.hold.gains.thigh.kd": {
+   "mean": 1.0,
+   "std": 0.0,
+   "min": 1.0,
+   "max": 1.0
+  },
+  "state.manual.hold.gains.thigh.kp": {
+   "mean": 200.0,
+   "std": 0.0,
+   "min": 200.0,
+   "max": 200.0
+  },
+  "state.manual.hold.kd_max": {
+   "mean": 5.0,
+   "std": 0.0,
+   "min": 5.0,
+   "max": 5.0
+  },
+  "state.manual.hold.kp_max": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300.0,
+   "max": 300.0
+  },
+  "state.manual.sine.left.abd.a": {
+   "mean": -10.0,
+   "std": 0.0,
+   "min": -10.0,
+   "max": -10.0
+  },
+  "state.manual.sine.left.abd.b": {
+   "mean": 10.0,
+   "std": 0.0,
+   "min": 10.0,
+   "max": 10.0
+  },
+  "state.manual.sine.left.abd.freq": {
+   "mean": 0.3,
+   "std": 0.0,
+   "min": 0.3,
+   "max": 0.3
+  },
+  "state.manual.sine.left.cam.a": {
+   "mean": -10.0,
+   "std": 0.0,
+   "min": -10.0,
+   "max": -10.0
+  },
+  "state.manual.sine.left.cam.b": {
+   "mean": 10.0,
+   "std": 0.0,
+   "min": 10.0,
+   "max": 10.0
+  },
+  "state.manual.sine.left.cam.freq": {
+   "mean": 0.3,
+   "std": 0.0,
+   "min": 0.3,
+   "max": 0.3
+  },
+  "state.manual.sine.left.thigh.a": {
+   "mean": -10.0,
+   "std": 0.0,
+   "min": -10.0,
+   "max": -10.0
+  },
+  "state.manual.sine.left.thigh.b": {
+   "mean": 10.0,
+   "std": 0.0,
+   "min": 10.0,
+   "max": 10.0
+  },
+  "state.manual.sine.left.thigh.freq": {
+   "mean": 0.3,
+   "std": 0.0,
+   "min": 0.3,
+   "max": 0.3
+  },
+  "state.manual.sine.right.abd.a": {
+   "mean": -10.0,
+   "std": 0.0,
+   "min": -10.0,
+   "max": -10.0
+  },
+  "state.manual.sine.right.abd.b": {
+   "mean": 10.0,
+   "std": 0.0,
+   "min": 10.0,
+   "max": 10.0
+  },
+  "state.manual.sine.right.abd.freq": {
+   "mean": 0.3,
+   "std": 0.0,
+   "min": 0.3,
+   "max": 0.3
+  },
+  "state.manual.sine.right.cam.a": {
+   "mean": -10.0,
+   "std": 0.0,
+   "min": -10.0,
+   "max": -10.0
+  },
+  "state.manual.sine.right.cam.b": {
+   "mean": 10.0,
+   "std": 0.0,
+   "min": 10.0,
+   "max": 10.0
+  },
+  "state.manual.sine.right.cam.freq": {
+   "mean": 0.3,
+   "std": 0.0,
+   "min": 0.3,
+   "max": 0.3
+  },
+  "state.manual.sine.right.thigh.a": {
+   "mean": -10.0,
+   "std": 0.0,
+   "min": -10.0,
+   "max": -10.0
+  },
+  "state.manual.sine.right.thigh.b": {
+   "mean": 10.0,
+   "std": 0.0,
+   "min": 10.0,
+   "max": 10.0
+  },
+  "state.manual.sine.right.thigh.freq": {
+   "mean": 0.3,
+   "std": 0.0,
+   "min": 0.3,
+   "max": 0.3
+  },
+  "state.manual.slew_dps": {
+   "mean": 60.0,
+   "std": 0.0,
+   "min": 60.0,
+   "max": 60.0
+  },
+  "state.manual.targets.left.abd": {
+   "mean": -25.0,
+   "std": 0.0,
+   "min": -25.0,
+   "max": -25.0
+  },
+  "state.manual.targets.left.cam": {
+   "mean": 53.99468,
+   "std": 0.0,
+   "min": 53.99468,
+   "max": 53.99468
+  },
+  "state.manual.targets.left.thigh": {
+   "mean": 14.54842,
+   "std": 0.0,
+   "min": 14.54842,
+   "max": 14.54842
+  },
+  "state.manual.targets.right.abd": {
+   "mean": -25.0,
+   "std": 0.0,
+   "min": -25.0,
+   "max": -25.0
+  },
+  "state.manual.targets.right.cam": {
+   "mean": 53.774680000000004,
+   "std": 0.0,
+   "min": 53.774680000000004,
+   "max": 53.774680000000004
+  },
+  "state.manual.targets.right.thigh": {
+   "mean": 14.27842,
+   "std": 0.0,
+   "min": 14.27842,
+   "max": 14.27842
+  },
+  "state.motors.left.abd.cur": {
+   "mean": 0.28375,
+   "std": 0.021176342932621765,
+   "min": 0.26,
+   "max": 0.33
+  },
+  "state.motors.left.abd.err": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.motors.left.abd.pos_norm": {
+   "mean": -25.0,
+   "std": 0.0,
+   "min": -25.0,
+   "max": -25.0
+  },
+  "state.motors.left.abd.pos_raw": {
+   "mean": -155.7,
+   "std": 0.0,
+   "min": -155.7,
+   "max": -155.7
+  },
+  "state.motors.left.abd.spd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.motors.left.abd.temp": {
+   "mean": 43.0,
+   "std": 0.0,
+   "min": 43,
+   "max": 43
+  },
+  "state.motors.left.cam.cur": {
+   "mean": 0.47,
+   "std": 0.025495097567963924,
+   "min": 0.43,
+   "max": 0.52
+  },
+  "state.motors.left.cam.err": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.motors.left.cam.pos_norm": {
+   "mean": 54.07,
+   "std": 0.0,
+   "min": 54.07,
+   "max": 54.07
+  },
+  "state.motors.left.cam.pos_raw": {
+   "mean": -151.0,
+   "std": 0.0,
+   "min": -151.0,
+   "max": -151.0
+  },
+  "state.motors.left.cam.spd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.motors.left.cam.temp": {
+   "mean": 49.0,
+   "std": 0.0,
+   "min": 49,
+   "max": 49
+  },
+  "state.motors.left.thigh.cur": {
+   "mean": 3.79875,
+   "std": 0.01268611445636531,
+   "min": 3.78,
+   "max": 3.82
+  },
+  "state.motors.left.thigh.err": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.motors.left.thigh.pos_norm": {
+   "mean": 13.41,
+   "std": 0.0,
+   "min": 13.41,
+   "max": 13.41
+  },
+  "state.motors.left.thigh.pos_raw": {
+   "mean": 110.5,
+   "std": 0.0,
+   "min": 110.5,
+   "max": 110.5
+  },
+  "state.motors.left.thigh.spd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.motors.left.thigh.temp": {
+   "mean": 44.0,
+   "std": 0.0,
+   "min": 44,
+   "max": 44
+  },
+  "state.motors.right.abd.cur": {
+   "mean": -0.16,
+   "std": 0.024999999999999998,
+   "min": -0.21,
+   "max": -0.13
+  },
+  "state.motors.right.abd.err": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.motors.right.abd.pos_norm": {
+   "mean": -25.0,
+   "std": 0.0,
+   "min": -25.0,
+   "max": -25.0
+  },
+  "state.motors.right.abd.pos_raw": {
+   "mean": 105.0,
+   "std": 0.0,
+   "min": 105.0,
+   "max": 105.0
+  },
+  "state.motors.right.abd.spd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.motors.right.abd.temp": {
+   "mean": 43.0,
+   "std": 0.0,
+   "min": 43,
+   "max": 43
+  },
+  "state.motors.right.cam.cur": {
+   "mean": -1.3125,
+   "std": 0.009682458365518551,
+   "min": -1.33,
+   "max": -1.3
+  },
+  "state.motors.right.cam.err": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.motors.right.cam.pos_norm": {
+   "mean": 54.25,
+   "std": 0.0,
+   "min": 54.25,
+   "max": 54.25
+  },
+  "state.motors.right.cam.pos_raw": {
+   "mean": -98.6,
+   "std": 0.0,
+   "min": -98.6,
+   "max": -98.6
+  },
+  "state.motors.right.cam.spd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.motors.right.cam.temp": {
+   "mean": 48.625,
+   "std": 0.4841229182759271,
+   "min": 48,
+   "max": 49
+  },
+  "state.motors.right.thigh.cur": {
+   "mean": -4.175,
+   "std": 0.021794494717703464,
+   "min": -4.21,
+   "max": -4.14
+  },
+  "state.motors.right.thigh.err": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.motors.right.thigh.pos_norm": {
+   "mean": 13.04,
+   "std": 0.0,
+   "min": 13.04,
+   "max": 13.04
+  },
+  "state.motors.right.thigh.pos_raw": {
+   "mean": -84.1,
+   "std": 0.0,
+   "min": -84.1,
+   "max": -84.1
+  },
+  "state.motors.right.thigh.spd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.motors.right.thigh.temp": {
+   "mean": 53.0,
+   "std": 0.0,
+   "min": 53,
+   "max": 53
+  },
+  "state.policy.approach_frac": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.brake_frac": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.brake_s": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.brake_window_s": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.bundle_version": {
+   "mean": 3.0,
+   "std": 0.0,
+   "min": 3,
+   "max": 3
+  },
+  "state.policy.cmd_slew": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.commits": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.policy.control_hz": {
+   "mean": 100.0,
+   "std": 0.0,
+   "min": 100.0,
+   "max": 100.0
+  },
+  "state.policy.deadman_age_s": {
+   "mean": 1593.905,
+   "std": 1.4419864770517072,
+   "min": 1591.71,
+   "max": 1596.09
+  },
+  "state.policy.decimation": {
+   "mean": 1.0,
+   "std": 0.0,
+   "min": 1,
+   "max": 1
+  },
+  "state.policy.elapsed_s": {
+   "mean": 1.16,
+   "std": 0.0,
+   "min": 1.16,
+   "max": 1.16
+  },
+  "state.policy.gait_freq_hz": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.gait_phase": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.heading_deg": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.imu_age_ms": {
+   "mean": 6.7,
+   "std": 0.0,
+   "min": 6.7,
+   "max": 6.7
+  },
+  "state.policy.late_ticks": {
+   "mean": 2836.125,
+   "std": 56.456703543512,
+   "min": 2752,
+   "max": 2924
+  },
+  "state.policy.max_seconds": {
+   "mean": 10.0,
+   "std": 0.0,
+   "min": 10.0,
+   "max": 10.0
+  },
+  "state.policy.moving_s": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.nominal_hz": {
+   "mean": 100.0,
+   "std": 0.0,
+   "min": 100.0,
+   "max": 100.0
+  },
+  "state.policy.peak_winding_c.0": {
+   "mean": 40.0,
+   "std": 0.0,
+   "min": 40.0,
+   "max": 40.0
+  },
+  "state.policy.peak_winding_c.1": {
+   "mean": 44.2,
+   "std": 0.0,
+   "min": 44.2,
+   "max": 44.2
+  },
+  "state.policy.peak_winding_c.2": {
+   "mean": 39.0,
+   "std": 0.0,
+   "min": 39.0,
+   "max": 39.0
+  },
+  "state.policy.peak_winding_c.3": {
+   "mean": 41.0,
+   "std": 0.0,
+   "min": 41.0,
+   "max": 41.0
+  },
+  "state.policy.peak_winding_c.4": {
+   "mean": 44.0,
+   "std": 0.0,
+   "min": 44.0,
+   "max": 44.0
+  },
+  "state.policy.peak_winding_c.5": {
+   "mean": 44.0,
+   "std": 0.0,
+   "min": 44.0,
+   "max": 44.0
+  },
+  "state.policy.ramp": {
+   "mean": 0.967,
+   "std": 0.0,
+   "min": 0.967,
+   "max": 0.967
+  },
+  "state.policy.rate_hz": {
+   "mean": 87.3,
+   "std": 0.0,
+   "min": 87.3,
+   "max": 87.3
+  },
+  "state.policy.run_flag_s": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.speed_cmd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.speed_est": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.speed_want": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.step_ms": {
+   "mean": 2.9,
+   "std": 0.0,
+   "min": 2.9,
+   "max": 2.9
+  },
+  "state.policy.target_clip_ticks": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.policy.tau_meas.0": {
+   "mean": 0.84,
+   "std": 0.0,
+   "min": 0.84,
+   "max": 0.84
+  },
+  "state.policy.tau_meas.1": {
+   "mean": 7.36,
+   "std": 0.0,
+   "min": 7.36,
+   "max": 7.36
+  },
+  "state.policy.tau_meas.2": {
+   "mean": 0.38,
+   "std": 0.0,
+   "min": 0.38,
+   "max": 0.38
+  },
+  "state.policy.tau_meas.3": {
+   "mean": -1.0,
+   "std": 0.0,
+   "min": -1.0,
+   "max": -1.0
+  },
+  "state.policy.tau_meas.4": {
+   "mean": -2.45,
+   "std": 0.0,
+   "min": -2.45,
+   "max": -2.45
+  },
+  "state.policy.tau_meas.5": {
+   "mean": 1.85,
+   "std": 0.0,
+   "min": 1.85,
+   "max": 1.85
+  },
+  "state.policy.telemetry_age_ms": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.tick_budget_ms": {
+   "mean": 10.0,
+   "std": 0.0,
+   "min": 10.0,
+   "max": 10.0
+  },
+  "state.policy.ticks": {
+   "mean": 100.0,
+   "std": 0.0,
+   "min": 100,
+   "max": 100
+  },
+  "state.policy.timing_ms.ctrl.p50": {
+   "mean": 3.699,
+   "std": 0.0,
+   "min": 3.699,
+   "max": 3.699
+  },
+  "state.policy.timing_ms.ctrl.p90": {
+   "mean": 4.021,
+   "std": 0.0,
+   "min": 4.021,
+   "max": 4.021
+  },
+  "state.policy.timing_ms.gov.p50": {
+   "mean": 1.378,
+   "std": 0.0,
+   "min": 1.378,
+   "max": 1.378
+  },
+  "state.policy.timing_ms.gov.p90": {
+   "mean": 1.825,
+   "std": 0.0,
+   "min": 1.825,
+   "max": 1.825
+  },
+  "state.policy.timing_ms.log.p50": {
+   "mean": 0.153,
+   "std": 0.0,
+   "min": 0.153,
+   "max": 0.153
+  },
+  "state.policy.timing_ms.log.p90": {
+   "mean": 0.179,
+   "std": 0.0,
+   "min": 0.179,
+   "max": 0.179
+  },
+  "state.policy.timing_ms.measure.p50": {
+   "mean": 0.376,
+   "std": 0.0,
+   "min": 0.376,
+   "max": 0.376
+  },
+  "state.policy.timing_ms.measure.p90": {
+   "mean": 0.414,
+   "std": 0.0,
+   "min": 0.414,
+   "max": 0.414
+  },
+  "state.policy.timing_ms.rtt.p50": {
+   "mean": 3.933,
+   "std": 0.0,
+   "min": 3.933,
+   "max": 3.933
+  },
+  "state.policy.timing_ms.rtt.p90": {
+   "mean": 4.272,
+   "std": 0.0,
+   "min": 4.272,
+   "max": 4.272
+  },
+  "state.policy.timing_ms.send.p50": {
+   "mean": 0.969,
+   "std": 0.0,
+   "min": 0.969,
+   "max": 0.969
+  },
+  "state.policy.timing_ms.send.p90": {
+   "mean": 1.28,
+   "std": 0.0,
+   "min": 1.28,
+   "max": 1.28
+  },
+  "state.policy.timing_ms.total.p50": {
+   "mean": 7.149,
+   "std": 0.0,
+   "min": 7.149,
+   "max": 7.149
+  },
+  "state.policy.timing_ms.total.p90": {
+   "mean": 9.411,
+   "std": 0.0,
+   "min": 9.411,
+   "max": 9.411
+  },
+  "state.policy.timing_ms.ws.p50": {
+   "mean": 0.538,
+   "std": 0.0,
+   "min": 0.538,
+   "max": 0.538
+  },
+  "state.policy.timing_ms.ws.p90": {
+   "mean": 0.852,
+   "std": 0.0,
+   "min": 0.852,
+   "max": 0.852
+  },
+  "state.policy.timing_ms.wstep.p50": {
+   "mean": 2.831,
+   "std": 0.0,
+   "min": 2.831,
+   "max": 2.831
+  },
+  "state.policy.timing_ms.wstep.p90": {
+   "mean": 3.022,
+   "std": 0.0,
+   "min": 3.022,
+   "max": 3.022
+  },
+  "state.policy.v_cmd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.v_max": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.v_min": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.v_trained.0": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.v_trained.1": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.policy.winding_c.0": {
+   "mean": 40.0,
+   "std": 0.0,
+   "min": 40.0,
+   "max": 40.0
+  },
+  "state.policy.winding_c.1": {
+   "mean": 44.2,
+   "std": 0.0,
+   "min": 44.2,
+   "max": 44.2
+  },
+  "state.policy.winding_c.2": {
+   "mean": 39.0,
+   "std": 0.0,
+   "min": 39.0,
+   "max": 39.0
+  },
+  "state.policy.winding_c.3": {
+   "mean": 41.0,
+   "std": 0.0,
+   "min": 41.0,
+   "max": 41.0
+  },
+  "state.policy.winding_c.4": {
+   "mean": 44.0,
+   "std": 0.0,
+   "min": 44.0,
+   "max": 44.0
+  },
+  "state.policy.winding_c.5": {
+   "mean": 44.0,
+   "std": 0.0,
+   "min": 44.0,
+   "max": 44.0
+  },
+  "state.policy.worker_late": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.policy.ws_blocked_ticks": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.policy.ws_cmd_clearance_min_deg": {
+   "mean": 3.11,
+   "std": 0.0,
+   "min": 3.11,
+   "max": 3.11
+  },
+  "state.policy.ws_meas_clearance_min_deg": {
+   "mean": 4.5,
+   "std": 0.0,
+   "min": 4.5,
+   "max": 4.5
+  },
+  "state.policy.yaw_cmd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.premove.anchor.t_wall": {
+   "mean": 1787415181.3488445,
+   "std": 0.0,
+   "min": 1787415181.3488445,
+   "max": 1787415181.3488445
+  },
+  "state.premove.anchor.uptime_s": {
+   "mean": 831.6,
+   "std": 0.0,
+   "min": 831.6,
+   "max": 831.6
+  },
+  "state.premove.anchor.zero_epoch": {
+   "mean": 47.0,
+   "std": 0.0,
+   "min": 47,
+   "max": 47
+  },
+  "state.premove.origin_jumps": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.recording.n_samples": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.recording.segments.left": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.recording.segments.right": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.recording.takes.left": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.recording.takes.right": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  }
+ },
+ "first_raw": {
+  "state": {
+   "blackbox": {
+    "alive": true,
+    "boot_id": "fcc754bf-2e97-4e9c-b1f3-80a304f0e5a8",
+    "budget_bytes": 1200000000,
+    "bytes_used": 1195843340,
+    "degraded": false,
+    "dir": "/home/nemo/running_robot/robot/fixed_gait/webui/data/blackbox",
+    "dropped": 0,
+    "dropped_events": 0,
+    "dumps": 28,
+    "error": null,
+    "queue_max": 4000,
+    "queued": 0,
+    "ring_s": 40.0,
+    "samples": 632583,
+    "segment": "A_5fba1f89_0004_20260822T220004.bbseg",
+    "session_id": "5fba1f89cb084a4697f0346af6079031",
+    "tier_a_written": 126517,
+    "uptime_s": 6343.9,
+    "wall_trusted": false
+   },
+   "bypass": {
+    "speed": false,
+    "torque": false,
+    "tracking": false,
+    "workspace": false
+   },
+   "can_bus": {
+    "can0": {
+     "backoff": false,
+     "errors": 0,
+     "skipped": 0
+    },
+    "can1": {
+     "backoff": false,
+     "errors": 0,
+     "skipped": 0
+    }
+   },
+   "can_errors": {},
+   "daemon_alive": true,
+   "daemon_thread_alive": true,
+   "estop": {
+    "latched": false,
+    "reason": ""
+   },
+   "identify": null,
+   "last_reject": "",
+   "loop": {
+    "hz": 100.0,
+    "slip": 4755,
+    "ticks": 632590
+   },
+   "loop_error": null,
+   "manual": {
+    "balance": {
+     "active": false,
+     "defaults": {
+      "kd": 0.8,
+      "kd_roll": -0.8,
+      "ki": 0.5,
+      "kp": 3.0,
+      "kp_roll": -6.0
+     },
+     "gains": {
+      "kd": 1.0,
+      "kd_roll": -0.8,
+      "ki": 0.3,
+      "kp": 1.5,
+      "kp_roll": -6.0
+     },
+     "joint_trim": {
+      "left.abd": 0.0,
+      "left.cam": 0.0,
+      "left.thigh": 0.0,
+      "right.abd": 0.0,
+      "right.cam": 0.0,
+      "right.thigh": 0.0
+     },
+     "joint_trim_limit": 20.0,
+     "out": null,
+     "stand_hold": true,
+     "stand_pose": {
+      "left.abd": -25.0,
+      "left.cam": 55.47,
+      "left.thigh": 17.11,
+      "right.abd": -25.0,
+      "right.cam": 55.25,
+      "right.thigh": 16.84
+     },
+     "trim": {
+      "com_x_mm": 14.0,
+      "com_y_mm": 0.0,
+      "pitch_deg": 0.0
+     }
+    },
+    "hold": {
+     "defaults": {
+      "abd": {
+       "kd": 2.0,
+       "kp": 100.0
+      },
+      "cam": {
+       "kd": 2.0,
+       "kp": 100.0
+      },
+      "thigh": {
+       "kd": 2.0,
+       "kp": 100.0
+      }
+     },
+     "gains": {
+      "abd": {
+       "kd": 1.0,
+       "kp": 200.0
+      },
+      "cam": {
+       "kd": 1.0,
+       "kp": 200.0
+      },
+      "thigh": {
+       "kd": 1.0,
+       "kp": 200.0
+      }
+     },
+     "kd_max": 5.0,
+     "kp_max": 300.0,
+     "mit": true,
+     "note": ""
+    },
+    "hold_mit_engaged": true,
+    "homing": true,
+    "homing_kind": "stand",
+    "override": false,
+    "sine": {
+     "left.abd": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "left.cam": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "left.thigh": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "right.abd": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "right.cam": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "right.thigh": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     }
+    },
+    "slew_dps": 60.0,
+    "targets": {
+     "left.abd": -25.0,
+     "left.cam": 53.99468,
+     "left.thigh": 14.54842,
+     "right.abd": -25.0,
+     "right.cam": 53.774680000000004,
+     "right.thigh": 14.27842
+    }
+   },
+   "measure": null,
+   "mock": false,
+   "mode": "MANUAL",
+   "motors": {
+    "left.abd": {
+     "alive": true,
+     "cur": 0.26,
+     "err": 0,
+     "pos_norm": -25.0,
+     "pos_raw": -155.7,
+     "spd": 0.0,
+     "temp": 43
+    },
+    "left.cam": {
+     "alive": true,
+     "cur": 0.48,
+     "err": 0,
+     "pos_norm": 54.07,
+     "pos_raw": -151.0,
+     "spd": 0.0,
+     "temp": 49
+    },
+    "left.thigh": {
+     "alive": true,
+     "cur": 3.82,
+     "err": 0,
+     "pos_norm": 13.41,
+     "pos_raw": 110.5,
+     "spd": 0.0,
+     "temp": 44
+    },
+    "right.abd": {
+     "alive": true,
+     "cur": -0.15,
+     "err": 0,
+     "pos_norm": -25.0,
+     "pos_raw": 105.0,
+     "spd": 0.0,
+     "temp": 43
+    },
+    "right.cam": {
+     "alive": true,
+     "cur": -1.31,
+     "err": 0,
+     "pos_norm": 54.25,
+     "pos_raw": -98.6,
+     "spd": 0.0,
+     "temp": 48
+    },
+    "right.thigh": {
+     "alive": true,
+     "cur": -4.16,
+     "err": 0,
+     "pos_norm": 13.04,
+     "pos_raw": -84.1,
+     "spd": 0.0,
+     "temp": 53
+    }
+   },
+   "playback": null,
+   "policy": {
+    "approach_frac": 0.0,
+    "brake_frac": 0.0,
+    "brake_s": 0.0,
+    "brake_window_s": 0.0,
+    "braking": false,
+    "branch": "stand",
+    "bundle_version": 3,
+    "checkpoint": "best",
+    "clamps": {},
+    "cmd_slew": 0.0,
+    "command_kind": "none",
+    "commits": 0,
+    "control_hz": 100.0,
+    "deadman_age_s": 1591.71,
+    "decimation": 1,
+    "elapsed_s": 1.16,
+    "exit_reason": "the control loop is running at 87 Hz, not 100 -- the control law's dt is a constant, so the gait is playing at 0.87x and every observed joint velocity is inflated 1.1x",
+    "file": "standing04_xshape_best.npz",
+    "gait_freq_hz": 0.0,
+    "gait_phase": 0.0,
+    "has_brake": false,
+    "has_heading": false,
+    "has_run_flag": false,
+    "has_stop_switch": false,
+    "heading_deg": 0.0,
+    "hung": false,
+    "imu_age_ms": 6.7,
+    "jointmap_verified": true,
+    "late_ticks": 2752,
+    "max_seconds": 10.0,
+    "moving_s": 0.0,
+    "never_stopped": false,
+    "no_imu": false,
+    "nominal_hz": 100.0,
+    "peak_winding_c": [
+     40.0,
+     44.2,
+     39.0,
+     41.0,
+     44.0,
+     44.0
+    ],
+    "phase": "done",
+    "ramp": 0.967,
+    "rate_hz": 87.3,
+    "reached_run": true,
+    "reasons": [
+     "the control loop is running at 87 Hz, not 100 -- the control law's dt is a constant, so the gait is playing at 0.87x and every observed joint velocity is inflated 1.1x"
+    ],
+    "run": "stand04_xshape_s1",
+    "run_flag": false,
+    "run_flag_s": 0.0,
+    "running": false,
+    "saturated_now": [],
+    "slow_loop": false,
+    "speed_cmd": 0.0,
+    "speed_est": 0.0,
+    "speed_want": 0.0,
+    "step_ms": 2.9,
+    "stop": "soft-stop",
+    "target_clip_ticks": 0,
+    "tau_meas": [
+     0.84,
+     7.36,
+     0.38,
+     -1.0,
+     -2.45,
+     1.85
+    ],
+    "telemetry_age_ms": 0.0,
+    "thermal_uncalibrated": true,
+    "tick_budget_ms": 10.0,
+    "ticks": 100,
+    "timing_ms": {
+     "ctrl": {
+      "p50": 3.699,
+      "p90": 4.021
+     },
+     "gov": {
+      "p50": 1.378,
+      "p90": 1.825
+     },
+     "log": {
+      "p50": 0.153,
+      "p90": 0.179
+     },
+     "measure": {
+      "p50": 0.376,
+      "p90": 0.414
+     },
+     "rtt": {
+      "p50": 3.933,
+      "p90": 4.272
+     },
+     "send": {
+      "p50": 0.969,
+      "p90": 1.28
+     },
+     "total": {
+      "p50": 7.149,
+      "p90": 9.411
+     },
+     "ws": {
+      "p50": 0.538,
+      "p90": 0.852
+     },
+     "wstep": {
+      "p50": 2.831,
+      "p90": 3.022
+     }
+    },
+    "v_cmd": 0.0,
+    "v_max": 0.0,
+    "v_min": 0.0,
+    "v_trained": [
+     0.0,
+     0.0
+    ],
+    "winding_c": [
+     40.0,
+     44.2,
+     39.0,
+     41.0,
+     44.0,
+     44.0
+    ],
+    "winding_names": [
+     "hip_roll_L",
+     "cam_L",
+     "thigh_L",
+     "hip_roll_R",
+     "cam_R",
+     "thigh_R"
+    ],
+    "worker": true,
+    "worker_failed": null,
+    "worker_late": 0,
+    "ws_blocked_ticks": 0,
+    "ws_cmd_clearance_min_deg": 3.11,
+    "ws_meas_clearance_min_deg": 4.5,
+    "ws_meas_clearance_where": "left knee",
+    "yaw_cmd": 0.0
+   },
+   "premove": {
+    "anchor": {
+     "have": true,
+     "mode": "LIMP",
+     "motors": [
+      "left.abd",
+      "left.cam",
+      "left.thigh",
+      "right.abd",
+      "right.cam",
+      "right.thigh"
+     ],
+     "t_wall": 1787415181.3488445,
+     "uptime_s": 831.6,
+     "zero_epoch": 47
+    },
+    "anchor_usable": false,
+    "compare": null,
+    "continuity_ok": false,
+    "holding": false,
+    "origin_jumps": 0,
+    "raw_at_last_zero": null,
+    "raw_now": null,
+    "refused": ""
+   },
+   "recording": {
+    "active": false,
+    "centers": {
+     "left": null,
+     "right": null
+    },
+    "kind": null,
+    "leg": null,
+    "n_samples": 0,
+    "outside_workspace": false,
+    "segments": {
+     "left": 0,
+     "right": 0
+    },
+    "takes": {
+     "left": 0,
+     "right": 0
+    }
+   },
+   "thermal": null
+  },
+  "sensors": {
+   "acc_chip": [
+    -0.1658,
+    0.0287,
+    1.0115
+   ],
+   "available": true,
+   "bias_status": {
+    "msg": "robot moved during the capture (4.7 deg/s spread > 3.0) \u2014 hold it still and retry",
+    "state": "moving"
+   },
+   "capture_status": {
+    "kind": "gyro",
+    "msg": "robot moved during the capture (4.7 deg/s spread > 3.0) \u2014 hold it still and retry",
+    "state": "moving"
+   },
+   "chips": [
+    "ads1015",
+    "imu",
+    "lps22hb",
+    "shtc3",
+    "tcs34725"
+   ],
+   "error": null,
+   "gyro_bias": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "i2c_errors": 0,
+   "last_error": null,
+   "loop": {
+    "hz": 199.7,
+    "nominal_hz": 200.0,
+    "slip": 5
+   },
+   "mag_live": true,
+   "mock": false,
+   "mount": {
+    "R_chip_to_body": [
+     [
+      0.999019,
+      0.005896,
+      0.043878
+     ],
+     [
+      -0.00377,
+      0.998823,
+      -0.048365
+     ],
+     [
+      -0.044112,
+      0.048152,
+      0.997866
+     ]
+    ],
+    "axes": {
+     "fwd": [
+      "+x",
+      2.537455724491458
+     ],
+     "left": [
+      "+y",
+      2.7805901451416126
+     ],
+     "up": [
+      "+z",
+      3.7442297211318505
+     ]
+    },
+    "calibrated": true,
+    "captures": {
+     "level": {
+      "acc_mag_g": 1.0216,
+      "n": 300,
+      "spread_dps": 0.61,
+      "when": 1787349380.6702087
+     }
+    },
+    "check": {
+     "conflict": false,
+     "pairs": {
+      "fore_aft": {
+       "disagree_deg": 1.5782401239732697,
+       "excluded": false,
+       "n": 2
+      },
+      "lateral": {
+       "disagree_deg": 15.976142943417809,
+       "excluded": false,
+       "n": 2
+      }
+     },
+     "residual_deg": {
+      "back": 1.1783980083168766,
+      "fwd": 0.3998421156560139,
+      "left": 7.598793525378528,
+      "right": 8.37734941803917
+     },
+     "right_angle_deg": 0.7785558926593685,
+     "used": [
+      "fore_aft",
+      "lateral"
+     ]
+    },
+    "flip": {
+     "fore_aft": false,
+     "lateral": false
+    },
+    "reference": "hung on the test rig",
+    "tilts": {
+     "back": {
+      "acc_mag_g": 1.0078,
+      "n": 300,
+      "spread_dps": 2.35,
+      "tilt_deg": 43.86340178882109,
+      "weak": false,
+      "when": 1787363542.1370025
+     },
+     "fwd": {
+      "acc_mag_g": 1.0187,
+      "n": 300,
+      "spread_dps": 2.1,
+      "tilt_deg": 45.82605953396109,
+      "weak": false,
+      "when": 1787363457.3149433
+     },
+     "left": {
+      "acc_mag_g": 1.0262,
+      "n": 300,
+      "spread_dps": 2.62,
+      "tilt_deg": 44.438309478529355,
+      "weak": false,
+      "when": 1787363475.5845616
+     },
+     "right": {
+      "acc_mag_g": 1.006,
+      "n": 300,
+      "spread_dps": 2.01,
+      "tilt_deg": 36.810813283284226,
+      "weak": false,
+      "when": 1787363497.640897
+     }
+    },
+    "up_chip": [
+     -0.044111644752602375,
+     0.048151810202201925,
+     0.9978655049511789
+    ],
+    "updated": 1787363542.1404784
+   },
+   "noise_result": null,
+   "noise_status": {
+    "msg": "",
+    "n": 0,
+    "state": "idle"
+   },
+   "odr_hz": 225.0,
+   "seq": 126861,
+   "seq_status": {
+    "active": false,
+    "msg": "",
+    "state": "idle",
+    "tilt": null
+   },
+   "up_body": [
+    -0.1105,
+    -0.0258,
+    0.9935
+   ],
+   "values": {
+    "acc_mag": 1.0254,
+    "adc0": 0.542,
+    "adc1": 0.546,
+    "adc2": 0.544,
+    "adc3": 0.536,
+    "ax": -0.1211,
+    "ay": -0.0196,
+    "az": 1.018,
+    "cct": 4355.4386,
+    "clear": 4205.0,
+    "gx": 0.8909,
+    "gy": 0.2363,
+    "gyro_mag": 1.0878,
+    "gz": -0.5777,
+    "heading": 257.628,
+    "humidity": 35.5453,
+    "lux": 563.1384,
+    "mx": 3.6934,
+    "my": 7.7637,
+    "mz": -46.2353,
+    "pitch": 6.3438,
+    "pressure": 980.02,
+    "rgb": [
+     1576.0,
+     1481.0,
+     1236.0
+    ],
+    "roll": -1.4903,
+    "temp": 29.8615,
+    "temp_baro": 33.47,
+    "temp_imu": 33.9392,
+    "yaw": -101.6313
+   }
+  }
+ },
+ "last_raw": {
+  "state": {
+   "blackbox": {
+    "alive": true,
+    "boot_id": "fcc754bf-2e97-4e9c-b1f3-80a304f0e5a8",
+    "budget_bytes": 1200000000,
+    "bytes_used": 1195863872,
+    "degraded": false,
+    "dir": "/home/nemo/running_robot/robot/fixed_gait/webui/data/blackbox",
+    "dropped": 0,
+    "dropped_events": 0,
+    "dumps": 28,
+    "error": null,
+    "queue_max": 4000,
+    "queued": 0,
+    "ring_s": 40.0,
+    "samples": 632859,
+    "segment": "A_5fba1f89_0004_20260822T220004.bbseg",
+    "session_id": "5fba1f89cb084a4697f0346af6079031",
+    "tier_a_written": 126572,
+    "uptime_s": 6348.4,
+    "wall_trusted": false
+   },
+   "bypass": {
+    "speed": false,
+    "torque": false,
+    "tracking": false,
+    "workspace": false
+   },
+   "can_bus": {
+    "can0": {
+     "backoff": false,
+     "errors": 0,
+     "skipped": 0
+    },
+    "can1": {
+     "backoff": false,
+     "errors": 0,
+     "skipped": 0
+    }
+   },
+   "can_errors": {},
+   "daemon_alive": true,
+   "daemon_thread_alive": true,
+   "estop": {
+    "latched": false,
+    "reason": ""
+   },
+   "identify": null,
+   "last_reject": "",
+   "loop": {
+    "hz": 100.0,
+    "slip": 4927,
+    "ticks": 632860
+   },
+   "loop_error": null,
+   "manual": {
+    "balance": {
+     "active": false,
+     "defaults": {
+      "kd": 0.8,
+      "kd_roll": -0.8,
+      "ki": 0.5,
+      "kp": 3.0,
+      "kp_roll": -6.0
+     },
+     "gains": {
+      "kd": 1.0,
+      "kd_roll": -0.8,
+      "ki": 0.3,
+      "kp": 1.5,
+      "kp_roll": -6.0
+     },
+     "joint_trim": {
+      "left.abd": 0.0,
+      "left.cam": 0.0,
+      "left.thigh": 0.0,
+      "right.abd": 0.0,
+      "right.cam": 0.0,
+      "right.thigh": 0.0
+     },
+     "joint_trim_limit": 20.0,
+     "out": null,
+     "stand_hold": true,
+     "stand_pose": {
+      "left.abd": -25.0,
+      "left.cam": 55.47,
+      "left.thigh": 17.11,
+      "right.abd": -25.0,
+      "right.cam": 55.25,
+      "right.thigh": 16.84
+     },
+     "trim": {
+      "com_x_mm": 14.0,
+      "com_y_mm": 0.0,
+      "pitch_deg": 0.0
+     }
+    },
+    "hold": {
+     "defaults": {
+      "abd": {
+       "kd": 2.0,
+       "kp": 100.0
+      },
+      "cam": {
+       "kd": 2.0,
+       "kp": 100.0
+      },
+      "thigh": {
+       "kd": 2.0,
+       "kp": 100.0
+      }
+     },
+     "gains": {
+      "abd": {
+       "kd": 1.0,
+       "kp": 200.0
+      },
+      "cam": {
+       "kd": 1.0,
+       "kp": 200.0
+      },
+      "thigh": {
+       "kd": 1.0,
+       "kp": 200.0
+      }
+     },
+     "kd_max": 5.0,
+     "kp_max": 300.0,
+     "mit": true,
+     "note": ""
+    },
+    "hold_mit_engaged": true,
+    "homing": true,
+    "homing_kind": "stand",
+    "override": false,
+    "sine": {
+     "left.abd": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "left.cam": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "left.thigh": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "right.abd": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "right.cam": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "right.thigh": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     }
+    },
+    "slew_dps": 60.0,
+    "targets": {
+     "left.abd": -25.0,
+     "left.cam": 53.99468,
+     "left.thigh": 14.54842,
+     "right.abd": -25.0,
+     "right.cam": 53.774680000000004,
+     "right.thigh": 14.27842
+    }
+   },
+   "measure": null,
+   "mock": false,
+   "mode": "MANUAL",
+   "motors": {
+    "left.abd": {
+     "alive": true,
+     "cur": 0.3,
+     "err": 0,
+     "pos_norm": -25.0,
+     "pos_raw": -155.7,
+     "spd": 0.0,
+     "temp": 43
+    },
+    "left.cam": {
+     "alive": true,
+     "cur": 0.46,
+     "err": 0,
+     "pos_norm": 54.07,
+     "pos_raw": -151.0,
+     "spd": 0.0,
+     "temp": 49
+    },
+    "left.thigh": {
+     "alive": true,
+     "cur": 3.78,
+     "err": 0,
+     "pos_norm": 13.41,
+     "pos_raw": 110.5,
+     "spd": 0.0,
+     "temp": 44
+    },
+    "right.abd": {
+     "alive": true,
+     "cur": -0.18,
+     "err": 0,
+     "pos_norm": -25.0,
+     "pos_raw": 105.0,
+     "spd": 0.0,
+     "temp": 43
+    },
+    "right.cam": {
+     "alive": true,
+     "cur": -1.32,
+     "err": 0,
+     "pos_norm": 54.25,
+     "pos_raw": -98.6,
+     "spd": 0.0,
+     "temp": 49
+    },
+    "right.thigh": {
+     "alive": true,
+     "cur": -4.21,
+     "err": 0,
+     "pos_norm": 13.04,
+     "pos_raw": -84.1,
+     "spd": 0.0,
+     "temp": 53
+    }
+   },
+   "playback": null,
+   "policy": {
+    "approach_frac": 0.0,
+    "brake_frac": 0.0,
+    "brake_s": 0.0,
+    "brake_window_s": 0.0,
+    "braking": false,
+    "branch": "stand",
+    "bundle_version": 3,
+    "checkpoint": "best",
+    "clamps": {},
+    "cmd_slew": 0.0,
+    "command_kind": "none",
+    "commits": 0,
+    "control_hz": 100.0,
+    "deadman_age_s": 1596.09,
+    "decimation": 1,
+    "elapsed_s": 1.16,
+    "exit_reason": "the control loop is running at 87 Hz, not 100 -- the control law's dt is a constant, so the gait is playing at 0.87x and every observed joint velocity is inflated 1.1x",
+    "file": "standing04_xshape_best.npz",
+    "gait_freq_hz": 0.0,
+    "gait_phase": 0.0,
+    "has_brake": false,
+    "has_heading": false,
+    "has_run_flag": false,
+    "has_stop_switch": false,
+    "heading_deg": 0.0,
+    "hung": false,
+    "imu_age_ms": 6.7,
+    "jointmap_verified": true,
+    "late_ticks": 2924,
+    "max_seconds": 10.0,
+    "moving_s": 0.0,
+    "never_stopped": false,
+    "no_imu": false,
+    "nominal_hz": 100.0,
+    "peak_winding_c": [
+     40.0,
+     44.2,
+     39.0,
+     41.0,
+     44.0,
+     44.0
+    ],
+    "phase": "done",
+    "ramp": 0.967,
+    "rate_hz": 87.3,
+    "reached_run": true,
+    "reasons": [
+     "the control loop is running at 87 Hz, not 100 -- the control law's dt is a constant, so the gait is playing at 0.87x and every observed joint velocity is inflated 1.1x"
+    ],
+    "run": "stand04_xshape_s1",
+    "run_flag": false,
+    "run_flag_s": 0.0,
+    "running": false,
+    "saturated_now": [],
+    "slow_loop": false,
+    "speed_cmd": 0.0,
+    "speed_est": 0.0,
+    "speed_want": 0.0,
+    "step_ms": 2.9,
+    "stop": "soft-stop",
+    "target_clip_ticks": 0,
+    "tau_meas": [
+     0.84,
+     7.36,
+     0.38,
+     -1.0,
+     -2.45,
+     1.85
+    ],
+    "telemetry_age_ms": 0.0,
+    "thermal_uncalibrated": true,
+    "tick_budget_ms": 10.0,
+    "ticks": 100,
+    "timing_ms": {
+     "ctrl": {
+      "p50": 3.699,
+      "p90": 4.021
+     },
+     "gov": {
+      "p50": 1.378,
+      "p90": 1.825
+     },
+     "log": {
+      "p50": 0.153,
+      "p90": 0.179
+     },
+     "measure": {
+      "p50": 0.376,
+      "p90": 0.414
+     },
+     "rtt": {
+      "p50": 3.933,
+      "p90": 4.272
+     },
+     "send": {
+      "p50": 0.969,
+      "p90": 1.28
+     },
+     "total": {
+      "p50": 7.149,
+      "p90": 9.411
+     },
+     "ws": {
+      "p50": 0.538,
+      "p90": 0.852
+     },
+     "wstep": {
+      "p50": 2.831,
+      "p90": 3.022
+     }
+    },
+    "v_cmd": 0.0,
+    "v_max": 0.0,
+    "v_min": 0.0,
+    "v_trained": [
+     0.0,
+     0.0
+    ],
+    "winding_c": [
+     40.0,
+     44.2,
+     39.0,
+     41.0,
+     44.0,
+     44.0
+    ],
+    "winding_names": [
+     "hip_roll_L",
+     "cam_L",
+     "thigh_L",
+     "hip_roll_R",
+     "cam_R",
+     "thigh_R"
+    ],
+    "worker": true,
+    "worker_failed": null,
+    "worker_late": 0,
+    "ws_blocked_ticks": 0,
+    "ws_cmd_clearance_min_deg": 3.11,
+    "ws_meas_clearance_min_deg": 4.5,
+    "ws_meas_clearance_where": "left knee",
+    "yaw_cmd": 0.0
+   },
+   "premove": {
+    "anchor": {
+     "have": true,
+     "mode": "LIMP",
+     "motors": [
+      "left.abd",
+      "left.cam",
+      "left.thigh",
+      "right.abd",
+      "right.cam",
+      "right.thigh"
+     ],
+     "t_wall": 1787415181.3488445,
+     "uptime_s": 831.6,
+     "zero_epoch": 47
+    },
+    "anchor_usable": false,
+    "compare": null,
+    "continuity_ok": false,
+    "holding": false,
+    "origin_jumps": 0,
+    "raw_at_last_zero": null,
+    "raw_now": null,
+    "refused": ""
+   },
+   "recording": {
+    "active": false,
+    "centers": {
+     "left": null,
+     "right": null
+    },
+    "kind": null,
+    "leg": null,
+    "n_samples": 0,
+    "outside_workspace": false,
+    "segments": {
+     "left": 0,
+     "right": 0
+    },
+    "takes": {
+     "left": 0,
+     "right": 0
+    }
+   },
+   "thermal": null
+  },
+  "sensors": {
+   "acc_chip": [
+    -0.1573,
+    0.0023,
+    1.0129
+   ],
+   "available": true,
+   "bias_status": {
+    "msg": "robot moved during the capture (4.7 deg/s spread > 3.0) \u2014 hold it still and retry",
+    "state": "moving"
+   },
+   "capture_status": {
+    "kind": "gyro",
+    "msg": "robot moved during the capture (4.7 deg/s spread > 3.0) \u2014 hold it still and retry",
+    "state": "moving"
+   },
+   "chips": [
+    "ads1015",
+    "imu",
+    "lps22hb",
+    "shtc3",
+    "tcs34725"
+   ],
+   "error": null,
+   "gyro_bias": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "i2c_errors": 0,
+   "last_error": null,
+   "loop": {
+    "hz": 173.7,
+    "nominal_hz": 200.0,
+    "slip": 24
+   },
+   "mag_live": true,
+   "mock": false,
+   "mount": {
+    "R_chip_to_body": [
+     [
+      0.999019,
+      0.005896,
+      0.043878
+     ],
+     [
+      -0.00377,
+      0.998823,
+      -0.048365
+     ],
+     [
+      -0.044112,
+      0.048152,
+      0.997866
+     ]
+    ],
+    "axes": {
+     "fwd": [
+      "+x",
+      2.537455724491458
+     ],
+     "left": [
+      "+y",
+      2.7805901451416126
+     ],
+     "up": [
+      "+z",
+      3.7442297211318505
+     ]
+    },
+    "calibrated": true,
+    "captures": {
+     "level": {
+      "acc_mag_g": 1.0216,
+      "n": 300,
+      "spread_dps": 0.61,
+      "when": 1787349380.6702087
+     }
+    },
+    "check": {
+     "conflict": false,
+     "pairs": {
+      "fore_aft": {
+       "disagree_deg": 1.5782401239732697,
+       "excluded": false,
+       "n": 2
+      },
+      "lateral": {
+       "disagree_deg": 15.976142943417809,
+       "excluded": false,
+       "n": 2
+      }
+     },
+     "residual_deg": {
+      "back": 1.1783980083168766,
+      "fwd": 0.3998421156560139,
+      "left": 7.598793525378528,
+      "right": 8.37734941803917
+     },
+     "right_angle_deg": 0.7785558926593685,
+     "used": [
+      "fore_aft",
+      "lateral"
+     ]
+    },
+    "flip": {
+     "fore_aft": false,
+     "lateral": false
+    },
+    "reference": "hung on the test rig",
+    "tilts": {
+     "back": {
+      "acc_mag_g": 1.0078,
+      "n": 300,
+      "spread_dps": 2.35,
+      "tilt_deg": 43.86340178882109,
+      "weak": false,
+      "when": 1787363542.1370025
+     },
+     "fwd": {
+      "acc_mag_g": 1.0187,
+      "n": 300,
+      "spread_dps": 2.1,
+      "tilt_deg": 45.82605953396109,
+      "weak": false,
+      "when": 1787363457.3149433
+     },
+     "left": {
+      "acc_mag_g": 1.0262,
+      "n": 300,
+      "spread_dps": 2.62,
+      "tilt_deg": 44.438309478529355,
+      "weak": false,
+      "when": 1787363475.5845616
+     },
+     "right": {
+      "acc_mag_g": 1.006,
+      "n": 300,
+      "spread_dps": 2.01,
+      "tilt_deg": 36.810813283284226,
+      "weak": false,
+      "when": 1787363497.640897
+     }
+    },
+    "up_chip": [
+     -0.044111644752602375,
+     0.048151810202201925,
+     0.9978655049511789
+    ],
+    "updated": 1787363542.1404784
+   },
+   "noise_result": null,
+   "noise_status": {
+    "msg": "",
+    "n": 0,
+    "state": "idle"
+   },
+   "odr_hz": 225.0,
+   "seq": 126948,
+   "seq_status": {
+    "active": false,
+    "msg": "",
+    "state": "idle",
+    "tilt": null
+   },
+   "up_body": [
+    -0.1123,
+    -0.0299,
+    0.9932
+   ],
+   "values": {
+    "acc_mag": 1.0251,
+    "adc0": 0.542,
+    "adc1": 0.544,
+    "adc2": 0.542,
+    "adc3": 0.542,
+    "ax": -0.1127,
+    "ay": -0.0461,
+    "az": 1.0178,
+    "cct": 4367.5625,
+    "clear": 4222.0,
+    "gx": 0.986,
+    "gy": 0.4157,
+    "gyro_mag": 1.1863,
+    "gz": -0.5121,
+    "heading": 266.1443,
+    "humidity": 35.5255,
+    "lux": 565.1526,
+    "mx": 4.3272,
+    "my": 7.5588,
+    "mz": -42.0641,
+    "pitch": 6.4473,
+    "pressure": 979.9932,
+    "rgb": [
+     1578.0,
+     1486.0,
+     1242.0
+    ],
+    "roll": -1.7239,
+    "temp": 29.9149,
+    "temp_baro": 33.48,
+    "temp_imu": 33.6516,
+    "yaw": -104.5507
+   }
+  }
+ }
+}

@@ -19,7 +19,41 @@ First tests of the standing policy on the real robot. Introduces the scripted `d
 - **Decisions:** do not re-zero the IMU while standing. Measure the centre-of-mass gap, then retrain if it exceeds about 3 cm.
 - §6 is a step-by-step procedure for running the policy without the web UI.
 
+**[`DASH01_journal_2026-11-24.md`](DASH01_journal_2026-11-24.md): the Kd test. The whistle comes from the drives' force-control (MIT) mode.**
+- The first frozen run (A) cut the power to the whole robot after 0.87 s. The cause is not proven; the robot may have been charging.
+- The frozen-frame runs (kd 0.5 to 5, kp 100 and 200) all whistle the same way, while SET_POS under the same load is nearly silent. The policy, kp and kd are not the cause.
+- On the panel (MIT hold), it whistles even at kp = kd = 0.1, at a fixed 2.5 kHz, louder under load. Above some torque the whole leg goes into a **self-sustained oscillation that only LIMP stops**. **Safety rule: no MIT under load until this is fixed.**
+- The static stiffness measured in MIT is 1.7 to 1.9 times the commanded kp, a direct sim-to-real gap to confirm with a known mass.
+- It also explains, from Nathann's thesis, why the stack uses MIT (bandwidth 6 Hz against 1.9 Hz in servo mode, and a law that matches MuJoCo), and whether SET_POS could work (standing probably, running no). It ends with next steps and a message to CubeMars.
+
+**[`DASH01_journal_2026-11-25.md`](DASH01_journal_2026-11-25.md): free-cam bench. The oscillation lives in the drives' force-control (MIT) path.**
+- On one AKE90-8 detached from the leg (left cam), `mit_bench` reproduces the oscillation with the same acoustic lines as the standing robot (about 700 Hz with harmonics, about 7.1 kHz): the leg mechanics are not the cause.
+- **Once started, the oscillation continues under MIT frames with kp = kd = 0, and stops within one feedback frame when SET_CURRENT 0 is sent.** Servo modes (SET_POS, SET_CURRENT, SET_RPM) never oscillated. To stop it, send SET_CURRENT 0 (LIMP), not a zero-gain MIT frame.
+- It needs a disturbance to start (press, turning by hand, a moving rotor). kd = 5 makes it start every time; kd ≤ 0.5 never did.
+- Also: what the CubeMars manual says (MIT block diagram, AKE90-8 ranges and Kt), the drive gains read with the CubeMars tool (the 2026-11-24 left/right gains came from the `DRIVE_GAINS` constant, not from the drives), and the kp factor of about 1.85 (legs) and 4 (hip rolls), consistent with the firmware using kp·err as a current.
+- Next: write to CubeMars, run the same bench on a thigh and a hip roll, a LIMP guard in the daemon, and evaluate an impedance law sent as SET_CURRENT instead of MIT.
+
+**[`DASH01_journal_2026-11-30.md`](DASH01_journal_2026-11-30.md): current-loop gains act on the MIT oscillation.**
+- Explains the two gain pairs that are easy to mix up: kp_MIT / kd_MIT (the impedance law, sent by the Pi in every MIT frame, the policy's gains) and Kp_I / Ki_I (the drive's current-loop PI, set in the CubeMars tool).
+- New `mit_bench.py --hold`: one MIT hold at given kp_MIT / kd_MIT, same guards and release as the bench steps.
+- Left cam, free, MIT hold at kp_MIT 50 / kd_MIT 1 with only Kp_I / Ki_I changed: **original and × 1.5 run away under a light press (≈ 3.5 A, up to 15.7 A); ÷ 2 stays calm twice under a heavier press (up to 6 A)**, with a small bounded ripple near 5.5 A. The current loop is part of the oscillation and its gains are a lever. One trial per setting, hand press.
+- Static law measured: **Iq [A] = kp_MIT × error [rad]** for every current-loop setting (slope 49–50 A/rad at kp_MIT 50): the drive reads kp_MIT as A/rad, so the real stiffness is ≈ 1.85 × the commanded one (confirms the 2026-11-25 hypothesis on the drive side; a known-mass check is still needed).
+- Full bench (A2d–A3b) replayed at ÷ 2: no runaway anywhere. A2f (kd_MIT 5), cut at 15.9 A on 2026-11-25, now shows short bursts (0.3–0.5 s) that die out; A3b goes from runaway to calm; A2e's 700 Hz tone is gone. **÷ 2 pushes the instability back without removing it** (onset ≈ 3–4 A at kd_MIT 5): not enough alone for the standing robot (≈ 11 A, kd_MIT 5).
+- At ÷ 4 (0.0517 / 600): **no burst left under press up to 5–6 A, A2f (kd_MIT 5) included**; only A3b (turning, kd_MIT 5) keeps a bounded ±1.5 A ripple. The onset rises monotonically from original to ÷ 2 to ÷ 4. Standing effort (≈ 11 A) not tried yet.
+- The bench's runaway detector missed 3.6 s of oscillation. Next: fix it, hold at kd_MIT 5 up to 10–12 A at ÷ 4, measure the bandwidth cost.
+
+- Twin (§5.9–5.14): plumb-line CoM ≈ 9 mm behind the model; drive gains are A/rad and A·s/rad (deploy fix `cc1bfa5`); **new plant `BalanceRL/model/stand_xshape_measured.xml` built and validated (V1–V4, V6, V7 pass)**. It holds its own stand pose at kp 500 like the draft, so the CoM alone does not explain the robot's fall; the 0 rad pose the robot actually receives does fall, in both plants.
+
+**[`DASH01_tuto_retest_CubeMars.md`](DASH01_tuto_retest_CubeMars.md): step-by-step procedure for the next session.**
+Record the six drives' configuration and firmware with the CubeMars tool, then run a reference "press test" (suspended, MIT hold). Change one setting on one board at a time and retest after each change. Once the press test passes, validate standing (SET_POS, MIT hold, frozen runs D and B) and analyse the logs. Includes the safety rules and the sheets to fill in.
+
 ## Plans and reports
+
+**[`DASH01_plan_jumeau_build_2026-11-30.md`](DASH01_plan_jumeau_build_2026-11-30.md): build the measured plant (done 2026-11-30).**
+Result: `BalanceRL/model/stand_xshape_measured.xml`, the standing plant to use from now on; validation in the 30/11 journal §5.14. Training follow-up: [`DASH01_plan_config_entrainement_2026-11-30.md`](DASH01_plan_config_entrainement_2026-11-30.md).
+
+**[`DASH01_plan_banc_came_2026-11-25.md`](DASH01_plan_banc_came_2026-11-25.md): free-cam bench for the MIT oscillation.**
+A bench on one drive (left cam, unlinked from the leg) to tell where the force-control oscillation comes from: the drive's MIT path (H1), its current loop (H2), the leg's mechanics (H3) or saturation at high current (H4). Phase A runs SET_CURRENT 0, SET_POS, MIT at a ladder of kp/kd, MIT as a damper and in slow rotation, and SET_RPM, with the phone recording. Tools: `controller/tools/mit_bench.py` (Pi) and `tools/mit_bench/analyze.py` (Mac); operator procedure in [`tools/mit_bench/README.md`](../../tools/mit_bench/README.md). Phase B (blocked output, MIT against SET_CURRENT) comes later.
 
 **[`old_journal_plan/DASH01_plan_B_policy_process.md`](old_journal_plan/DASH01_plan_B_policy_process.md): plan B.**
 Handover document for an overnight agent: run the policy inference in its own process (the policy worker) to get around the GIL. It covers the synchronous protocol, the 6 ms deadline, refusing to arm when the worker fails to start, and the tests.
@@ -47,6 +81,14 @@ The analysis covers runs 3 and 4:
 - the cam and the thigh fight each other through the foot.
 
 The test plan lists hypotheses (gains: kd stuck at 5 and kp jumping between ticks; the cam–thigh fight; the loop rate) and tests to separate them.
+
+**[`DASH01_plan_test_Kd_2026-11-24.md`](DASH01_plan_test_Kd_2026-11-24.md): is Kd the sim-to-real problem? (test of 2026-11-24, branch `hw/Kd_validation`).**
+Six bundles (`controller/deploy/bundles/kdval_B` … `G`, constant action head, no robot code change) send one fixed MIT frame. Since the power cut on the first run (24/11) it is the bundle's action 0 — the standing stance `nominal_ctrl`, kp 200 / 120, the handover frame the daemon already sends — instead of a frozen policy step. They differ only in the leg gains: kd 5 / 2 / 1 / 0.5 at kp 200, kd 5 / 1 at kp 100. Each runs 10 s on the robot in the harness, once still (noise) and once with gentle pushes (effective kp/kd). Prepared evidence:
+- in runs 7–8, the cam at kd ≈ 1.4 ripples 0.2 A while the cam at kd 5 ripples 3.4–3.9 A;
+- in simulation the policy also pins the cam kd at 5, but capping it at 1 does not break the policy;
+- the frozen step falls on its own in simulation, so the harness must hold the torso.
+
+Tools and analysis: `tools/kd_validation/`.
 
 **[`DASH-sim2real_plan_migration.md`](DASH-sim2real_plan_migration.md): migration plan.**
 How this repo, `dash-reports` and the archive were built from the old DASH-01 repo, plus the branch rules and the checklist before merging into `main`.

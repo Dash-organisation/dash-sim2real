@@ -25,7 +25,10 @@ Artifact rule (from `docs/experiments/README.md`): code and small metrics are ve
 | --- | --- | --- | --- |
 | `stand_v1.xml` | continuous sole (original V1) | `quiet_v1.json` | 59/80; fails the fixed-push trial at 6.90 s |
 | `stand_v2.xml` | two pads | `quiet_v2.json` | 52/80; fails at 6.80 s |
-| `stand_xshape.xml` | two pads, **provisional** X masses | `quiet_xshape.json` | 72/80; holds the full 20 s |
+| `stand_xshape.xml` | two pads, **provisional** X masses, draft CoM | `quiet_xshape.json` | 72/80; holds the full 20 s |
+| **`stand_xshape_measured.xml`** (2026-11-30, **current**) | same as `stand_xshape`, torso CoM from the plumb-line measurement, stance recomputed | none yet (to build for QUIET presets) | not trained yet; target of STAND-06 |
+
+**Current standing plant: `BalanceRL/model/stand_xshape_measured.xml`** (2026-11-30): the X-shape plant rebuilt with the torso CoM measured by plumb line (whole robot −8.7 / +1.8 mm vs the draft) and its stand pose / `nominal_cmd` recomputed. `stand_xshape.xml` (draft CoM) is kept unchanged because every STAND/QUIET record and checkpoint up to STAND-05 was trained on it. New training (STAND-06) and twin checks use the measured plant; no preset or checkpoint uses it yet. Build and validation: `docs/sim2real/DASH01_journal_2026-11-30.md` §5.14. Training changes: `docs/sim2real/DASH01_plan_config_entrainement_2026-11-30.md`.
 
 The STAND-03/04 and QUIET-01v2 `best.msgpack` checkpoints are in `checkpoints/standing0{3,4}/{v1,v2,xshape}/` and `checkpoints/quiet01v2/{v1,v2,xshape}/` (parents for a warm start). A frozen copy of the three plants is in `archive/models/standing/`.
 

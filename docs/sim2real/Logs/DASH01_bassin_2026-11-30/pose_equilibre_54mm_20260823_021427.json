@@ -1,0 +1,2485 @@
+{
+ "label": "equilibre_54mm",
+ "seconds": 5.0,
+ "n": 8,
+ "stats": {
+  "sensors.acc_chip.0": {
+   "mean": 0.0186875,
+   "std": 0.008677620281505755,
+   "min": 0.0022,
+   "max": 0.0267
+  },
+  "sensors.acc_chip.1": {
+   "mean": 0.0306625,
+   "std": 0.00443704222990947,
+   "min": 0.0206,
+   "max": 0.0369
+  },
+  "sensors.acc_chip.2": {
+   "mean": 1.0270125,
+   "std": 0.009177749928495526,
+   "min": 1.0052,
+   "max": 1.0353
+  },
+  "sensors.gyro_bias.0": {
+   "mean": 0.941,
+   "std": 0.0,
+   "min": 0.941,
+   "max": 0.941
+  },
+  "sensors.gyro_bias.1": {
+   "mean": 0.372,
+   "std": 0.0,
+   "min": 0.372,
+   "max": 0.372
+  },
+  "sensors.gyro_bias.2": {
+   "mean": -0.54,
+   "std": 0.0,
+   "min": -0.54,
+   "max": -0.54
+  },
+  "sensors.i2c_errors": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "sensors.loop.hz": {
+   "mean": 181.9,
+   "std": 8.474520635410597,
+   "min": 168.8,
+   "max": 195.3
+  },
+  "sensors.loop.nominal_hz": {
+   "mean": 200.0,
+   "std": 0.0,
+   "min": 200.0,
+   "max": 200.0
+  },
+  "sensors.loop.slip": {
+   "mean": 21.375,
+   "std": 5.677532474587882,
+   "min": 13,
+   "max": 29
+  },
+  "sensors.mount.captures.level.acc_mag_g": {
+   "mean": 1.0216,
+   "std": 0.0,
+   "min": 1.0216,
+   "max": 1.0216
+  },
+  "sensors.mount.captures.level.n": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300,
+   "max": 300
+  },
+  "sensors.mount.captures.level.spread_dps": {
+   "mean": 0.61,
+   "std": 0.0,
+   "min": 0.61,
+   "max": 0.61
+  },
+  "sensors.mount.captures.level.when": {
+   "mean": 1787349380.6702087,
+   "std": 0.0,
+   "min": 1787349380.6702087,
+   "max": 1787349380.6702087
+  },
+  "sensors.mount.check.pairs.fore_aft.disagree_deg": {
+   "mean": 1.5782401239732697,
+   "std": 0.0,
+   "min": 1.5782401239732697,
+   "max": 1.5782401239732697
+  },
+  "sensors.mount.check.pairs.fore_aft.n": {
+   "mean": 2.0,
+   "std": 0.0,
+   "min": 2,
+   "max": 2
+  },
+  "sensors.mount.check.pairs.lateral.disagree_deg": {
+   "mean": 15.976142943417809,
+   "std": 0.0,
+   "min": 15.976142943417809,
+   "max": 15.976142943417809
+  },
+  "sensors.mount.check.pairs.lateral.n": {
+   "mean": 2.0,
+   "std": 0.0,
+   "min": 2,
+   "max": 2
+  },
+  "sensors.mount.check.residual_deg.back": {
+   "mean": 1.1783980083168766,
+   "std": 0.0,
+   "min": 1.1783980083168766,
+   "max": 1.1783980083168766
+  },
+  "sensors.mount.check.residual_deg.fwd": {
+   "mean": 0.3998421156560139,
+   "std": 0.0,
+   "min": 0.3998421156560139,
+   "max": 0.3998421156560139
+  },
+  "sensors.mount.check.residual_deg.left": {
+   "mean": 7.598793525378528,
+   "std": 0.0,
+   "min": 7.598793525378528,
+   "max": 7.598793525378528
+  },
+  "sensors.mount.check.residual_deg.right": {
+   "mean": 8.37734941803917,
+   "std": 0.0,
+   "min": 8.37734941803917,
+   "max": 8.37734941803917
+  },
+  "sensors.mount.check.right_angle_deg": {
+   "mean": 0.7785558926593685,
+   "std": 0.0,
+   "min": 0.7785558926593685,
+   "max": 0.7785558926593685
+  },
+  "sensors.mount.tilts.back.acc_mag_g": {
+   "mean": 1.0078,
+   "std": 0.0,
+   "min": 1.0078,
+   "max": 1.0078
+  },
+  "sensors.mount.tilts.back.n": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300,
+   "max": 300
+  },
+  "sensors.mount.tilts.back.spread_dps": {
+   "mean": 2.35,
+   "std": 0.0,
+   "min": 2.35,
+   "max": 2.35
+  },
+  "sensors.mount.tilts.back.tilt_deg": {
+   "mean": 43.86340178882109,
+   "std": 0.0,
+   "min": 43.86340178882109,
+   "max": 43.86340178882109
+  },
+  "sensors.mount.tilts.back.when": {
+   "mean": 1787363542.1370025,
+   "std": 0.0,
+   "min": 1787363542.1370025,
+   "max": 1787363542.1370025
+  },
+  "sensors.mount.tilts.fwd.acc_mag_g": {
+   "mean": 1.0187,
+   "std": 0.0,
+   "min": 1.0187,
+   "max": 1.0187
+  },
+  "sensors.mount.tilts.fwd.n": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300,
+   "max": 300
+  },
+  "sensors.mount.tilts.fwd.spread_dps": {
+   "mean": 2.1,
+   "std": 0.0,
+   "min": 2.1,
+   "max": 2.1
+  },
+  "sensors.mount.tilts.fwd.tilt_deg": {
+   "mean": 45.82605953396109,
+   "std": 0.0,
+   "min": 45.82605953396109,
+   "max": 45.82605953396109
+  },
+  "sensors.mount.tilts.fwd.when": {
+   "mean": 1787363457.3149433,
+   "std": 0.0,
+   "min": 1787363457.3149433,
+   "max": 1787363457.3149433
+  },
+  "sensors.mount.tilts.left.acc_mag_g": {
+   "mean": 1.0262,
+   "std": 0.0,
+   "min": 1.0262,
+   "max": 1.0262
+  },
+  "sensors.mount.tilts.left.n": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300,
+   "max": 300
+  },
+  "sensors.mount.tilts.left.spread_dps": {
+   "mean": 2.62,
+   "std": 0.0,
+   "min": 2.62,
+   "max": 2.62
+  },
+  "sensors.mount.tilts.left.tilt_deg": {
+   "mean": 44.438309478529355,
+   "std": 0.0,
+   "min": 44.438309478529355,
+   "max": 44.438309478529355
+  },
+  "sensors.mount.tilts.left.when": {
+   "mean": 1787363475.5845616,
+   "std": 0.0,
+   "min": 1787363475.5845616,
+   "max": 1787363475.5845616
+  },
+  "sensors.mount.tilts.right.acc_mag_g": {
+   "mean": 1.006,
+   "std": 0.0,
+   "min": 1.006,
+   "max": 1.006
+  },
+  "sensors.mount.tilts.right.n": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300,
+   "max": 300
+  },
+  "sensors.mount.tilts.right.spread_dps": {
+   "mean": 2.01,
+   "std": 0.0,
+   "min": 2.01,
+   "max": 2.01
+  },
+  "sensors.mount.tilts.right.tilt_deg": {
+   "mean": 36.810813283284226,
+   "std": 0.0,
+   "min": 36.810813283284226,
+   "max": 36.810813283284226
+  },
+  "sensors.mount.tilts.right.when": {
+   "mean": 1787363497.640897,
+   "std": 0.0,
+   "min": 1787363497.640897,
+   "max": 1787363497.640897
+  },
+  "sensors.mount.up_chip.0": {
+   "mean": -0.044111644752602375,
+   "std": 0.0,
+   "min": -0.044111644752602375,
+   "max": -0.044111644752602375
+  },
+  "sensors.mount.up_chip.1": {
+   "mean": 0.048151810202201925,
+   "std": 0.0,
+   "min": 0.048151810202201925,
+   "max": 0.048151810202201925
+  },
+  "sensors.mount.up_chip.2": {
+   "mean": 0.9978655049511789,
+   "std": 0.0,
+   "min": 0.9978655049511789,
+   "max": 0.9978655049511789
+  },
+  "sensors.mount.updated": {
+   "mean": 1787363542.1404784,
+   "std": 0.0,
+   "min": 1787363542.1404784,
+   "max": 1787363542.1404784
+  },
+  "sensors.noise_status.n": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "sensors.odr_hz": {
+   "mean": 225.0,
+   "std": 0.0,
+   "min": 225.0,
+   "max": 225.0
+  },
+  "sensors.seq": {
+   "mean": 15807.25,
+   "std": 30.772349601549767,
+   "min": 15760,
+   "max": 15855
+  },
+  "sensors.up_body.0": {
+   "mean": 0.0627875,
+   "std": 0.0012653433328547647,
+   "min": 0.061,
+   "max": 0.0651
+  },
+  "sensors.up_body.1": {
+   "mean": -0.0224875,
+   "std": 0.002560975156068485,
+   "min": -0.0262,
+   "max": -0.0168
+  },
+  "sensors.up_body.2": {
+   "mean": 0.9977625,
+   "std": 0.00013169567191064472,
+   "min": 0.9975,
+   "max": 0.998
+  },
+  "sensors.values.acc_mag": {
+   "mean": 1.0276875,
+   "std": 0.009271925029356108,
+   "min": 1.0057,
+   "max": 1.0362
+  },
+  "sensors.values.adc0": {
+   "mean": 0.5437500000000001,
+   "std": 0.0006614378277661482,
+   "min": 0.542,
+   "max": 0.544
+  },
+  "sensors.values.adc1": {
+   "mean": 0.547,
+   "std": 0.0020000000000000018,
+   "min": 0.544,
+   "max": 0.55
+  },
+  "sensors.values.adc2": {
+   "mean": 0.544,
+   "std": 0.001732050807568879,
+   "min": 0.542,
+   "max": 0.546
+  },
+  "sensors.values.adc3": {
+   "mean": 0.5407500000000001,
+   "std": 0.003307189138830741,
+   "min": 0.536,
+   "max": 0.544
+  },
+  "sensors.values.ax": {
+   "mean": 0.0639375,
+   "std": 0.008984004883680773,
+   "min": 0.0473,
+   "max": 0.0723
+  },
+  "sensors.values.ay": {
+   "mean": -0.019125,
+   "std": 0.004470947886075167,
+   "min": -0.0293,
+   "max": -0.0128
+  },
+  "sensors.values.az": {
+   "mean": 1.025475,
+   "std": 0.008848693406373625,
+   "min": 1.0043,
+   "max": 1.0335
+  },
+  "sensors.values.cct": {
+   "mean": 3887.7045749999997,
+   "std": 0.8879802837760352,
+   "min": 3885.3552,
+   "max": 3888.0402
+  },
+  "sensors.values.clear": {
+   "mean": 3765.125,
+   "std": 0.33071891388307384,
+   "min": 3765.0,
+   "max": 3766.0
+  },
+  "sensors.values.gx": {
+   "mean": 0.0177375,
+   "std": 0.1381130419031816,
+   "min": -0.1554,
+   "max": 0.3101
+  },
+  "sensors.values.gy": {
+   "mean": -0.0539625,
+   "std": 0.15725137469589892,
+   "min": -0.3418,
+   "max": 0.1827
+  },
+  "sensors.values.gyro_mag": {
+   "mean": 0.23155,
+   "std": 0.07904286811597869,
+   "min": 0.11,
+   "max": 0.3729
+  },
+  "sensors.values.gz": {
+   "mean": -0.0426125,
+   "std": 0.10501331388804945,
+   "min": -0.2017,
+   "max": 0.1371
+  },
+  "sensors.values.heading": {
+   "mean": 84.099975,
+   "std": 20.914944053699376,
+   "min": 44.9219,
+   "max": 110.5248
+  },
+  "sensors.values.humidity": {
+   "mean": 29.5116625,
+   "std": 0.015702144558944777,
+   "min": 29.4907,
+   "max": 29.5441
+  },
+  "sensors.values.lux": {
+   "mean": 540.125825,
+   "std": 0.2335984468591267,
+   "min": 539.9086,
+   "max": 540.4132
+  },
+  "sensors.values.mx": {
+   "mean": -2.7506875,
+   "std": 1.4124500826909778,
+   "min": -4.9894,
+   "max": -0.6749
+  },
+  "sensors.values.my": {
+   "mean": -2.8256125,
+   "std": 0.8098908698668913,
+   "min": -4.0137,
+   "max": -1.2291
+  },
+  "sensors.values.mz": {
+   "mean": -49.30245,
+   "std": 1.0624304824316737,
+   "min": -51.5028,
+   "max": -47.8913
+  },
+  "sensors.values.pitch": {
+   "mean": -3.5993125,
+   "std": 0.07189387034893858,
+   "min": -3.73,
+   "max": -3.4952
+  },
+  "sensors.values.pressure": {
+   "mean": 981.544125,
+   "std": 0.01243259325323724,
+   "min": 981.5332,
+   "max": 981.5723
+  },
+  "sensors.values.rgb.0": {
+   "mean": 1419.0,
+   "std": 0.0,
+   "min": 1419.0,
+   "max": 1419.0
+  },
+  "sensors.values.rgb.1": {
+   "mean": 1290.375,
+   "std": 0.4841229182759271,
+   "min": 1290.0,
+   "max": 1291.0
+  },
+  "sensors.values.rgb.2": {
+   "mean": 929.875,
+   "std": 0.33071891388307384,
+   "min": 929.0,
+   "max": 930.0
+  },
+  "sensors.values.roll": {
+   "mean": -1.29195,
+   "std": 0.14638243576331147,
+   "min": -1.5055,
+   "max": -0.9671
+  },
+  "sensors.values.temp": {
+   "mean": 28.821462500000003,
+   "std": 0.029357066334189722,
+   "min": 28.756,
+   "max": 28.8682
+  },
+  "sensors.values.temp_baro": {
+   "mean": 32.52875,
+   "std": 0.028912583765551603,
+   "min": 32.47,
+   "max": 32.56
+  },
+  "sensors.values.temp_imu": {
+   "mean": 33.1724125,
+   "std": 0.14375833399754584,
+   "min": 32.8849,
+   "max": 33.412
+  },
+  "sensors.values.yaw": {
+   "mean": 2.3049125,
+   "std": 0.014839174294751071,
+   "min": 2.2838,
+   "max": 2.3239
+  },
+  "state.blackbox.budget_bytes": {
+   "mean": 1200000000.0,
+   "std": 0.0,
+   "min": 1200000000,
+   "max": 1200000000
+  },
+  "state.blackbox.bytes_used": {
+   "mean": 1194852275.125,
+   "std": 4839.40986685102,
+   "min": 1194850446,
+   "max": 1194865079
+  },
+  "state.blackbox.dropped": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.blackbox.dropped_events": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.blackbox.dumps": {
+   "mean": 1.0,
+   "std": 0.0,
+   "min": 1,
+   "max": 1
+  },
+  "state.blackbox.queue_max": {
+   "mean": 4000.0,
+   "std": 0.0,
+   "min": 4000,
+   "max": 4000
+  },
+  "state.blackbox.queued": {
+   "mean": 0.75,
+   "std": 1.984313483298443,
+   "min": 0,
+   "max": 6
+  },
+  "state.blackbox.ring_s": {
+   "mean": 40.0,
+   "std": 0.0,
+   "min": 40.0,
+   "max": 40.0
+  },
+  "state.blackbox.samples": {
+   "mean": 77615.125,
+   "std": 78.61367167993109,
+   "min": 77498,
+   "max": 77736
+  },
+  "state.blackbox.tier_a_written": {
+   "mean": 15523.375,
+   "std": 15.921192637487934,
+   "min": 15500,
+   "max": 15548
+  },
+  "state.blackbox.uptime_s": {
+   "mean": 790.875,
+   "std": 1.5392774278862198,
+   "min": 788.5,
+   "max": 793.2
+  },
+  "state.can_bus.can0.errors": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.can_bus.can0.skipped": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.can_bus.can1.errors": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.can_bus.can1.skipped": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.loop.hz": {
+   "mean": 100.0,
+   "std": 0.0,
+   "min": 100.0,
+   "max": 100.0
+  },
+  "state.loop.slip": {
+   "mean": 3549.0,
+   "std": 54.41047693229678,
+   "min": 3467,
+   "max": 3634
+  },
+  "state.loop.ticks": {
+   "mean": 77623.125,
+   "std": 77.89967506350716,
+   "min": 77505,
+   "max": 77745
+  },
+  "state.manual.balance.defaults.kd": {
+   "mean": 0.8,
+   "std": 0.0,
+   "min": 0.8,
+   "max": 0.8
+  },
+  "state.manual.balance.defaults.kd_roll": {
+   "mean": -0.8,
+   "std": 0.0,
+   "min": -0.8,
+   "max": -0.8
+  },
+  "state.manual.balance.defaults.ki": {
+   "mean": 0.5,
+   "std": 0.0,
+   "min": 0.5,
+   "max": 0.5
+  },
+  "state.manual.balance.defaults.kp": {
+   "mean": 3.0,
+   "std": 0.0,
+   "min": 3.0,
+   "max": 3.0
+  },
+  "state.manual.balance.defaults.kp_roll": {
+   "mean": -6.0,
+   "std": 0.0,
+   "min": -6.0,
+   "max": -6.0
+  },
+  "state.manual.balance.gains.kd": {
+   "mean": 1.0,
+   "std": 0.0,
+   "min": 1.0,
+   "max": 1.0
+  },
+  "state.manual.balance.gains.kd_roll": {
+   "mean": -0.8,
+   "std": 0.0,
+   "min": -0.8,
+   "max": -0.8
+  },
+  "state.manual.balance.gains.ki": {
+   "mean": 0.3,
+   "std": 0.0,
+   "min": 0.3,
+   "max": 0.3
+  },
+  "state.manual.balance.gains.kp": {
+   "mean": 1.5,
+   "std": 0.0,
+   "min": 1.5,
+   "max": 1.5
+  },
+  "state.manual.balance.gains.kp_roll": {
+   "mean": -6.0,
+   "std": 0.0,
+   "min": -6.0,
+   "max": -6.0
+  },
+  "state.manual.balance.joint_trim.left.abd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.balance.joint_trim.left.cam": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.balance.joint_trim.left.thigh": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.balance.joint_trim.right.abd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.balance.joint_trim.right.cam": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.balance.joint_trim.right.thigh": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.balance.joint_trim_limit": {
+   "mean": 20.0,
+   "std": 0.0,
+   "min": 20.0,
+   "max": 20.0
+  },
+  "state.manual.balance.stand_pose.left.abd": {
+   "mean": -25.0,
+   "std": 0.0,
+   "min": -25.0,
+   "max": -25.0
+  },
+  "state.manual.balance.stand_pose.left.cam": {
+   "mean": 55.47,
+   "std": 0.0,
+   "min": 55.47,
+   "max": 55.47
+  },
+  "state.manual.balance.stand_pose.left.thigh": {
+   "mean": 17.11,
+   "std": 0.0,
+   "min": 17.11,
+   "max": 17.11
+  },
+  "state.manual.balance.stand_pose.right.abd": {
+   "mean": -25.0,
+   "std": 0.0,
+   "min": -25.0,
+   "max": -25.0
+  },
+  "state.manual.balance.stand_pose.right.cam": {
+   "mean": 55.25,
+   "std": 0.0,
+   "min": 55.25,
+   "max": 55.25
+  },
+  "state.manual.balance.stand_pose.right.thigh": {
+   "mean": 16.84,
+   "std": 0.0,
+   "min": 16.84,
+   "max": 16.84
+  },
+  "state.manual.balance.trim.com_x_mm": {
+   "mean": 14.0,
+   "std": 0.0,
+   "min": 14.0,
+   "max": 14.0
+  },
+  "state.manual.balance.trim.com_y_mm": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.balance.trim.pitch_deg": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.manual.hold.defaults.abd.kd": {
+   "mean": 2.0,
+   "std": 0.0,
+   "min": 2.0,
+   "max": 2.0
+  },
+  "state.manual.hold.defaults.abd.kp": {
+   "mean": 100.0,
+   "std": 0.0,
+   "min": 100.0,
+   "max": 100.0
+  },
+  "state.manual.hold.defaults.cam.kd": {
+   "mean": 2.0,
+   "std": 0.0,
+   "min": 2.0,
+   "max": 2.0
+  },
+  "state.manual.hold.defaults.cam.kp": {
+   "mean": 100.0,
+   "std": 0.0,
+   "min": 100.0,
+   "max": 100.0
+  },
+  "state.manual.hold.defaults.thigh.kd": {
+   "mean": 2.0,
+   "std": 0.0,
+   "min": 2.0,
+   "max": 2.0
+  },
+  "state.manual.hold.defaults.thigh.kp": {
+   "mean": 100.0,
+   "std": 0.0,
+   "min": 100.0,
+   "max": 100.0
+  },
+  "state.manual.hold.gains.abd.kd": {
+   "mean": 1.0,
+   "std": 0.0,
+   "min": 1.0,
+   "max": 1.0
+  },
+  "state.manual.hold.gains.abd.kp": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300.0,
+   "max": 300.0
+  },
+  "state.manual.hold.gains.cam.kd": {
+   "mean": 1.0,
+   "std": 0.0,
+   "min": 1.0,
+   "max": 1.0
+  },
+  "state.manual.hold.gains.cam.kp": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300.0,
+   "max": 300.0
+  },
+  "state.manual.hold.gains.thigh.kd": {
+   "mean": 1.0,
+   "std": 0.0,
+   "min": 1.0,
+   "max": 1.0
+  },
+  "state.manual.hold.gains.thigh.kp": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300.0,
+   "max": 300.0
+  },
+  "state.manual.hold.kd_max": {
+   "mean": 5.0,
+   "std": 0.0,
+   "min": 5.0,
+   "max": 5.0
+  },
+  "state.manual.hold.kp_max": {
+   "mean": 300.0,
+   "std": 0.0,
+   "min": 300.0,
+   "max": 300.0
+  },
+  "state.manual.pelvis.amp_stop": {
+   "mean": 15.0,
+   "std": 0.0,
+   "min": 15.0,
+   "max": 15.0
+  },
+  "state.manual.pelvis.cur_mm": {
+   "mean": 54.0,
+   "std": 0.0,
+   "min": 54.0,
+   "max": 54.0
+  },
+  "state.manual.pelvis.feasible_mm.0": {
+   "mean": -80.0,
+   "std": 0.0,
+   "min": -80.0,
+   "max": -80.0
+  },
+  "state.manual.pelvis.feasible_mm.1": {
+   "mean": 80.0,
+   "std": 0.0,
+   "min": 80.0,
+   "max": 80.0
+  },
+  "state.manual.pelvis.imu_pitch_deg": {
+   "mean": -3.5700000000000003,
+   "std": 0.09695359714832655,
+   "min": -3.73,
+   "max": -3.39
+  },
+  "state.manual.pelvis.pitch_stop_deg": {
+   "mean": 15.0,
+   "std": 0.0,
+   "min": 15.0,
+   "max": 15.0
+  },
+  "state.manual.pelvis.predicted.amps.left.cam": {
+   "mean": 7.68,
+   "std": 0.0,
+   "min": 7.68,
+   "max": 7.68
+  },
+  "state.manual.pelvis.predicted.amps.left.thigh": {
+   "mean": -2.67,
+   "std": 0.0,
+   "min": -2.67,
+   "max": -2.67
+  },
+  "state.manual.pelvis.predicted.amps.right.cam": {
+   "mean": 7.54,
+   "std": 0.0,
+   "min": 7.54,
+   "max": 7.54
+  },
+  "state.manual.pelvis.predicted.amps.right.thigh": {
+   "mean": -2.54,
+   "std": 0.0,
+   "min": -2.54,
+   "max": -2.54
+  },
+  "state.manual.pelvis.predicted.com_x_mm": {
+   "mean": 1.93,
+   "std": 0.0,
+   "min": 1.93,
+   "max": 1.93
+  },
+  "state.manual.pelvis.predicted.dz_mm": {
+   "mean": -1.38,
+   "std": 0.0,
+   "min": -1.38,
+   "max": -1.38
+  },
+  "state.manual.pelvis.predicted.margin_heel_mm": {
+   "mean": 136.48,
+   "std": 0.0,
+   "min": 136.48,
+   "max": 136.48
+  },
+  "state.manual.pelvis.predicted.margin_toe_mm": {
+   "mean": 132.62,
+   "std": 0.0,
+   "min": 132.62,
+   "max": 132.62
+  },
+  "state.manual.pelvis.predicted.nm.left.cam": {
+   "mean": 14.21,
+   "std": 0.0,
+   "min": 14.21,
+   "max": 14.21
+  },
+  "state.manual.pelvis.predicted.nm.left.thigh": {
+   "mean": 4.93,
+   "std": 0.0,
+   "min": 4.93,
+   "max": 4.93
+  },
+  "state.manual.pelvis.predicted.nm.right.cam": {
+   "mean": -13.95,
+   "std": 0.0,
+   "min": -13.95,
+   "max": -13.95
+  },
+  "state.manual.pelvis.predicted.nm.right.thigh": {
+   "mean": -4.7,
+   "std": 0.0,
+   "min": -4.7,
+   "max": -4.7
+  },
+  "state.manual.pelvis.rate_mm_s": {
+   "mean": 5.0,
+   "std": 0.0,
+   "min": 5.0,
+   "max": 5.0
+  },
+  "state.manual.pelvis.req_mm": {
+   "mean": 54.0,
+   "std": 0.0,
+   "min": 54.0,
+   "max": 54.0
+  },
+  "state.manual.pelvis.step_mm": {
+   "mean": 2.0,
+   "std": 0.0,
+   "min": 2.0,
+   "max": 2.0
+  },
+  "state.manual.pelvis.torso_pitch_on_floor_deg": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": -0.0,
+   "max": -0.0
+  },
+  "state.manual.sine.left.abd.a": {
+   "mean": -10.0,
+   "std": 0.0,
+   "min": -10.0,
+   "max": -10.0
+  },
+  "state.manual.sine.left.abd.b": {
+   "mean": 10.0,
+   "std": 0.0,
+   "min": 10.0,
+   "max": 10.0
+  },
+  "state.manual.sine.left.abd.freq": {
+   "mean": 0.3,
+   "std": 0.0,
+   "min": 0.3,
+   "max": 0.3
+  },
+  "state.manual.sine.left.cam.a": {
+   "mean": -10.0,
+   "std": 0.0,
+   "min": -10.0,
+   "max": -10.0
+  },
+  "state.manual.sine.left.cam.b": {
+   "mean": 10.0,
+   "std": 0.0,
+   "min": 10.0,
+   "max": 10.0
+  },
+  "state.manual.sine.left.cam.freq": {
+   "mean": 0.3,
+   "std": 0.0,
+   "min": 0.3,
+   "max": 0.3
+  },
+  "state.manual.sine.left.thigh.a": {
+   "mean": -10.0,
+   "std": 0.0,
+   "min": -10.0,
+   "max": -10.0
+  },
+  "state.manual.sine.left.thigh.b": {
+   "mean": 10.0,
+   "std": 0.0,
+   "min": 10.0,
+   "max": 10.0
+  },
+  "state.manual.sine.left.thigh.freq": {
+   "mean": 0.3,
+   "std": 0.0,
+   "min": 0.3,
+   "max": 0.3
+  },
+  "state.manual.sine.right.abd.a": {
+   "mean": -10.0,
+   "std": 0.0,
+   "min": -10.0,
+   "max": -10.0
+  },
+  "state.manual.sine.right.abd.b": {
+   "mean": 10.0,
+   "std": 0.0,
+   "min": 10.0,
+   "max": 10.0
+  },
+  "state.manual.sine.right.abd.freq": {
+   "mean": 0.3,
+   "std": 0.0,
+   "min": 0.3,
+   "max": 0.3
+  },
+  "state.manual.sine.right.cam.a": {
+   "mean": -10.0,
+   "std": 0.0,
+   "min": -10.0,
+   "max": -10.0
+  },
+  "state.manual.sine.right.cam.b": {
+   "mean": 10.0,
+   "std": 0.0,
+   "min": 10.0,
+   "max": 10.0
+  },
+  "state.manual.sine.right.cam.freq": {
+   "mean": 0.3,
+   "std": 0.0,
+   "min": 0.3,
+   "max": 0.3
+  },
+  "state.manual.sine.right.thigh.a": {
+   "mean": -10.0,
+   "std": 0.0,
+   "min": -10.0,
+   "max": -10.0
+  },
+  "state.manual.sine.right.thigh.b": {
+   "mean": 10.0,
+   "std": 0.0,
+   "min": 10.0,
+   "max": 10.0
+  },
+  "state.manual.sine.right.thigh.freq": {
+   "mean": 0.3,
+   "std": 0.0,
+   "min": 0.3,
+   "max": 0.3
+  },
+  "state.manual.slew_dps": {
+   "mean": 60.0,
+   "std": 0.0,
+   "min": 60.0,
+   "max": 60.0
+  },
+  "state.manual.targets.left.abd": {
+   "mean": -25.0,
+   "std": 0.0,
+   "min": -25.0,
+   "max": -25.0
+  },
+  "state.manual.targets.left.cam": {
+   "mean": 50.90082,
+   "std": 0.0,
+   "min": 50.90082,
+   "max": 50.90082
+  },
+  "state.manual.targets.left.thigh": {
+   "mean": 8.71396,
+   "std": 0.0,
+   "min": 8.71396,
+   "max": 8.71396
+  },
+  "state.manual.targets.right.abd": {
+   "mean": -25.0,
+   "std": 0.0,
+   "min": -25.0,
+   "max": -25.0
+  },
+  "state.manual.targets.right.cam": {
+   "mean": 50.68285,
+   "std": 0.0,
+   "min": 50.68285,
+   "max": 50.68285
+  },
+  "state.manual.targets.right.thigh": {
+   "mean": 8.44518,
+   "std": 0.0,
+   "min": 8.44518,
+   "max": 8.44518
+  },
+  "state.motors.left.abd.cur": {
+   "mean": -0.23249999999999998,
+   "std": 0.011989578808281798,
+   "min": -0.25,
+   "max": -0.21
+  },
+  "state.motors.left.abd.err": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.motors.left.abd.pos_norm": {
+   "mean": -25.1,
+   "std": 0.0,
+   "min": -25.1,
+   "max": -25.1
+  },
+  "state.motors.left.abd.pos_raw": {
+   "mean": -155.9,
+   "std": 0.0,
+   "min": -155.9,
+   "max": -155.9
+  },
+  "state.motors.left.abd.spd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.motors.left.abd.temp": {
+   "mean": 41.0,
+   "std": 0.0,
+   "min": 41,
+   "max": 41
+  },
+  "state.motors.left.cam.cur": {
+   "mean": -5.6274999999999995,
+   "std": 0.031917863337009314,
+   "min": -5.67,
+   "max": -5.58
+  },
+  "state.motors.left.cam.err": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.motors.left.cam.pos_norm": {
+   "mean": 49.77,
+   "std": 0.0,
+   "min": 49.77,
+   "max": 49.77
+  },
+  "state.motors.left.cam.pos_raw": {
+   "mean": -55.7,
+   "std": 0.0,
+   "min": -55.7,
+   "max": -55.7
+  },
+  "state.motors.left.cam.spd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.motors.left.cam.temp": {
+   "mean": 49.0,
+   "std": 0.0,
+   "min": 49,
+   "max": 49
+  },
+  "state.motors.left.thigh.cur": {
+   "mean": -0.39375,
+   "std": 0.035333235062756416,
+   "min": -0.42,
+   "max": -0.33
+  },
+  "state.motors.left.thigh.err": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.motors.left.thigh.pos_norm": {
+   "mean": 8.71,
+   "std": 0.0,
+   "min": 8.71,
+   "max": 8.71
+  },
+  "state.motors.left.thigh.pos_raw": {
+   "mean": 62.7,
+   "std": 0.0,
+   "min": 62.7,
+   "max": 62.7
+  },
+  "state.motors.left.thigh.spd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.motors.left.thigh.temp": {
+   "mean": 43.0,
+   "std": 0.0,
+   "min": 43,
+   "max": 43
+  },
+  "state.motors.right.abd.cur": {
+   "mean": -0.38875,
+   "std": 0.016153559979150113,
+   "min": -0.41,
+   "max": -0.36
+  },
+  "state.motors.right.abd.err": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.motors.right.abd.pos_norm": {
+   "mean": -25.0,
+   "std": 0.0,
+   "min": -25.0,
+   "max": -25.0
+  },
+  "state.motors.right.abd.pos_raw": {
+   "mean": 104.8,
+   "std": 0.0,
+   "min": 104.8,
+   "max": 104.8
+  },
+  "state.motors.right.abd.spd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.motors.right.abd.temp": {
+   "mean": 41.0,
+   "std": 0.0,
+   "min": 41,
+   "max": 41
+  },
+  "state.motors.right.cam.cur": {
+   "mean": 4.28875,
+   "std": 0.03515590277606305,
+   "min": 4.25,
+   "max": 4.35
+  },
+  "state.motors.right.cam.err": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.motors.right.cam.pos_norm": {
+   "mean": 49.95,
+   "std": 0.0,
+   "min": 49.95,
+   "max": 49.95
+  },
+  "state.motors.right.cam.pos_raw": {
+   "mean": -102.2,
+   "std": 0.0,
+   "min": -102.2,
+   "max": -102.2
+  },
+  "state.motors.right.cam.spd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.motors.right.cam.temp": {
+   "mean": 48.0,
+   "std": 0.0,
+   "min": 48,
+   "max": 48
+  },
+  "state.motors.right.thigh.cur": {
+   "mean": -0.00875,
+   "std": 0.016153559979150106,
+   "min": -0.04,
+   "max": 0.02
+  },
+  "state.motors.right.thigh.err": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.motors.right.thigh.pos_norm": {
+   "mean": 8.34,
+   "std": 0.0,
+   "min": 8.34,
+   "max": 8.34
+  },
+  "state.motors.right.thigh.pos_raw": {
+   "mean": -35.4,
+   "std": 0.0,
+   "min": -35.4,
+   "max": -35.4
+  },
+  "state.motors.right.thigh.spd": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "state.motors.right.thigh.temp": {
+   "mean": 53.0,
+   "std": 0.0,
+   "min": 53,
+   "max": 53
+  },
+  "state.premove.anchor.t_wall": {
+   "mean": 1787443269.9410102,
+   "std": 0.0,
+   "min": 1787443269.9410102,
+   "max": 1787443269.9410102
+  },
+  "state.premove.anchor.uptime_s": {
+   "mean": 10151.2,
+   "std": 0.0,
+   "min": 10151.2,
+   "max": 10151.2
+  },
+  "state.premove.anchor.zero_epoch": {
+   "mean": 49.0,
+   "std": 0.0,
+   "min": 49,
+   "max": 49
+  },
+  "state.premove.origin_jumps": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.recording.n_samples": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.recording.segments.left": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.recording.segments.right": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.recording.takes.left": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "state.recording.takes.right": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0,
+   "max": 0
+  }
+ },
+ "first_raw": {
+  "state": {
+   "blackbox": {
+    "alive": true,
+    "boot_id": "951d3f1e-c3fb-4643-91d8-6be9e40b27b4",
+    "budget_bytes": 1200000000,
+    "bytes_used": 1194850446,
+    "degraded": false,
+    "dir": "/home/nemo/running_robot/robot/fixed_gait/webui/data/blackbox",
+    "dropped": 0,
+    "dropped_events": 0,
+    "dumps": 1,
+    "error": null,
+    "queue_max": 4000,
+    "queued": 0,
+    "ring_s": 40.0,
+    "samples": 77498,
+    "segment": "A_383a4bf9_0001_20260823T020114.bbseg",
+    "session_id": "383a4bf9ada846e392fc392913186255",
+    "tier_a_written": 15500,
+    "uptime_s": 788.5,
+    "wall_trusted": false
+   },
+   "bypass": {
+    "speed": false,
+    "torque": false,
+    "tracking": false,
+    "workspace": false
+   },
+   "can_bus": {
+    "can0": {
+     "backoff": false,
+     "errors": 0,
+     "skipped": 0
+    },
+    "can1": {
+     "backoff": false,
+     "errors": 0,
+     "skipped": 0
+    }
+   },
+   "can_errors": {},
+   "daemon_alive": true,
+   "daemon_thread_alive": true,
+   "estop": {
+    "latched": false,
+    "reason": ""
+   },
+   "identify": null,
+   "last_reject": "",
+   "loop": {
+    "hz": 100.0,
+    "slip": 3467,
+    "ticks": 77505
+   },
+   "loop_error": null,
+   "manual": {
+    "balance": {
+     "active": false,
+     "defaults": {
+      "kd": 0.8,
+      "kd_roll": -0.8,
+      "ki": 0.5,
+      "kp": 3.0,
+      "kp_roll": -6.0
+     },
+     "gains": {
+      "kd": 1.0,
+      "kd_roll": -0.8,
+      "ki": 0.3,
+      "kp": 1.5,
+      "kp_roll": -6.0
+     },
+     "joint_trim": {
+      "left.abd": 0.0,
+      "left.cam": 0.0,
+      "left.thigh": 0.0,
+      "right.abd": 0.0,
+      "right.cam": 0.0,
+      "right.thigh": 0.0
+     },
+     "joint_trim_limit": 20.0,
+     "out": null,
+     "stand_hold": false,
+     "stand_pose": {
+      "left.abd": -25.0,
+      "left.cam": 55.47,
+      "left.thigh": 17.11,
+      "right.abd": -25.0,
+      "right.cam": 55.25,
+      "right.thigh": 16.84
+     },
+     "trim": {
+      "com_x_mm": 14.0,
+      "com_y_mm": 0.0,
+      "pitch_deg": 0.0
+     }
+    },
+    "hold": {
+     "defaults": {
+      "abd": {
+       "kd": 2.0,
+       "kp": 100.0
+      },
+      "cam": {
+       "kd": 2.0,
+       "kp": 100.0
+      },
+      "thigh": {
+       "kd": 2.0,
+       "kp": 100.0
+      }
+     },
+     "gains": {
+      "abd": {
+       "kd": 1.0,
+       "kp": 300.0
+      },
+      "cam": {
+       "kd": 1.0,
+       "kp": 300.0
+      },
+      "thigh": {
+       "kd": 1.0,
+       "kp": 300.0
+      }
+     },
+     "kd_max": 5.0,
+     "kp_max": 300.0,
+     "mit": true,
+     "note": ""
+    },
+    "hold_mit_engaged": true,
+    "homing": false,
+    "homing_kind": "stand",
+    "override": false,
+    "pelvis": {
+     "active": true,
+     "amp_stop": 15.0,
+     "available": true,
+     "capturing": false,
+     "cur_mm": 54.0,
+     "feasible_mm": [
+      -80.0,
+      80.0
+     ],
+     "frozen": false,
+     "generated": "2026-11-30T19:55:37",
+     "homing": false,
+     "imu_pitch_deg": -3.62,
+     "model": "BalanceRL/model/stand_xshape_measured.xml",
+     "pitch_stop_deg": 15.0,
+     "predicted": {
+      "amps": {
+       "left.cam": 7.68,
+       "left.thigh": -2.67,
+       "right.cam": 7.54,
+       "right.thigh": -2.54
+      },
+      "com_x_mm": 1.93,
+      "dz_mm": -1.38,
+      "margin_heel_mm": 136.48,
+      "margin_toe_mm": 132.62,
+      "nm": {
+       "left.cam": 14.21,
+       "left.thigh": 4.93,
+       "right.cam": -13.95,
+       "right.thigh": -4.7
+      }
+     },
+     "rate_mm_s": 5.0,
+     "ref": "STAND_POSE_DEG",
+     "relaxed": false,
+     "req_mm": 54.0,
+     "step_mm": 2.0,
+     "torso_pitch_on_floor_deg": -0.0,
+     "why": "",
+     "why_unavailable": ""
+    },
+    "sine": {
+     "left.abd": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "left.cam": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "left.thigh": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "right.abd": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "right.cam": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "right.thigh": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     }
+    },
+    "slew_dps": 60.0,
+    "targets": {
+     "left.abd": -25.0,
+     "left.cam": 50.90082,
+     "left.thigh": 8.71396,
+     "right.abd": -25.0,
+     "right.cam": 50.68285,
+     "right.thigh": 8.44518
+    }
+   },
+   "measure": null,
+   "mock": false,
+   "mode": "MANUAL",
+   "motors": {
+    "left.abd": {
+     "alive": true,
+     "cur": -0.23,
+     "err": 0,
+     "pos_norm": -25.1,
+     "pos_raw": -155.9,
+     "spd": 0.0,
+     "temp": 41
+    },
+    "left.cam": {
+     "alive": true,
+     "cur": -5.58,
+     "err": 0,
+     "pos_norm": 49.77,
+     "pos_raw": -55.7,
+     "spd": 0.0,
+     "temp": 49
+    },
+    "left.thigh": {
+     "alive": true,
+     "cur": -0.35,
+     "err": 0,
+     "pos_norm": 8.71,
+     "pos_raw": 62.7,
+     "spd": 0.0,
+     "temp": 43
+    },
+    "right.abd": {
+     "alive": true,
+     "cur": -0.36,
+     "err": 0,
+     "pos_norm": -25.0,
+     "pos_raw": 104.8,
+     "spd": 0.0,
+     "temp": 41
+    },
+    "right.cam": {
+     "alive": true,
+     "cur": 4.29,
+     "err": 0,
+     "pos_norm": 49.95,
+     "pos_raw": -102.2,
+     "spd": 0.0,
+     "temp": 48
+    },
+    "right.thigh": {
+     "alive": true,
+     "cur": -0.04,
+     "err": 0,
+     "pos_norm": 8.34,
+     "pos_raw": -35.4,
+     "spd": 0.0,
+     "temp": 53
+    }
+   },
+   "playback": null,
+   "policy": null,
+   "premove": {
+    "anchor": {
+     "have": true,
+     "mode": "LIMP",
+     "motors": [
+      "left.abd",
+      "left.cam",
+      "left.thigh",
+      "right.abd",
+      "right.cam",
+      "right.thigh"
+     ],
+     "t_wall": 1787443269.9410102,
+     "uptime_s": 10151.2,
+     "zero_epoch": 49
+    },
+    "anchor_usable": true,
+    "compare": null,
+    "continuity_ok": true,
+    "holding": false,
+    "origin_jumps": 0,
+    "raw_at_last_zero": null,
+    "raw_now": null,
+    "refused": ""
+   },
+   "recording": {
+    "active": false,
+    "centers": {
+     "left": null,
+     "right": null
+    },
+    "kind": null,
+    "leg": null,
+    "n_samples": 0,
+    "outside_workspace": false,
+    "segments": {
+     "left": 0,
+     "right": 0
+    },
+    "takes": {
+     "left": 0,
+     "right": 0
+    }
+   },
+   "thermal": null
+  },
+  "sensors": {
+   "acc_chip": [
+    0.016,
+    0.0369,
+    1.0256
+   ],
+   "available": true,
+   "bias_status": {
+    "msg": "bias [0.94 0.37 -0.54] deg/s",
+    "state": "ok"
+   },
+   "capture_status": {
+    "kind": "gyro",
+    "msg": "bias [0.94 0.37 -0.54] deg/s",
+    "state": "ok"
+   },
+   "chips": [
+    "ads1015",
+    "imu",
+    "lps22hb",
+    "shtc3",
+    "tcs34725"
+   ],
+   "error": null,
+   "gyro_bias": [
+    0.941,
+    0.372,
+    -0.54
+   ],
+   "i2c_errors": 0,
+   "last_error": null,
+   "loop": {
+    "hz": 195.3,
+    "nominal_hz": 200.0,
+    "slip": 13
+   },
+   "mag_live": true,
+   "mock": false,
+   "mount": {
+    "R_chip_to_body": [
+     [
+      0.999019,
+      0.005896,
+      0.043878
+     ],
+     [
+      -0.00377,
+      0.998823,
+      -0.048365
+     ],
+     [
+      -0.044112,
+      0.048152,
+      0.997866
+     ]
+    ],
+    "axes": {
+     "fwd": [
+      "+x",
+      2.537455724491458
+     ],
+     "left": [
+      "+y",
+      2.7805901451416126
+     ],
+     "up": [
+      "+z",
+      3.7442297211318505
+     ]
+    },
+    "calibrated": true,
+    "captures": {
+     "level": {
+      "acc_mag_g": 1.0216,
+      "n": 300,
+      "spread_dps": 0.61,
+      "when": 1787349380.6702087
+     }
+    },
+    "check": {
+     "conflict": false,
+     "pairs": {
+      "fore_aft": {
+       "disagree_deg": 1.5782401239732697,
+       "excluded": false,
+       "n": 2
+      },
+      "lateral": {
+       "disagree_deg": 15.976142943417809,
+       "excluded": false,
+       "n": 2
+      }
+     },
+     "residual_deg": {
+      "back": 1.1783980083168766,
+      "fwd": 0.3998421156560139,
+      "left": 7.598793525378528,
+      "right": 8.37734941803917
+     },
+     "right_angle_deg": 0.7785558926593685,
+     "used": [
+      "fore_aft",
+      "lateral"
+     ]
+    },
+    "flip": {
+     "fore_aft": false,
+     "lateral": false
+    },
+    "reference": "hung on the test rig",
+    "tilts": {
+     "back": {
+      "acc_mag_g": 1.0078,
+      "n": 300,
+      "spread_dps": 2.35,
+      "tilt_deg": 43.86340178882109,
+      "weak": false,
+      "when": 1787363542.1370025
+     },
+     "fwd": {
+      "acc_mag_g": 1.0187,
+      "n": 300,
+      "spread_dps": 2.1,
+      "tilt_deg": 45.82605953396109,
+      "weak": false,
+      "when": 1787363457.3149433
+     },
+     "left": {
+      "acc_mag_g": 1.0262,
+      "n": 300,
+      "spread_dps": 2.62,
+      "tilt_deg": 44.438309478529355,
+      "weak": false,
+      "when": 1787363475.5845616
+     },
+     "right": {
+      "acc_mag_g": 1.006,
+      "n": 300,
+      "spread_dps": 2.01,
+      "tilt_deg": 36.810813283284226,
+      "weak": false,
+      "when": 1787363497.640897
+     }
+    },
+    "up_chip": [
+     -0.044111644752602375,
+     0.048151810202201925,
+     0.9978655049511789
+    ],
+    "updated": 1787363542.1404784
+   },
+   "noise_result": null,
+   "noise_status": {
+    "msg": "",
+    "n": 0,
+    "state": "idle"
+   },
+   "odr_hz": 225.0,
+   "seq": 15760,
+   "seq_status": {
+    "active": false,
+    "msg": "",
+    "state": "idle",
+    "tilt": null
+   },
+   "up_body": [
+    0.0629,
+    -0.0217,
+    0.9978
+   ],
+   "values": {
+    "acc_mag": 1.0264,
+    "adc0": 0.544,
+    "adc1": 0.546,
+    "adc2": 0.544,
+    "adc3": 0.538,
+    "ax": 0.0612,
+    "ay": -0.0128,
+    "az": 1.0245,
+    "cct": 3888.0402,
+    "clear": 3765.0,
+    "gx": -0.0241,
+    "gy": 0.145,
+    "gyro_mag": 0.15,
+    "gz": 0.03,
+    "heading": 107.8923,
+    "humidity": 29.4907,
+    "lux": 539.9086,
+    "mx": -4.1334,
+    "my": -2.1078,
+    "mz": -49.2256,
+    "pitch": -3.6077,
+    "pressure": 981.5342,
+    "rgb": [
+     1419.0,
+     1290.0,
+     930.0
+    ],
+    "roll": -1.2485,
+    "temp": 28.756,
+    "temp_baro": 32.47,
+    "temp_imu": 32.8849,
+    "yaw": 2.2838
+   }
+  }
+ },
+ "last_raw": {
+  "state": {
+   "blackbox": {
+    "alive": true,
+    "boot_id": "951d3f1e-c3fb-4643-91d8-6be9e40b27b4",
+    "budget_bytes": 1200000000,
+    "bytes_used": 1194865079,
+    "degraded": false,
+    "dir": "/home/nemo/running_robot/robot/fixed_gait/webui/data/blackbox",
+    "dropped": 0,
+    "dropped_events": 0,
+    "dumps": 1,
+    "error": null,
+    "queue_max": 4000,
+    "queued": 0,
+    "ring_s": 40.0,
+    "samples": 77736,
+    "segment": "A_383a4bf9_0001_20260823T020114.bbseg",
+    "session_id": "383a4bf9ada846e392fc392913186255",
+    "tier_a_written": 15548,
+    "uptime_s": 793.2,
+    "wall_trusted": false
+   },
+   "bypass": {
+    "speed": false,
+    "torque": false,
+    "tracking": false,
+    "workspace": false
+   },
+   "can_bus": {
+    "can0": {
+     "backoff": false,
+     "errors": 0,
+     "skipped": 0
+    },
+    "can1": {
+     "backoff": false,
+     "errors": 0,
+     "skipped": 0
+    }
+   },
+   "can_errors": {},
+   "daemon_alive": true,
+   "daemon_thread_alive": true,
+   "estop": {
+    "latched": false,
+    "reason": ""
+   },
+   "identify": null,
+   "last_reject": "",
+   "loop": {
+    "hz": 100.0,
+    "slip": 3634,
+    "ticks": 77745
+   },
+   "loop_error": null,
+   "manual": {
+    "balance": {
+     "active": false,
+     "defaults": {
+      "kd": 0.8,
+      "kd_roll": -0.8,
+      "ki": 0.5,
+      "kp": 3.0,
+      "kp_roll": -6.0
+     },
+     "gains": {
+      "kd": 1.0,
+      "kd_roll": -0.8,
+      "ki": 0.3,
+      "kp": 1.5,
+      "kp_roll": -6.0
+     },
+     "joint_trim": {
+      "left.abd": 0.0,
+      "left.cam": 0.0,
+      "left.thigh": 0.0,
+      "right.abd": 0.0,
+      "right.cam": 0.0,
+      "right.thigh": 0.0
+     },
+     "joint_trim_limit": 20.0,
+     "out": null,
+     "stand_hold": false,
+     "stand_pose": {
+      "left.abd": -25.0,
+      "left.cam": 55.47,
+      "left.thigh": 17.11,
+      "right.abd": -25.0,
+      "right.cam": 55.25,
+      "right.thigh": 16.84
+     },
+     "trim": {
+      "com_x_mm": 14.0,
+      "com_y_mm": 0.0,
+      "pitch_deg": 0.0
+     }
+    },
+    "hold": {
+     "defaults": {
+      "abd": {
+       "kd": 2.0,
+       "kp": 100.0
+      },
+      "cam": {
+       "kd": 2.0,
+       "kp": 100.0
+      },
+      "thigh": {
+       "kd": 2.0,
+       "kp": 100.0
+      }
+     },
+     "gains": {
+      "abd": {
+       "kd": 1.0,
+       "kp": 300.0
+      },
+      "cam": {
+       "kd": 1.0,
+       "kp": 300.0
+      },
+      "thigh": {
+       "kd": 1.0,
+       "kp": 300.0
+      }
+     },
+     "kd_max": 5.0,
+     "kp_max": 300.0,
+     "mit": true,
+     "note": ""
+    },
+    "hold_mit_engaged": true,
+    "homing": false,
+    "homing_kind": "stand",
+    "override": false,
+    "pelvis": {
+     "active": true,
+     "amp_stop": 15.0,
+     "available": true,
+     "capturing": false,
+     "cur_mm": 54.0,
+     "feasible_mm": [
+      -80.0,
+      80.0
+     ],
+     "frozen": false,
+     "generated": "2026-11-30T19:55:37",
+     "homing": false,
+     "imu_pitch_deg": -3.39,
+     "model": "BalanceRL/model/stand_xshape_measured.xml",
+     "pitch_stop_deg": 15.0,
+     "predicted": {
+      "amps": {
+       "left.cam": 7.68,
+       "left.thigh": -2.67,
+       "right.cam": 7.54,
+       "right.thigh": -2.54
+      },
+      "com_x_mm": 1.93,
+      "dz_mm": -1.38,
+      "margin_heel_mm": 136.48,
+      "margin_toe_mm": 132.62,
+      "nm": {
+       "left.cam": 14.21,
+       "left.thigh": 4.93,
+       "right.cam": -13.95,
+       "right.thigh": -4.7
+      }
+     },
+     "rate_mm_s": 5.0,
+     "ref": "STAND_POSE_DEG",
+     "relaxed": false,
+     "req_mm": 54.0,
+     "step_mm": 2.0,
+     "torso_pitch_on_floor_deg": -0.0,
+     "why": "",
+     "why_unavailable": ""
+    },
+    "sine": {
+     "left.abd": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "left.cam": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "left.thigh": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "right.abd": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "right.cam": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     },
+     "right.thigh": {
+      "a": -10.0,
+      "b": 10.0,
+      "enabled": false,
+      "freq": 0.3
+     }
+    },
+    "slew_dps": 60.0,
+    "targets": {
+     "left.abd": -25.0,
+     "left.cam": 50.90082,
+     "left.thigh": 8.71396,
+     "right.abd": -25.0,
+     "right.cam": 50.68285,
+     "right.thigh": 8.44518
+    }
+   },
+   "measure": null,
+   "mock": false,
+   "mode": "MANUAL",
+   "motors": {
+    "left.abd": {
+     "alive": true,
+     "cur": -0.23,
+     "err": 0,
+     "pos_norm": -25.1,
+     "pos_raw": -155.9,
+     "spd": 0.0,
+     "temp": 41
+    },
+    "left.cam": {
+     "alive": true,
+     "cur": -5.6,
+     "err": 0,
+     "pos_norm": 49.77,
+     "pos_raw": -55.7,
+     "spd": 0.0,
+     "temp": 49
+    },
+    "left.thigh": {
+     "alive": true,
+     "cur": -0.42,
+     "err": 0,
+     "pos_norm": 8.71,
+     "pos_raw": 62.7,
+     "spd": 0.0,
+     "temp": 43
+    },
+    "right.abd": {
+     "alive": true,
+     "cur": -0.41,
+     "err": 0,
+     "pos_norm": -25.0,
+     "pos_raw": 104.8,
+     "spd": 0.0,
+     "temp": 41
+    },
+    "right.cam": {
+     "alive": true,
+     "cur": 4.33,
+     "err": 0,
+     "pos_norm": 49.95,
+     "pos_raw": -102.2,
+     "spd": 0.0,
+     "temp": 48
+    },
+    "right.thigh": {
+     "alive": true,
+     "cur": 0.0,
+     "err": 0,
+     "pos_norm": 8.34,
+     "pos_raw": -35.4,
+     "spd": 0.0,
+     "temp": 53
+    }
+   },
+   "playback": null,
+   "policy": null,
+   "premove": {
+    "anchor": {
+     "have": true,
+     "mode": "LIMP",
+     "motors": [
+      "left.abd",
+      "left.cam",
+      "left.thigh",
+      "right.abd",
+      "right.cam",
+      "right.thigh"
+     ],
+     "t_wall": 1787443269.9410102,
+     "uptime_s": 10151.2,
+     "zero_epoch": 49
+    },
+    "anchor_usable": true,
+    "compare": null,
+    "continuity_ok": true,
+    "holding": false,
+    "origin_jumps": 0,
+    "raw_at_last_zero": null,
+    "raw_now": null,
+    "refused": ""
+   },
+   "recording": {
+    "active": false,
+    "centers": {
+     "left": null,
+     "right": null
+    },
+    "kind": null,
+    "leg": null,
+    "n_samples": 0,
+    "outside_workspace": false,
+    "segments": {
+     "left": 0,
+     "right": 0
+    },
+    "takes": {
+     "left": 0,
+     "right": 0
+    }
+   },
+   "thermal": null
+  },
+  "sensors": {
+   "acc_chip": [
+    0.0267,
+    0.0341,
+    1.0353
+   ],
+   "available": true,
+   "bias_status": {
+    "msg": "bias [0.94 0.37 -0.54] deg/s",
+    "state": "ok"
+   },
+   "capture_status": {
+    "kind": "gyro",
+    "msg": "bias [0.94 0.37 -0.54] deg/s",
+    "state": "ok"
+   },
+   "chips": [
+    "ads1015",
+    "imu",
+    "lps22hb",
+    "shtc3",
+    "tcs34725"
+   ],
+   "error": null,
+   "gyro_bias": [
+    0.941,
+    0.372,
+    -0.54
+   ],
+   "i2c_errors": 0,
+   "last_error": null,
+   "loop": {
+    "hz": 177.8,
+    "nominal_hz": 200.0,
+    "slip": 29
+   },
+   "mag_live": true,
+   "mock": false,
+   "mount": {
+    "R_chip_to_body": [
+     [
+      0.999019,
+      0.005896,
+      0.043878
+     ],
+     [
+      -0.00377,
+      0.998823,
+      -0.048365
+     ],
+     [
+      -0.044112,
+      0.048152,
+      0.997866
+     ]
+    ],
+    "axes": {
+     "fwd": [
+      "+x",
+      2.537455724491458
+     ],
+     "left": [
+      "+y",
+      2.7805901451416126
+     ],
+     "up": [
+      "+z",
+      3.7442297211318505
+     ]
+    },
+    "calibrated": true,
+    "captures": {
+     "level": {
+      "acc_mag_g": 1.0216,
+      "n": 300,
+      "spread_dps": 0.61,
+      "when": 1787349380.6702087
+     }
+    },
+    "check": {
+     "conflict": false,
+     "pairs": {
+      "fore_aft": {
+       "disagree_deg": 1.5782401239732697,
+       "excluded": false,
+       "n": 2
+      },
+      "lateral": {
+       "disagree_deg": 15.976142943417809,
+       "excluded": false,
+       "n": 2
+      }
+     },
+     "residual_deg": {
+      "back": 1.1783980083168766,
+      "fwd": 0.3998421156560139,
+      "left": 7.598793525378528,
+      "right": 8.37734941803917
+     },
+     "right_angle_deg": 0.7785558926593685,
+     "used": [
+      "fore_aft",
+      "lateral"
+     ]
+    },
+    "flip": {
+     "fore_aft": false,
+     "lateral": false
+    },
+    "reference": "hung on the test rig",
+    "tilts": {
+     "back": {
+      "acc_mag_g": 1.0078,
+      "n": 300,
+      "spread_dps": 2.35,
+      "tilt_deg": 43.86340178882109,
+      "weak": false,
+      "when": 1787363542.1370025
+     },
+     "fwd": {
+      "acc_mag_g": 1.0187,
+      "n": 300,
+      "spread_dps": 2.1,
+      "tilt_deg": 45.82605953396109,
+      "weak": false,
+      "when": 1787363457.3149433
+     },
+     "left": {
+      "acc_mag_g": 1.0262,
+      "n": 300,
+      "spread_dps": 2.62,
+      "tilt_deg": 44.438309478529355,
+      "weak": false,
+      "when": 1787363475.5845616
+     },
+     "right": {
+      "acc_mag_g": 1.006,
+      "n": 300,
+      "spread_dps": 2.01,
+      "tilt_deg": 36.810813283284226,
+      "weak": false,
+      "when": 1787363497.640897
+     }
+    },
+    "up_chip": [
+     -0.044111644752602375,
+     0.048151810202201925,
+     0.9978655049511789
+    ],
+    "updated": 1787363542.1404784
+   },
+   "noise_result": null,
+   "noise_status": {
+    "msg": "",
+    "n": 0,
+    "state": "idle"
+   },
+   "odr_hz": 225.0,
+   "seq": 15855,
+   "seq_status": {
+    "active": false,
+    "msg": "",
+    "state": "idle",
+    "tilt": null
+   },
+   "up_body": [
+    0.061,
+    -0.0168,
+    0.998
+   ],
+   "values": {
+    "acc_mag": 1.0362,
+    "adc0": 0.542,
+    "adc1": 0.548,
+    "adc2": 0.542,
+    "adc3": 0.542,
+    "ax": 0.0723,
+    "ay": -0.0162,
+    "az": 1.0335,
+    "cct": 3888.0402,
+    "clear": 3765.0,
+    "gx": -0.1488,
+    "gy": -0.3418,
+    "gyro_mag": 0.3729,
+    "gz": 0.0119,
+    "heading": 75.0199,
+    "humidity": 29.5197,
+    "lux": 539.9086,
+    "mx": -1.873,
+    "my": -3.3366,
+    "mz": -48.9336,
+    "pitch": -3.4952,
+    "pressure": 981.5537,
+    "rgb": [
+     1419.0,
+     1290.0,
+     930.0
+    ],
+    "roll": -0.9671,
+    "temp": 28.8682,
+    "temp_baro": 32.54,
+    "temp_imu": 33.1245,
+    "yaw": 2.3176
+   }
+  }
+ }
+}

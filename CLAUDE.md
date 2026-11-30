@@ -10,6 +10,7 @@ Run `git config core.hooksPath`. If it does not print `tools/hooks`, the git hoo
 
 - `controller/` — robot stack (= `~/running_robot/robot/` on the Pi). Owner: Tim.
 - `BalanceRL/` (standing: STAND, QUIET) and `RLframework/` (locomotion) — training. Owner: Léo-Paul.
+  The current standing plant is `BalanceRL/model/stand_xshape_measured.xml` (measured CoM, 2026-11-30); `stand_xshape.xml` is the draft-CoM plant kept for the past records. Use the measured one for new work.
 - `report/` — Léo-Paul's report workspace (md, html galleries, figures, small data). Its scripts resolve paths from the repo root, like the old DASH-01 repo.
 - `docs/experiments/` — run records; `docs/rl/EXPERIMENTS.md` — one entry per series; `docs/rl/PROJECT_CONTEXT.md` — RL handoff notes.
 - `docs/sim2real/` — Tim's journals (French; English summaries in its README).

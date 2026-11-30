@@ -17,7 +17,9 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
-from controller.identification.apply_identified import apply_body_inertials
+# apply_body_inertials is imported where it is used: the robot stack's
+# controller/identification may not define it, and the standing-plant builders
+# import this module only for its constants.
 
 CAD = REPO / "dash-01CAD-v2"
 SOURCE = CAD / "EXPORT_assembly_closed/EXPORT_assembly-v34_closed.xml"
@@ -142,6 +144,7 @@ def build(extra_body_kg=None):
                          corrected_mass_kg=corrected["mass"], com_m=corrected["com"],
                          frame=frame, mesh_bbox_mm=(upper-lower).tolist(),
                          pdf_bbox_mm=part["bbox_mm"], **checks))
+    from controller.identification.apply_identified import apply_body_inertials
     apply_body_inertials(root, params, strict=True)
     compiler = root.find("compiler")
     compiler.set("inertiafromgeom", "false")
