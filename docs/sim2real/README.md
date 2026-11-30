@@ -33,6 +33,13 @@ First tests of the standing policy on the real robot. Introduces the scripted `d
 - Also: what the CubeMars manual says (MIT block diagram, AKE90-8 ranges and Kt), the drive gains read with the CubeMars tool (the 2026-11-24 left/right gains came from the `DRIVE_GAINS` constant, not from the drives), and the kp factor of about 1.85 (legs) and 4 (hip rolls), consistent with the firmware using kp·err as a current.
 - Next: write to CubeMars, run the same bench on a thigh and a hip roll, a LIMP guard in the daemon, and evaluate an impedance law sent as SET_CURRENT instead of MIT.
 
+**[`DASH01_journal_2026-11-30.md`](DASH01_journal_2026-11-30.md): current-loop gains act on the MIT oscillation.**
+- Explains the two gain pairs that are easy to mix up: kp_MIT / kd_MIT (the impedance law, sent by the Pi in every MIT frame, the policy's gains) and Kp_I / Ki_I (the drive's current-loop PI, set in the CubeMars tool).
+- New `mit_bench.py --hold`: one MIT hold at given kp_MIT / kd_MIT, same guards and release as the bench steps.
+- Left cam, free, MIT hold at kp_MIT 50 / kd_MIT 1 with only Kp_I / Ki_I changed: **original and × 1.5 run away under a light press (≈ 3.5 A, up to 15.7 A); ÷ 2 stays calm twice under a heavier press (up to 6 A)**, with a small bounded ripple near 5.5 A. The current loop is part of the oscillation and its gains are a lever. One trial per setting, hand press.
+- Static law measured: **Iq [A] = kp_MIT × error [rad]** for every current-loop setting (slope 49–50 A/rad at kp_MIT 50): the drive reads kp_MIT as A/rad, so the real stiffness is ≈ 1.85 × the commanded one (confirms the 2026-11-25 hypothesis on the drive side; a known-mass check is still needed).
+- The bench's runaway detector missed 3.6 s of oscillation. Next: fix it, run A2d/A2f/A2g/A3b at ÷ 2, push towards standing currents (10–12 A), measure the bandwidth cost.
+
 **[`DASH01_tuto_retest_CubeMars.md`](DASH01_tuto_retest_CubeMars.md): step-by-step procedure for the next session.**
 Record the six drives' configuration and firmware with the CubeMars tool, then run a reference "press test" (suspended, MIT hold). Change one setting on one board at a time and retest after each change. Once the press test passes, validate standing (SET_POS, MIT hold, frozen runs D and B) and analyse the logs. Includes the safety rules and the sheets to fill in.
 
