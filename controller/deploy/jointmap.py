@@ -57,6 +57,15 @@ MOTOR_NAMES = ("right.abd", "right.cam", "right.thigh", "left.abd", "left.cam", 
 # measured gearbox efficiency, controller/identification 2026-08-05 (1.552 kg known mass on the shin):
 # effective joint Kt is 82-89% of datasheet. The model's force ranges already carry this factor.
 KT_EFFICIENCY = 0.85
+# What the drive's MIT law does with kp and kd, MEASURED (journal 2026-11-30 §5.3, §5.10): it
+# commands the q-axis CURRENT  Iq = kp*(p* - p) + kd*(v* - v)  with p in rad and v in rad/s at the
+# output shaft, i.e. kp in A/rad and kd in A*s/rad, NOT N*m/rad and N*m*s/rad. The joint torque is
+# then Iq * kt_joint * kt_efficiency. A policy trained with kp, kd in N*m units (BalanceRL/drive.py)
+# must therefore send kp / (kt_joint * kt_efficiency): sent as-is, the robot got 1.85x the trained
+# stiffness and damping on the AKE90-8 joints and ~4x on the AK60 hip rolls.
+# "amps": convert (correct). "si": send the model's numbers unchanged (the pre-2026-11-30 behaviour,
+# kept only as a rollback switch).
+DRIVE_GAIN_UNITS = "amps"
 
 
 class JointMap:
@@ -143,6 +152,23 @@ class JointMap:
         relative to what the policy saw in training."""
         a = np.asarray(amps_by_motor, float)[self.model_from_motor]
         return self.sign * a * self.kt_joint * self.kt_efficiency
+
+    def drive_gains(self, kp_model, kd_model):
+        """Model-frame impedance (actuator order, N*m/rad and N*m*s/rad) -> the numbers to put in
+        the MIT frame, MOTOR_NAMES order, in the drive's own units (A/rad, A*s/rad).
+
+        Divides by the measured effective torque constant (kt_joint * kt_efficiency, the same
+        factor torque_to_model uses), so that the torque the drive produces per radian of error is
+        the kp the policy asked for. Gains are magnitudes: no calibration sign is applied."""
+        kp = np.asarray(kp_model, float)
+        kd = np.asarray(kd_model, float)
+        if DRIVE_GAIN_UNITS == "amps":
+            k = np.maximum(self.kt_joint * self.kt_efficiency, 1e-9)
+            kp = kp / k
+            kd = kd / k
+        elif DRIVE_GAIN_UNITS != "si":
+            raise ValueError("DRIVE_GAIN_UNITS must be 'amps' or 'si', not {!r}".format(DRIVE_GAIN_UNITS))
+        return kp[self.motor_from_model], kd[self.motor_from_model]
 
     def amps_from_torque(self, tau_model):
         """Inverse of torque_to_model -- what a torque budget means in amps for the thermal model."""

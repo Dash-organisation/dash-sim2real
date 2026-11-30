@@ -4107,13 +4107,15 @@ class RobotDaemon(threading.Thread):
         """Model-frame command -> six force-control frames. Returns the clamped wire fields.
 
         Force control, not SET_POS: kp and kd are per-joint per-tick outputs of the policy's
-        impedance channel, and the drive computes tau = kp*(p_des - p) - kd*v, which is exactly the
-        MuJoCo position actuator the policy trained against. v_des and tau_ff stay at zero because
-        their wire spans have never been identified for these motors (see mit.py)."""
+        impedance channel, in the model's N*m/rad and N*m*s/rad. The drive's law is in CURRENT,
+        Iq = kp*(p_des - p) - kd*v (measured, journal 2026-11-30 §5.10), so jm.drive_gains divides
+        them by the effective torque constant before packing; the joint torque is then the MuJoCo
+        position actuator the policy trained against. (Before 2026-11-30 they were sent as-is: 1.85x
+        the trained impedance on the AKE90-8 joints, ~4x on the hip rolls.) v_des and tau_ff stay at
+        zero because their wire spans have never been identified for these motors (see mit.py)."""
         jm = p["jm"]
         norm_deg = jm.to_norm_deg(target_model)
-        kp_m = np.asarray(kp_model, float)[jm.motor_from_model]
-        kd_m = np.asarray(kd_model, float)[jm.motor_from_model]
+        kp_m, kd_m = jm.drive_gains(kp_model, kd_model)
         clamped = set()
         frames = []
         self._cmd_zero_epoch = self.calib.zero_epoch          # commanding absolute positions

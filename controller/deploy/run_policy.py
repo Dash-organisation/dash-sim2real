@@ -391,8 +391,7 @@ class Runner:
         """Model-frame command -> six force-control frames. Returns the set of clamped fields."""
         norm_deg = self.jm.to_norm_deg(target_model)
         self.publish_pose(norm_deg)
-        kp_m = np.asarray(kp_model)[self.jm.motor_from_model]
-        kd_m = np.asarray(kd_model)[self.jm.motor_from_model]
+        kp_m, kd_m = self.jm.drive_gains(kp_model, kd_model)     # N*m units -> drive's A/rad
         clamped = set()
         for i, name in enumerate(paths.MOTOR_NAMES):
             m = motors[name]
