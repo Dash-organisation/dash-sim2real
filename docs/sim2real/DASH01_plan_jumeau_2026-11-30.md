@@ -198,3 +198,16 @@ M6 (torse plat) ─────────────────────�
 ```
 
 M5 et M1/M2 peuvent se faire dans la même séance. Rien n'est entraîné avant que le §5 passe.
+
+---
+
+## Mise à jour du 30/11 au soir
+
+Fait : M1 (pesée), M2b (fil à plomb, remplace M2), M4 (unités de kd), M7 (semelle = CAD). M3
+abandonné. M5 : kd_max = 2 A·s/rad (Tim). M0 : photo qualitativement conforme ; reste le test
+`depart_setpos`. Validation par simulation à gains figés : journal §5.13. Correction d'unités au
+déploiement : `cc1bfa5`.
+
+Suite : construction du plant → `DASH01_plan_jumeau_build_2026-11-30.md` ; entraînement →
+`DASH01_plan_config_entrainement_2026-11-30.md`. Plus tard : pose d'équilibre réelle, torse à plat
+(bassin translaté parallèlement au sol), pour valider le plant mesuré.

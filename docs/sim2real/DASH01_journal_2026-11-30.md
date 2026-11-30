@@ -471,47 +471,65 @@ Conséquence : kd 5 est exclu, sur le robot comme à l'entraînement ; le plafon
 (`cc1bfa5`), le plafond d'entraînement des jambes devient kd_hi = 2 × 1,85 ≈ **3,7 N·m·s/rad**
 (aujourd'hui `BalanceRL/config.py` kd_hi = 5,0, et kd0 = 5 sur les jambes : à baisser).
 
-### 5.13 Le jumeau en MIT figé (simulation, soir)
+### 5.13 Le jumeau avec des gains figés (simulation, soir)
 
 `tools/twin/mit_hold_sim.py` : `stand_xshape.xml`, base libre sur le sol, les 6 moteurs pilotés par la
-loi MIT mesurée (Iq = kp·(q* − q) − kd·q̇, couple = 1,85 × Iq sur les AKE90-8, 3,96 × Iq sur les
+loi MIT mesurée (Iq = kp·(q* − q) − kd·q̇ ; couple = 1,85 × Iq sur les AKE90-8, 3,96 × Iq sur les
 AK60), évaluée toutes les 1 ms (la loi tourne dans le drive ; le retard CAN ne touche que les
-commandes, comme dans `BalanceRL/drive.py`). Abductions 120 / 4. Départ : keyframe `stand`.
-Chute = tangage du torse > 15° ou affaissement > 5 cm.
+commandes, comme dans `BalanceRL/drive.py`). Abductions kp 120 / kd 4. Départ : keyframe `stand`.
+Chute = tangage du torse > 15° ou affaissement > 5 cm. Pas de réflexe ni de politique : gains et
+cible figés.
 
-| cible | gains | CoM draft | CoM mesuré (− 8,7 mm) |
+Deux cibles, à ne pas confondre :
+- **action 0** = `nominal_cmd` du plant, ce que reçoit le robot pour une action nulle (un bundle le
+  range sous le nom `nominal_ctrl` !). Il contient l'affaissement qu'il faut sous kp 200 / kd 5 N·m :
+  ≈ 4° de came et 1,6° de cuisse au-delà de la pose debout.
+- **pose debout** = `nominal_ctrl` du plant, positions articulaires du keyframe `stand`, sans
+  compensation : ce qu'une boucle de position raide (type SET_POS) tient.
+
+| cible | gains (unités) | CoM draft | CoM mesuré (− 8,7 mm) |
 |---|---|---|---|
-| home (nominal_ctrl, action 0) | kp 200 / kd 5 en N·m (comme à l'entraînement) | tombe 0,52 s | tombe 0,49 s |
-| home | kp 200 / kd 1 drive | tombe 0,57 s | tombe 0,53 s |
-| home | kp 300 / kd 1 drive | tombe 0,66 s | tombe 0,60 s |
-| home | kp 500 / kd 1 drive | tient, penché en arrière de 7° | **tombe 1,3 s** |
-| zéro (STAND_POSE_DEG) | kp 200 à 500 drive | tombe 0,5–0,7 s | tombe 0,5–0,6 s |
-| home | kp 2000 drive (hors limites du drive) | — | tient (tangage − 1°) |
+| action 0 | kp 200 / kd 5 N·m (l'entraînement) | **tient** (sur l'équilibre calculé) | tombe en arrière, 1,2 s |
+| action 0 | kp 108 / kd 2,7 drive (= 200 / 5 N·m à 0,1 % près) | tombe en arrière, 3,2 s | tombe en arrière, 1,2 s |
+| action 0 | kp 200 / kd 1 drive (ce que recevait le robot) | tombe en avant, 0,7 s | tombe en avant, 0,8 s |
+| action 0 | kp 500 / kd 1 drive | tombe en avant, 0,5 s | tombe en avant, 0,5 s |
+| action 0 | kp 2000 / kd 10 drive | tombe en avant, 0,2 s | tombe en avant, 0,2 s |
+| pose debout | kp 200 / kd 5 N·m, 108 / 2,7 ou 200 / 1 drive | tombe en arrière, 0,5 s | tombe en arrière, 0,5 s |
+| pose debout | kp 500 / kd 1 drive | tient, penché de 7° en arrière | tombe en arrière, 1,3 s |
+| pose debout | kp 2000 / kd 10 drive (hors limites) | tient (− 0,9°) | tient (− 1,0°) |
 
-Toutes les chutes se font **en arrière** (tangage négatif). Déroulé (CoM mesuré, kp 500) : pieds à plat,
-les cames cèdent de ≈ 2°, les cuisses de ≈ 1,3°, le torse bascule de 10° en arrière et le centre de
-gravité recule de ≈ 12 cm en 0,75 s, jusqu'à passer derrière les talons. **Quelques degrés aux moteurs
-donnent ≈ 5 fois plus de tangage au torse** : la jambe en X amplifie, près de son point mort.
-Couple d'appui prédit dans la pose home : cames ≈ 8–10 A, cuisses ≈ 3–5 A ; robot en SET_POS : cames
-7–11 A. Concorde.
+Mécanisme (pose debout, CoM mesuré, kp 500) : pieds à plat, les cames cèdent de ≈ 2°, les cuisses
+de ≈ 1,3°, le torse bascule de 10° en arrière et le centre de gravité recule de ≈ 12 cm en 0,75 s,
+jusqu'à passer derrière les talons. **Quelques degrés aux moteurs donnent ≈ 5 fois plus de tangage
+au torse** : la jambe en X amplifie, près de son point mort. Couple d'appui prédit dans la pose
+debout : cames ≈ 8–10 A, cuisses ≈ 3,5–5 A ; robot en SET_POS : cames 7–11 A. Concorde.
 
-Vidéos (côte à côte, ralenti × 0,5, centre de gravité projeté en rouge) : `DASH01_twin_MIT_fige_kp200.mp4`
-(kp 200 / kd 1 contre kp 2000) et `DASH01_twin_MIT_fige_kp500.mp4` (kp 500 / kd 1 contre kp 2000), dans
-ce dossier (hors git : `.gitignore` exclut les vidéos) ; script `tools/twin/render_mit_fige.py`.
+Vidéos (côte à côte, ralenti × 0,5, centre de gravité projeté en rouge), dans ce dossier, hors git
+(`.gitignore` exclut les `.mp4`) ; script `tools/twin/render_mit_fige.py` :
+- `DASH01_twin_MIT_fige_action0.mp4` : action 0, kp 200 / kd 1 drive (avant correction) contre
+  kp 108 / kd 2,7 drive (après correction), CoM mesuré : l'un tombe en avant, l'autre en arrière ;
+- `DASH01_twin_MIT_fige_kp200.mp4`, `DASH01_twin_MIT_fige_kp500.mp4` : pose debout, kp 200 ou 500
+  contre kp 2000.
 
 **Lecture.**
-- **Le jumeau reproduit le robot** : la pose de départ, figée en MIT, s'effondre vers l'arrière à
-  toute raideur que le drive permet (kp ≤ 500), et le centre de gravité mesuré aggrave. Il faudrait
-  kp ≈ 2000 (≈ 3700 N·m/rad) pour tenir figé. **Tenir debout en MIT demande une politique qui
-  équilibre activement** ; aucune pose figée ne le fera.
-- Pose A (équilibre trouvé à la main, §5.8 : articulations à ≈ 1° de home, IMU + 6,4° vers l'avant)
-  posée de force dans le modèle : torse à + 2,0–2,4° seulement, puis chute en arrière ≈ 1,5 s après le
-  passage à kp 200–300. Écart de ≈ 4° de tangage entre modèle et robot pour les mêmes angles
-  articulaires : zéro de l'IMU, zéros des articulations, ou harnais pas tout à fait détendu. Ouvert.
-- **Écart de déploiement trouvé** : `daemon._policy_send` envoie au drive les kp / kd de la politique
-  tels quels (`mit.pack(..., kp_m, kd_m)`), or le drive les lit en A/rad et A·s/rad (§5.10). Sur le
-  robot, raideur et amortissement valent donc 1,85 × (jambes) et ≈ 4 × (abductions) ceux de
-  l'entraînement ; le kd 5 de la politique devient ≈ 9 N·m·s/rad, ce qui fait siffler.
+- **L'équilibre debout à gains figés est étroit et instable.** Avec le CoM draft, il n'existe que
+  pour le couple exact (cible action 0, kp 200 / kd 5 N·m) sur lequel `nominal_cmd` a été calculé :
+  0,1 % d'écart de gain suffit à le faire tomber en 3 s. Le réflexe de tangage de `BalanceRL` et la
+  politique sont ce qui tient le robot debout en simulation, pas la pose.
+- **Le robot ne pouvait pas tenir sur l'action 0** : il recevait 1,85 × la raideur d'entraînement,
+  donc il allait plus loin que la pose debout, vers l'avant ; et kp plus élevé fait tomber plus vite.
+  Cohérent avec « kp 500 ne change pas grand-chose ».
+- **Avec le CoM mesuré, même les gains d'entraînement tombent** (en arrière, 1,2 s) : `nominal_cmd`
+  est calculé pour un centre de gravité 9 mm trop en avant. Il faut recalculer la pose de départ sur
+  le plant mesuré, et réentraîner.
+- Pose A (équilibre trouvé à la main, §5.8 : articulations à ≈ 1° de la pose debout, IMU + 6,4° vers
+  l'avant) posée de force dans le modèle : torse à + 2,0–2,4° seulement, puis chute en arrière
+  ≈ 1,5 s après le passage à kp 200–300. Écart de ≈ 4° de tangage pour les mêmes angles : zéro de
+  l'IMU, zéros des articulations, ou harnais pas tout à fait détendu. Ouvert (test `depart_setpos`).
+- **Écart de déploiement trouvé et corrigé** : `daemon._policy_send` et `run_policy.send` envoyaient
+  au drive les kp / kd de la politique tels quels, alors que le drive les lit en A/rad et A·s/rad
+  (§5.10). Correction `cc1bfa5` : division par kt_joint × 0,85 avant l'envoi (non testée sur le
+  robot). Les bundles figés `kdval_H` / `kdval_I` envoient désormais kp 216 / 270 au drive.
 
 ## 6. Ce qu'on a compris
 
@@ -530,6 +548,18 @@ ce dossier (hors git : `.gitignore` exclut les vidéos) ; script `tools/twin/ren
 5. **kp_MIT est en A/rad pour le drive.** C'est sans lien avec l'oscillation, mais à corriger dans
    la chaîne sim-to-real (diviser par Kt au déploiement, ou réentraîner avec la vraie raideur), une
    fois le couple confirmé.
+
+6. **Le drive lit kp et kd en courant** : Iq = kp·err + kd·(ω* − ω), kp en A/rad, kd en A·s/rad,
+   côté sortie (§5.3, §5.10). La politique envoyait ses gains N·m tels quels : 1,85 × la raideur et
+   l'amortissement d'entraînement sur les jambes, ≈ 4 × sur les abductions. Corrigé au déploiement
+   (`cc1bfa5`).
+7. **Le bruit dépend surtout de kd_MIT** : à ≈ ÷ 2,4 des gains de courant d'origine, kd 1 silencieux,
+   kd 5 bruyant ; kd_max retenu = 2 A·s/rad, soit ≈ 3,7 N·m·s/rad à l'entraînement (§5.12).
+8. **Centre de gravité réel ≈ 9 mm en arrière du modèle** (fil à plomb, § 5.9) ; masse à 1 % près.
+9. **Le jumeau reproduit le robot** : aucun jeu de gains figés ne tient le robot debout dans la
+   plage du drive ; la jambe en X amplifie ≈ 5 × les défauts articulaires en tangage du torse ; le
+   CoM mesuré déplace l'équilibre de la pose de départ (§5.13). D'où : nouveau plant, nouvelle pose
+   de départ, réentraînement, gains convertis au déploiement.
 
 ## 7. Suite
 
@@ -563,6 +593,21 @@ gains.
 
 **État du robot en fin d'après-midi** : les 4 AKE90-8 à Kp_I / Ki_I = 0,1 / 1200 ; case MIT hold à
 décocher en fin de séance (`hold.mit`).
+
+**Ajouts du soir (après §5.9–5.13)**, dans l'ordre :
+
+| # | Action | Qui | Ce que ça dit |
+|---|---|---|---|
+| 16 | ~~CoM au fil à plomb, pesée, semelle, unités de kd~~ **fait (§5.9, §5.10)** | Tim / Claude | jumeau |
+| 17 | Capture `depart_setpos`, robot au sol, SET_POS, harnais détendu (modèle : tangage − 0,2°) | Tim | l'écart de 4° de la pose A |
+| 18 | Biais du gyro (robot posé immobile) ; confirmer Kp_I / Ki_I de la came et de la cuisse gauches | Tim | IMU, journal |
+| 19 | Construire le plant mesuré : `DASH01_plan_jumeau_build_2026-11-30.md` | Claude Code | nouveau plant + nouvelle pose de départ |
+| 20 | Configuration d'entraînement : `DASH01_plan_config_entrainement_2026-11-30.md` | Léo-Paul | nouvelle politique |
+| 21 | PR `fix/mit-gain-units` vers `main` (correction `cc1bfa5`), puis copie sur le Pi | Tim | gains au bon niveau sur le robot |
+| 22 | Sur le robot, après 21 : run figé, vérifier kp_MIT ≈ 108 pour kp politique 200 | Tim | la correction |
+| 23 | Plus tard : bassin translaté parallèlement au sol (torse à plat) pour trouver l'équilibre | Tim | pose de départ réelle, validation du jumeau |
+
+**État du robot en fin de soirée** : les 4 AKE90-8 aux gains du §5.11 (≈ ÷ 2,4) ; kd_MIT ≤ 2.
 
 ## 8. Fichiers
 
