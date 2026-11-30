@@ -24,11 +24,13 @@ Léo-Paul relit et lance les entraînements ; Claude prépare la config, les pre
 
 ```bash
 git fetch origin
-git switch -c train/stand06-measured origin/twin/measured-com
+git switch -c train/stand06-measured origin/main     # une fois la PR twin/measured-com -> main fusionnée
+# avant la fusion : git switch -c train/stand06-measured origin/twin/measured-com
 ```
 
-`twin/measured-com` contient le plant mesuré, la correction d'unités au déploiement (`cc1bfa5`) et
-la doc. Ne pas partir de `main` : ces commits n'y sont pas encore.
+`twin/measured-com` (fusionnée dans `main` par PR) contient le plant mesuré, la correction d'unités au
+déploiement (`cc1bfa5`), le curseur bassin de la web UI et la doc. Vérifier que `main` contient bien
+`BalanceRL/model/stand_xshape_measured.xml` avant de partir de `main`.
 
 ## 2. Le plant à utiliser
 
