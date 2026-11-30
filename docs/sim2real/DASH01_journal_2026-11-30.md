@@ -434,6 +434,29 @@ côté sortie, kp en A/rad, kd en A·s/rad.** Couple de sortie = Iq × kt_joint 
 kp. Un modèle qui lit kp et kd en N·m et N·m·s/rad sous-estime donc raideur ET amortissement réels
 d'un facteur 1,85 (cames, cuisses) et ≈ 4 (abductions).
 
+### 5.11 Paramètres des 4 AKE90-8 lus dans l'outil CubeMars (soir)
+
+Relevés par Tim (dictés), avant le passage des gains de courant à ÷ 3 :
+
+| moteur | Rs (mΩ) | Ls (µH) | offset encodeur | paires de pôles | Kp_I | Ki_I | Ki/Kp (s⁻¹) |
+|---|---|---|---|---|---|---|---|
+| came droite | 55,47 | 40,81 | 343,94 | 21 | 0,0841 | 996,28 | 11 850 |
+| cuisse droite | 55,1 | 40,5 | 328,83 | 21 | 0,0825 | 979,63 | 11 870 |
+| came gauche | 54,81 | 40,79 | 234,78 | 21 | 0,0850 | 980 | 11 530 |
+| cuisse gauche | 53,49 | 41,31 | 316,7 | 21 | 0,0850 (?) | 980 (?) | 11 530 |
+
+(?) dictée ambiguë entre came gauche et cuisse gauche (une première dictée donnait 0,0866 / 997,23
+pour la came gauche) ; sans conséquence, les gains sont réécrits ensuite.
+
+- Les 4 moteurs sont quasi identiques : Rs et Ls à ± 4 %, 21 paires de pôles partout.
+- Gains en place ≈ ÷ 2,4 des gains d'origine des cames (0,2067 / 2398 gauche, 0,2041 / 2496 droite).
+- Ki/Kp ≈ 11 700 s⁻¹ ≠ Rs/Ls ≈ 1 360 s⁻¹ : l'outil n'applique pas Ki/Kp = Rs/Ls (hypothèse du
+  25/11 retirée) mais un rapport fixe, identique à celui des gains d'origine.
+- Si Kp_I est en V/A, bande passante ≈ Kp_I / Ls : ≈ 810 Hz à l'origine (le sifflement est vers
+  700 Hz), ≈ 340 Hz avec ces gains, ≈ 270 Hz à ÷ 3. Hypothèse, unité de Kp_I non confirmée.
+- Cible ÷ 3, mêmes valeurs absolues sur les 4 : Kp_I ≈ 0,069, Ki_I ≈ 800 (gains d'origine de la
+  came gauche ÷ 3), entre ÷ 2 (0,1 / 1200) et ÷ 4 (0,0517 / 600) validés au banc.
+
 ## 6. Ce qu'on a compris
 
 1. **La boucle de courant du drive fait partie du problème.** Le 25/11, on concluait que
