@@ -107,7 +107,8 @@ run.py` en tire Kt, frottement et masses × centres de gravité des segments (ou
 **M4 — Actionneur, sur le banc came libre** (`mit_bench`) : unités de kd_MIT (came tournée à vitesse
 connue, kp_MIT = 0 : Iq / ω), et confirmation de kp_MIT (déjà mesuré : Iq = kp·err en A).
 
-**M5 — Boucle de courant ÷ 3 sous vraie charge.** Les 4 AKE90-8 à ÷ 3 (≈ 0,069 / 800, depuis la
+**M5 — Boucle de courant ÷ 3 sous vraie charge** (décision Tim 30/11 : on passe à ÷ 3 ; retour à ÷ 2 si ça
+ne marche pas). Les 4 AKE90-8 à ÷ 3 (≈ 0,069 / 800, depuis la
 sauvegarde de chacun). Pose de départ en SET_POS, MIT hold, harnais réglé pour que les cames tirent
 7–11 A ; kd_MIT 1, 2 puis 5. Résultat : **kd_max**, le plus grand kd silencieux. S'il est < 2, essayer
 ÷ 4. Relever Rs, Ls de chaque drive (vitesse de la boucle de courant, ωc ≈ Kp_I / Ls si
@@ -119,9 +120,7 @@ deux côtés pareil) en gardant le tangage IMU ≈ 0°, jusqu'à ce que les came
 
 **M7 — Semelle (CAD, 30/11).** Deux patins par pied dans le modèle (`foot_*_col`, `heel_*_col`, tirés du
 maillage par `build_three_standing.py`) : 5,3 × 3,5 cm et 4,7 × 3,5 cm, emprise totale ≈ 27 cm le long
-du pied. Annoncé par Tim pour le robot réel : ≈ 4 cm de large, 5 à 8 cm de long. À confirmer à la
-règle : longueur de chaque patin et emprise totale ; un patin 2–3 cm plus long que dans le modèle
-déplace d'autant la limite avant ou arrière du polygone d'appui.
+du pied. **Confirmé par Tim le 30/11 : la semelle réelle est celle de la CAD.** Rien à changer.
 
 **Déjà en main** : pose A (`DASH01_pose_2026-11-30/pose_equilibre_avant_…json`) ; pose de départ en
 SET_POS des runs 3 à 5 (courants 7–11 A, harnais non contrôlé) ; seuil de raideur (pose de départ
