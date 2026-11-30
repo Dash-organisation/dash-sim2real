@@ -467,6 +467,44 @@ Gains de courant : **ceux du tableau §5.11, propres à chaque moteur** (Kp_I 0,
 
 Conséquence : kd 5 est exclu, sur le robot comme à l'entraînement ; le plafond kd_max est entre 1 et 5.
 
+### 5.13 Le jumeau en MIT figé (simulation, soir)
+
+`tools/twin/mit_hold_sim.py` : `stand_xshape.xml`, base libre sur le sol, les 6 moteurs pilotés par la
+loi MIT mesurée (Iq = kp·(q* − q) − kd·q̇, couple = 1,85 × Iq sur les AKE90-8, 3,96 × Iq sur les
+AK60), évaluée toutes les 1 ms (la loi tourne dans le drive ; le retard CAN ne touche que les
+commandes, comme dans `BalanceRL/drive.py`). Abductions 120 / 4. Départ : keyframe `stand`.
+Chute = tangage du torse > 15° ou affaissement > 5 cm.
+
+| cible | gains | CoM draft | CoM mesuré (− 8,7 mm) |
+|---|---|---|---|
+| home (nominal_ctrl, action 0) | kp 200 / kd 5 en N·m (comme à l'entraînement) | tombe 0,52 s | tombe 0,49 s |
+| home | kp 200 / kd 1 drive | tombe 0,57 s | tombe 0,53 s |
+| home | kp 300 / kd 1 drive | tombe 0,66 s | tombe 0,60 s |
+| home | kp 500 / kd 1 drive | tient, penché en arrière de 7° | **tombe 1,3 s** |
+| zéro (STAND_POSE_DEG) | kp 200 à 500 drive | tombe 0,5–0,7 s | tombe 0,5–0,6 s |
+| home | kp 2000 drive (hors limites du drive) | — | tient (tangage − 1°) |
+
+Toutes les chutes se font **en arrière** (tangage négatif). Déroulé (CoM mesuré, kp 500) : pieds à plat,
+les cames cèdent de ≈ 2°, les cuisses de ≈ 1,3°, le torse bascule de 10° en arrière et le centre de
+gravité recule de ≈ 12 cm en 0,75 s, jusqu'à passer derrière les talons. **Quelques degrés aux moteurs
+donnent ≈ 5 fois plus de tangage au torse** : la jambe en X amplifie, près de son point mort.
+Couple d'appui prédit dans la pose home : cames ≈ 8–10 A, cuisses ≈ 3–5 A ; robot en SET_POS : cames
+7–11 A. Concorde.
+
+**Lecture.**
+- **Le jumeau reproduit le robot** : la pose de départ, figée en MIT, s'effondre vers l'arrière à
+  toute raideur que le drive permet (kp ≤ 500), et le centre de gravité mesuré aggrave. Il faudrait
+  kp ≈ 2000 (≈ 3700 N·m/rad) pour tenir figé. **Tenir debout en MIT demande une politique qui
+  équilibre activement** ; aucune pose figée ne le fera.
+- Pose A (équilibre trouvé à la main, §5.8 : articulations à ≈ 1° de home, IMU + 6,4° vers l'avant)
+  posée de force dans le modèle : torse à + 2,0–2,4° seulement, puis chute en arrière ≈ 1,5 s après le
+  passage à kp 200–300. Écart de ≈ 4° de tangage entre modèle et robot pour les mêmes angles
+  articulaires : zéro de l'IMU, zéros des articulations, ou harnais pas tout à fait détendu. Ouvert.
+- **Écart de déploiement trouvé** : `daemon._policy_send` envoie au drive les kp / kd de la politique
+  tels quels (`mit.pack(..., kp_m, kd_m)`), or le drive les lit en A/rad et A·s/rad (§5.10). Sur le
+  robot, raideur et amortissement valent donc 1,85 × (jambes) et ≈ 4 × (abductions) ceux de
+  l'entraînement ; le kd 5 de la politique devient ≈ 9 N·m·s/rad, ce qui fait siffler.
+
 ## 6. Ce qu'on a compris
 
 1. **La boucle de courant du drive fait partie du problème.** Le 25/11, on concluait que
