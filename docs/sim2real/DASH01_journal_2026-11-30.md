@@ -1,5 +1,9 @@
 # DASH-01 — Journal du 30 novembre 2026 : les gains de la boucle de courant agissent sur l'oscillation MIT
 
+> **Bilan de la journée** (fin de soirée) : `DASH01_bilan_2026-11-30.md`. Le robot tient debout seul en
+> MIT kp 300 / kd 1, torse à plat, harnais sans tension (§5.14–5.15) ; c'est la pose cible de la
+> prochaine politique.
+
 Suite de `DASH01_journal_2026-11-25.md` et du plan `Claude outputs/DASH01_plan_banc_courant_2026-11-26.md`
 (question 2 du plan : les gains de la boucle de courant changent-ils l'oscillation ?). Branche
 `hw/mit_bench`, outil `controller/tools/mit_bench.py --hold` (nouveau, commit `70814ac`).
@@ -591,6 +595,42 @@ Curseur « bassin avant / arrière » (branche `webui/pelvis-slider`, déployée
   Kt effectif ? zéros articulaires ?), ou la pose réelle diffère de la cible (affaissement + la
   poussée à la main). La capture (angles réels, courants) tranchera.
 
+### 5.15 La pose d'équilibre mesurée, et le modèle (nuit)
+
+Captures `Logs/DASH01_bassin_2026-11-30/` : `pelvis_20260823_021013_+54mm.json`,
+`pelvis_20260823_021359_+54mm.json` (bouton « Capturer ce point », 3 s) et
+`pose_equilibre_54mm_20260823_021427.json` (`capture_pose.py`). MIT hold kp 300 / kd 1 (drive) sur les
+6 moteurs, torse à l'horizontale à l'inclinomètre, harnais sans tension.
+
+| | came G | cuisse G | came D | cuisse D | abductions |
+|---|---|---|---|---|---|
+| position mesurée (deg normalisés) | 49,77 | 8,71 | 49,90 | 8,29 | − 25,0 / − 25,1 |
+| cible envoyée (deg normalisés) | 50,90 | 8,71 | 50,68 | 8,45 | − 25,0 |
+| position mesurée, repère du modèle (deg) | − 5,70 | + 8,40 | + 5,35 | − 8,55 | 0 |
+| courant (A) | − 5,6 | − 0,4 | + 4,3 | 0,0 | − 0,2 / − 0,4 |
+
+Contrôle : Iq = kp × écart (cible − position) donne 5,9 A (came G) et 3,8–4,4 A (came D) : conforme.
+
+- **Base du curseur** : la pose politique (cames 53,99 / 53,77, cuisses 14,55 / 14,28 deg normalisés,
+  soit cames − 1,5° et cuisses + 2,6° par rapport à la pose stand), pas `STAND_POSE_DEG` comme prévu
+  au plan. En termes de table (comptée depuis la pose stand), la cible vaut donc **≈ + 79 mm**, pas
+  + 54 mm (cames − 4,57° → ≈ + 80 mm ; cuisses + 8,40° → ≈ + 78 mm).
+- **Accord avec le modèle à + 80 mm** : la table prédit cames ≈ 5,6–5,8 A, cuisses ≈ − 0,8 à − 1,0 A
+  (mesuré 4,3–5,6 A et 0 à − 0,4 A) ; le jumeau mesuré à gains figés kp 300 / kd 1 **tient** à + 80 mm
+  et tombe en arrière à toutes les positions de 0 à + 64 mm (§5.14). Le jumeau est validé sur ce
+  point, à ≈ 1 A près sur les courants. Il tient penché de ≈ 10° en arrière là où le robot est à plat
+  (à suivre avec le point IMU ci-dessous et les zéros articulaires).
+- **Tangage IMU** : torse à plat à l'inclinomètre, l'IMU lit **− 3,6°** (roulis − 1,3°) ; l'accéléromètre
+  brut, biais retiré (§5.9), donne ≈ 3,7° par rapport à la capture « à plat » de la calibration : ce
+  n'est pas le filtre, c'est la référence de la calibration qui est décalée d'environ 4°. À refaire,
+  inclinomètre posé sur la plaque, de préférence dans cette pose.
+- Biais du gyro publié ≈ (0,94 ; 0,37 ; − 0,54) °/s : à recapturer robot immobile.
+- Affaissement : cames ≈ 0,8–1,1°, cuisses ≈ 0–0,2°. Températures après le maintien : cames 48–49 °C,
+  cuisses 43 / 53 °C, abductions 41 °C.
+
+**Décision (Tim)** : cette pose est la nouvelle pose debout de référence ; la prochaine politique doit
+l'atteindre et la tenir (`DASH01_plan_config_entrainement_2026-11-30.md`, §6).
+
 ## 6. Ce qu'on a compris
 
 1. **La boucle de courant du drive fait partie du problème.** Le 25/11, on concluait que
@@ -665,7 +705,9 @@ décocher en fin de séance (`hold.mit`).
 | 20 | Configuration d'entraînement : `DASH01_plan_config_entrainement_2026-11-30.md` | Léo-Paul | nouvelle politique |
 | 21 | PR `fix/mit-gain-units` vers `main` (correction `cc1bfa5`), puis copie sur le Pi | Tim | gains au bon niveau sur le robot |
 | 22 | Sur le robot, après 21 : run figé, vérifier kp_MIT ≈ 108 pour kp politique 200 | Tim | la correction |
-| 23 | Plus tard : bassin translaté parallèlement au sol (torse à plat) pour trouver l'équilibre | Tim | pose de départ réelle, validation du jumeau |
+| 23 | ~~Bassin translaté parallèlement au sol (torse à plat) pour trouver l'équilibre~~ **fait (§5.14–5.15)** | Tim | pose de départ réelle, validation du jumeau |
+| 24 | Recalibrer le « à plat » de l'IMU dans la pose du §5.15, inclinomètre sur la plaque ; recapturer le biais du gyro | Tim | tangage vu par la politique |
+| 25 | Nouvelle politique visant la pose du §5.15 | Léo-Paul | debout en MIT avec politique |
 
 **État du robot en fin de soirée** : les 4 AKE90-8 aux gains du §5.11 (≈ ÷ 2,4) ; kd_MIT ≤ 2.
 

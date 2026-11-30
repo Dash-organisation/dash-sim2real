@@ -1,0 +1,235 @@
+{
+ "kind": "pelvis_capture",
+ "saved": "2026-08-23T02:10:13",
+ "seconds": 3.0,
+ "n_samples": 296,
+ "offset_mm": 54.0,
+ "req_mm": 54.0,
+ "frozen": false,
+ "why": "",
+ "moving": false,
+ "base": {
+  "left.abd": -25.0,
+  "left.cam": 53.99468,
+  "left.thigh": 14.54842,
+  "right.abd": -25.0,
+  "right.cam": 53.774680000000004,
+  "right.thigh": 14.27842
+ },
+ "hold_law": {
+  "mit": true,
+  "gains": {
+   "abd": {
+    "kp": 300.0,
+    "kd": 1.0
+   },
+   "cam": {
+    "kp": 300.0,
+    "kd": 1.0
+   },
+   "thigh": {
+    "kp": 300.0,
+    "kd": 1.0
+   }
+  },
+  "defaults": {
+   "abd": {
+    "kp": 100.0,
+    "kd": 2.0
+   },
+   "cam": {
+    "kp": 100.0,
+    "kd": 2.0
+   },
+   "thigh": {
+    "kp": 100.0,
+    "kd": 2.0
+   }
+  },
+  "kp_max": 300.0,
+  "kd_max": 5.0,
+  "note": "",
+  "drive_units": "kp A/rad, kd A*s/rad (the drive's MIT law)"
+ },
+ "stats": {
+  "cur.left.abd": {
+   "mean": -0.2341,
+   "std": 0.0165,
+   "n": 296
+  },
+  "cur.left.cam": {
+   "mean": -5.7403,
+   "std": 0.0985,
+   "n": 296
+  },
+  "cur.left.thigh": {
+   "mean": -0.2261,
+   "std": 0.0267,
+   "n": 296
+  },
+  "cur.right.abd": {
+   "mean": -0.3962,
+   "std": 0.0243,
+   "n": 296
+  },
+  "cur.right.cam": {
+   "mean": 4.5296,
+   "std": 0.0399,
+   "n": 296
+  },
+  "cur.right.thigh": {
+   "mean": -0.6985,
+   "std": 0.0251,
+   "n": 296
+  },
+  "cur_mm": {
+   "mean": 54.0,
+   "std": 0.0,
+   "n": 296
+  },
+  "imu.acc_chip_x": {
+   "mean": 0.02,
+   "std": 0.0074,
+   "n": 296
+  },
+  "imu.acc_chip_y": {
+   "mean": 0.0242,
+   "std": 0.0091,
+   "n": 296
+  },
+  "imu.acc_chip_z": {
+   "mean": 1.0217,
+   "std": 0.0108,
+   "n": 296
+  },
+  "imu.pitch": {
+   "mean": -3.6002,
+   "std": 0.0629,
+   "n": 296
+  },
+  "imu.roll": {
+   "mean": -1.2802,
+   "std": 0.0763,
+   "n": 296
+  },
+  "pos.left.abd": {
+   "mean": -25.1,
+   "std": 0.0,
+   "n": 296
+  },
+  "pos.left.cam": {
+   "mean": 49.77,
+   "std": 0.0,
+   "n": 296
+  },
+  "pos.left.thigh": {
+   "mean": 8.71,
+   "std": 0.0,
+   "n": 296
+  },
+  "pos.right.abd": {
+   "mean": -25.0,
+   "std": 0.0,
+   "n": 296
+  },
+  "pos.right.cam": {
+   "mean": 49.85,
+   "std": 0.0,
+   "n": 296
+  },
+  "pos.right.thigh": {
+   "mean": 8.24,
+   "std": 0.0,
+   "n": 296
+  },
+  "target.left.abd": {
+   "mean": -25.0,
+   "std": 0.0,
+   "n": 296
+  },
+  "target.left.cam": {
+   "mean": 50.9008,
+   "std": 0.0,
+   "n": 296
+  },
+  "target.left.thigh": {
+   "mean": 8.714,
+   "std": 0.0,
+   "n": 296
+  },
+  "target.right.abd": {
+   "mean": -25.0,
+   "std": 0.0,
+   "n": 296
+  },
+  "target.right.cam": {
+   "mean": 50.6829,
+   "std": 0.0,
+   "n": 296
+  },
+  "target.right.thigh": {
+   "mean": 8.4452,
+   "std": 0.0,
+   "n": 296
+  },
+  "temp.left.abd": {
+   "mean": 41.0,
+   "std": 0.0,
+   "n": 296
+  },
+  "temp.left.cam": {
+   "mean": 48.0,
+   "std": 0.0,
+   "n": 296
+  },
+  "temp.left.thigh": {
+   "mean": 42.0,
+   "std": 0.0,
+   "n": 296
+  },
+  "temp.right.abd": {
+   "mean": 41.0,
+   "std": 0.0,
+   "n": 296
+  },
+  "temp.right.cam": {
+   "mean": 47.0,
+   "std": 0.0,
+   "n": 296
+  },
+  "temp.right.thigh": {
+   "mean": 52.0,
+   "std": 0.0,
+   "n": 296
+  }
+ },
+ "predicted": {
+  "dz_mm": -1.38,
+  "com_x_mm": 1.93,
+  "margin_heel_mm": 136.48,
+  "margin_toe_mm": 132.62,
+  "amps": {
+   "right.cam": 7.54,
+   "right.thigh": -2.54,
+   "left.cam": 7.68,
+   "left.thigh": -2.67
+  },
+  "nm": {
+   "right.cam": -13.95,
+   "right.thigh": -4.7,
+   "left.cam": 14.21,
+   "left.thigh": 4.93
+  }
+ },
+ "table": {
+  "feasible_mm": [
+   -80.0,
+   80.0
+  ],
+  "step_mm": 2.0,
+  "model": "BalanceRL/model/stand_xshape_measured.xml",
+  "generated": "2026-11-30T19:55:37",
+  "ref": "STAND_POSE_DEG",
+  "torso_pitch_on_floor_deg": -0.0
+ }
+}

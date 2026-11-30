@@ -68,3 +68,28 @@ constaté), jambes 3,5.
 - Les masses des segments restent celles de la CAD corrigée (draft).
 - La pose d'équilibre réelle, torse à plat (bassin translaté), sera mesurée plus tard par Tim : elle
   servira à valider le plant mesuré et, si besoin, à recentrer `com_shift_m`.
+
+## 6. Mise à jour du 30/11 au soir : la pose cible
+
+Le robot tient debout seul en MIT kp 300 / kd 1 (drive) dans la pose suivante (journal §5.15),
+**c'est la pose que la politique doit atteindre et tenir** :
+
+| repère du modèle (deg) | cam_L | thigh_L | cam_R | thigh_R | hip_roll |
+|---|---|---|---|---|---|
+| position mesurée | − 5,70 | + 8,40 | + 5,35 | − 8,55 | 0 |
+| cible envoyée (avec affaissement à kp 300 drive) | − 4,57 | + 8,40 | + 4,57 | − 8,40 | 0 |
+
+À faire avant l'entraînement :
+1. Sur `stand_xshape_measured.xml`, poser le modèle à ces angles (positions mesurées), pieds à plat :
+   noter le tangage du torse. Le robot réel est à 0° à l'inclinomètre ; le jumeau à gains figés tient
+   à cet endroit mais penché de ≈ 10° en arrière (§5.14) : l'écart dit ce qu'il reste à corriger
+   (zéros articulaires, ou géométrie).
+2. Recalculer `nominal_cmd` pour cette pose aux gains d'entraînement (kp 200 / kd 2,5 N·m aux jambes) :
+   c'est l'action 0. Garder l'ancien en commentaire.
+3. États initiaux de l'entraînement : autour de cette pose (et non du keyframe `stand` d'origine).
+4. Tangage IMU : l'IMU du robot lit − 3,6° quand le torse est à plat. Tant que la calibration n'est pas
+   refaite (journal §7 #24), randomiser un décalage de tangage IMU de ± 4° centré sur − 3,6° ; une fois
+   refaite, revenir à ± 1° centré sur 0.
+
+Critère supplémentaire en simulation : depuis des départs dans un rayon de ± 20 mm de bassin autour de
+cette pose, la politique y revient et tient 30 s.
