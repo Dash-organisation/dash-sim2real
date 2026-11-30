@@ -572,6 +572,25 @@ c'est la pose qu'il reçoit vraiment, 0 rad (`--target zero`) : chute en 0,5–0
 et 2000 drive, draft comme mesuré (en arrière ; le draft à kp 200 s'affaisse de plus de 5 cm). Restent les suspects du §5.9 : zéros des articulations
 et de l'IMU (test `depart_setpos`, §7 #17). Rien de changé aux gains ni au plant pour V5.
 
+### 5.14 Premier équilibre trouvé au curseur bassin (nuit)
+
+Curseur « bassin avant / arrière » (branche `webui/pelvis-slider`, déployée `c827e0e`, plan
+`DASH01_plan_curseur_bassin_2026-11-30.md`). Robot au sol, pieds à plat, **MIT hold kp 300 / kd 1
+(unités drive) sur cames, cuisses et abductions**, harnais sans aucune tension.
+
+- **Curseur à + 54 mm** : le robot **tient**, torse à l'horizontale à l'inclinomètre, « depuis un
+  moment ». Il a fallu l'ajuster à la main pour qu'il se pose dessus, puis le pousser jusqu'à
+  l'horizontale : l'équilibre existe mais il est étroit.
+- **Prédiction de la table** (`pelvis_lut.json`, plant mesuré) à + 54 mm : centre de gravité **au
+  milieu de l'appui** (marge talon 136,5 mm, marge pointe 132,6 mm ; à 0 mm il est 48 mm en arrière
+  du milieu) ; bassin − 1,4 mm ; cames ≈ 7,5–7,7 A, cuisses ≈ − 2,5–2,7 A (statique, raide).
+- **Simulation à gains figés** (`mit_hold_sim`, kp 300 / kd 1 drive partout, cible = table à + 54 mm,
+  plant mesuré) : le modèle **tombe en arrière** ≈ 0,8 s après le passage aux gains MIT ; il ne
+  tient qu'à + 80 mm (penché de 10° en arrière). Le robot réel tient là où le modèle tombe : il
+  manque au jumeau un effet stabilisant (frottements et crantage des drives et de la 4-barres ?
+  Kt effectif ? zéros articulaires ?), ou la pose réelle diffère de la cible (affaissement + la
+  poussée à la main). La capture (angles réels, courants) tranchera.
+
 ## 6. Ce qu'on a compris
 
 1. **La boucle de courant du drive fait partie du problème.** Le 25/11, on concluait que
