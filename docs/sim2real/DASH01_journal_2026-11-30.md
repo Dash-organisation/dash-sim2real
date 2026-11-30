@@ -370,6 +370,50 @@ centre de gravité. Le jumeau est à recaler, puis la politique à réentraîner
 kd ≈ 5 presque tout le temps. L'opérateur estime ÷ 2 à la limite et propose **÷ 3** ; à valider
 **sous vraie charge** (harnais réglé pour que les cames tirent 7–11 A), à kd 1, 2 puis 5.
 
+### 5.9 Centre de gravité au fil à plomb (soir)
+
+Plan `DASH01_plan_jumeau_2026-11-30.md`, M1 et M2b. Données : `Logs/DASH01_twin_2026-11-30/`.
+
+**Pesée (M1).** ≈ 14,4 kg, balance peu précise, sans ressorts de cheville. Modèle `stand_xshape.xml` :
+14,54 kg (− 1 %).
+
+**Montage.** Robot en SET_POS dans la pose de départ (cames 53,9 / thighs 14,4 / abductions − 25 en
+degrés normalisés, soit 0 rad du modèle à 1,5–2,6° près), pendu à une seule corde passée dans un
+des 4 trous des pattes d'extrémité du châssis : Ø 6,2 mm, axe selon X, |x| 89,5 → 104,5 mm,
+y = ± 50 mm, z = + 3,5 mm (repère `torso`, trouvés dans le maillage `EXPORT_body-v4_1`). Captures
+`tools/twin/capture_hang.py` FL, FR, RL, RR : immobiles (bruit accéléromètre 2 mg, gyro 0,2–0,7 °/s ;
+les « NOT STILL » viennent d'un seuil de joints trop serré, corrigé). Inclinaison du robot 42–44°.
+
+**Accéléromètre.** Biais (− 10, − 16, + 26) mg, échelle 0,996, ajusté sur 10 orientations (5 de la
+calibration du support + 5 pendaisons), résidus ≤ 1,8 mg. Le biais déplace la verticale de ≈ 2° à 40°
+d'inclinaison : il est retiré, et le repère est reconstruit depuis les captures de calibration
+(plaque mise de niveau au téléphone ; paires avant/arrière et gauche/droite d'équerre à 0,1°).
+
+**Résultat** (`hang_com.py --fit-bias`, trous au milieu de leur longueur) :
+
+| | réel | modèle (pose de départ) | réel − modèle |
+|---|---|---|---|
+| x (avant) | + 1,0 ± 1,4 mm | + 9,7 mm | **− 8,7 mm** |
+| y (gauche) | + 2,1 ± 1,2 mm | + 0,3 mm | + 1,8 mm |
+| z (haut) | − 115 mm (− 105 à − 115 selon le point d'appui de la corde) | − 105,4 mm | − 0 à − 10 mm |
+
+Les 4 droites se croisent à 3–4 mm près. x ne dépend pas de l'endroit où la corde porte dans le trou
+(avant et arrière symétriques) ; z en dépend (± 5 mm), d'où la fourchette.
+
+**Lecture.**
+- Le centre de gravité réel est ≈ 9 mm **en arrière** de celui du modèle, dans le bon sens pour
+  expliquer un équilibre plus en avant, mais **trop peu pour l'expliquer seul** : avancer le centre de
+  gravité de 9 mm demande ≈ 0,7° d'inclinaison de tout le robot (hauteur ≈ 0,77 m au-dessus des
+  semelles), pas un équilibre nettement plus en avant.
+- Correction à porter au modèle : bloc torse + hanches (12,48 kg) décalé de ≈ − 10 mm en x et
+  + 2 mm en y ; masse totale inchangée à ± 1 %. Les jambes restent CAD.
+- Prochains suspects pour l'écart d'équilibre : zéros des articulations (M0, photo de profil contre
+  le modèle) et le comportement du modèle lui-même en MIT dans la pose de départ (s'effondre-t-il
+  aussi à kp 500 ? la pose de départ est près du point mort de la 4-barres).
+- M3 (identification jambes suspendues) : l'outil de l'interface ne fonctionne pas robot suspendu
+  (Tim). Abandonné : les jambes font 14 % de la masse et le centre de gravité global colle au modèle
+  à 1 cm près.
+
 ## 6. Ce qu'on a compris
 
 1. **La boucle de courant du drive fait partie du problème.** Le 25/11, on concluait que

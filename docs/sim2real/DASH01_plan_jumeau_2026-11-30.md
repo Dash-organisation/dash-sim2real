@@ -102,6 +102,10 @@ autres trous → contrôle (écart des droites = erreur mesurée).
 - Sécurité : anneau ou manille vissé (pas la ficelle dans le filetage), corde ≥ 50 kg, harnais en
   secours détendu, rien sous le robot, arrêt d'urgence à portée, pas de câble attaché (SSH en Wi-Fi).
 
+**Résultat M2b (30/11, journal 30/11 §5.9) :** centre de gravité réel (+ 1,0 ; + 2,1 ; − 105…− 115) mm,
+soit ≈ 9 mm en arrière du modèle. **M3 abandonné** (outil non fonctionnel robot suspendu, et inutile à
+ce niveau d'écart).
+
 **M3 — Jambes suspendues, balayage statique.** Robot suspendu, pieds dans le vide. Chaque jambe
 parcourt ≈ 10 poses en SET_POS (mode **MEASURE** statique de l'interface). `controller/identification/
 run.py` en tire Kt, frottement et masses × centres de gravité des segments (outil existant ;

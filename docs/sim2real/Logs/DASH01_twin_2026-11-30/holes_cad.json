@@ -1,0 +1,3 @@
+{"_doc": "Plumb-line attachment holes, torso frame of BalanceRL/model/stand_xshape.xml (= mesh frame of EXPORT_body-v4_1), metres. Holes found in the mesh: diameter 6.2 mm, axis along X through the chassis end lugs from |x| = 89.5 to 104.5 mm, centre y = +-50.0 mm, z = +3.5 mm. x here = middle of the hole length; the cord's true bearing point along the hole is uncertain over +-7.5 mm.",
+ "FL": [0.097, 0.050, 0.0035], "FR": [0.097, -0.050, 0.0035],
+ "RL": [-0.097, 0.050, 0.0035], "RR": [-0.097, -0.050, 0.0035]}

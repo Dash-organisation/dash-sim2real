@@ -52,6 +52,33 @@ def rot_chip_to_torso(R_mount, up_level_chip=None):
     return np.vstack([x, np.cross(z, x), z])
 
 
+
+def fit_acc_bias(vectors):
+    """Accelerometer bias b [g] and scale s from still captures in many orientations:
+    |a_i - b| = s for all i, linear least squares in (b, s^2 - |b|^2). Needs >= 4 orientations
+    that are not coplanar; returns b, s, per-capture residual [g]."""
+    A = np.asarray(vectors, float)
+    M = np.c_[2 * A, np.ones(len(A))]
+    y = (A ** 2).sum(1)
+    p = np.linalg.lstsq(M, y, rcond=None)[0]
+    b = p[:3]
+    s = np.sqrt(p[3] + b @ b)
+    return b, s, np.linalg.norm(A - b, axis=1) - s
+
+
+def frame_from_mount(mount, bias):
+    """Chip -> torso rotation rebuilt from the mount calibration's own still captures, bias removed:
+    z = the level capture's up, x from the fore-aft tilt pair, checked against the lateral pair."""
+    lev = np.asarray(mount["up_chip"], float) * mount["captures"]["level"]["acc_mag_g"]
+    t = {k: unit(np.asarray(v["acc"], float) - bias) for k, v in mount["tilts"].items()}
+    z = unit(lev - bias)
+    hp = lambda v: v - (v @ z) * z
+    xf = unit(hp(t["back"] - t["fwd"]))
+    yl = unit(hp(t["right"] - t["left"]))
+    pair_deg = np.degrees(np.arccos(np.clip(np.cross(z, xf) @ yl, -1, 1)))
+    x = unit(xf + np.cross(yl, z))
+    return np.vstack([x, np.cross(z, x), z]), pair_deg
+
 def solve(S, U):
     """S, U: (n,3) attachment points and up directions. Returns c, per-line distances, A's cond."""
     A, b = np.zeros((3, 3)), np.zeros(3)
@@ -144,6 +171,9 @@ def main():
     ap.add_argument("--frame-sigma-deg", type=float, default=1.5,
                     help="1-sigma tilt of the mount's upright vs the real torso, used without --level "
                          "(default 1.5: robot held upright by hand during the mount calibration)")
+    ap.add_argument("--fit-bias", action="store_true",
+                    help="estimate the accelerometer bias from the mount captures + the hangs, remove it, "
+                         "and rebuild the chip->torso frame from the mount captures")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
@@ -152,11 +182,23 @@ def main():
         ap.error("need --holes, --mount and at least two captures")
 
     holes = json.load(open(a.holes))
-    R_mount = json.load(open(a.mount))["_R_chip_to_body"]
+    mount = json.load(open(a.mount))
+    R_mount = mount["_R_chip_to_body"]
     level = json.load(open(a.level))["acc_chip_mean_g"] if a.level else None
-    if level is None:
-        print(f"no --level capture: torso frame = IMU mount frame, assumed level to +-{a.frame_sigma_deg} deg (1 sigma)")
-    R_ct = rot_chip_to_torso(R_mount, level)
+    bias = np.zeros(3)
+    if a.fit_bias:
+        vecs = [np.asarray(mount["up_chip"]) * mount["captures"]["level"]["acc_mag_g"]]
+        vecs += [v["acc"] for v in mount["tilts"].values()]
+        vecs += [json.load(open(p))["acc_chip_mean_g"] for p in a.captures]
+        bias, scale, res = fit_acc_bias(vecs)
+        print(f"accelerometer bias = ({bias[0]*1e3:+.1f}, {bias[1]*1e3:+.1f}, {bias[2]*1e3:+.1f}) mg, "
+              f"scale {scale:.4f}, residuals {np.round(res*1e3, 1).tolist()} mg ({len(vecs)} orientations)")
+        R_ct, pair = frame_from_mount(mount, bias)
+        print(f"frame rebuilt from the mount captures, bias removed; fore-aft/lateral pairs agree to {pair:.2f} deg")
+    else:
+        if level is None:
+            print(f"no --level capture: torso frame = IMU mount frame, assumed level to +-{a.frame_sigma_deg} deg (1 sigma)")
+        R_ct = rot_chip_to_torso(R_mount, level)
 
     names, S, U, poses = [], [], [], []
     for p in a.captures:
@@ -168,7 +210,7 @@ def main():
             print(f"WARNING: {p} was flagged NOT STILL")
         names.append(h)
         S.append(holes[h])
-        U.append(R_ct @ unit(d["acc_chip_mean_g"]))
+        U.append(R_ct @ unit(np.asarray(d["acc_chip_mean_g"]) - bias))
         poses.append({k: v["mean"] for k, v in d["motors"].items()
                       if k.endswith(("pos_norm", "pos", "pos_deg", "q"))})
     common = set.intersection(*(set(p) for p in poses)) if poses else set()
@@ -176,7 +218,7 @@ def main():
         spread = max(max(p[k] for p in poses) - min(p[k] for p in poses) for k in common)
         print(f"joint pose spread across hangs (max over joints, API units): {spread:.4f}")
     report(names, np.array(S, float), np.array(U, float), a.model_com,
-           frame_tilt_deg=SIGMA_TILT_DEG if level is not None else a.frame_sigma_deg)
+           frame_tilt_deg=a.frame_sigma_deg if (level is None and not a.fit_bias) else SIGMA_TILT_DEG)
 
 
 if __name__ == "__main__":
