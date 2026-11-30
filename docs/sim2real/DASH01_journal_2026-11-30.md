@@ -297,6 +297,72 @@ fréquences logarithmique.*
 essayés (≤ 5–6 A). Figure : `make_fig_spectres.py --orig … --half … --quarter …` (audios dans
 `dash-reports`).
 
+### 5.8 Essais debout avec Kp_I / Ki_I ÷ 2 (après-midi)
+
+**Réglages.** Les 4 AKE90-8 (cames, cuisses) à Kp_I / Ki_I = 0,1 / 1200 (÷ 2). Abductions non
+modifiées. MIT hold kp_MIT 200 (puis 300, le plafond du panneau, `HOLD_KP_MAX`), kd_MIT variable.
+Robot dans le harnais. Pose de départ atteinte en **SET_POS**, puis passage en MIT hold : aller vers
+la pose en MIT déclenche la garde de suivi (`E-STOPPED: left.cam tracking error +8.0 deg (> 8.0 while
+homing)`), car en MIT la jambe chargée traîne derrière une cible qui bouge.
+
+| Essai | kd_MIT | Résultat |
+|---|---|---|
+| MIT hold, pose de départ (kp 200, puis 300) | 1 | le robot s'affaisse jusqu'à reposer dans le harnais |
+| MIT hold, poussé à la main jusqu'au point d'équilibre | **1** | **tient, silencieux** |
+| idem | **2** | **vibre** |
+| idem | **5** | **vibre** |
+
+**Capture du point d'équilibre** (`capture_pose.py`, lecture seule, 8 échantillons sur 5 s,
+`Logs/DASH01_pose_2026-11-30/pose_equilibre_avant_20260822_221648.json`) :
+
+| | équilibre (MIT hold kd 1) | `stand_pose` du daemon | écart |
+|---|---|---|---|
+| came G / D | 54,07° / 54,25° | 55,47° / 55,25° | −1,4° / −1,0° |
+| cuisse G / D | 13,41° / 13,04° | 17,11° / 16,84° | −3,7° / −3,8° |
+| abduction G / D | −25,0° / −25,0° | −25,0° / −25,0° | 0 |
+| tangage / roulis IMU | **+6,4° (nez en avant)** / −1,6° | ≈ −5,8° en SET_POS (même séance) | **≈ 12° de bascule** |
+| courant came G / D | **0,5 / 1,3 A** | 7–11 A en SET_POS (runs 3 à 5) | |
+| courant cuisse G / D | 3,8 / 4,2 A | | |
+| température | cuisse D 53 °C, cames 48–49 °C | | |
+
+- Les pieds sont plats, mais avec la géométrie en X (came → bielle → genou), des articulations en
+  ressort ne portent le poids que dans **une configuration** : celle où il passe dans l'axe de la
+  chaîne hanche–genou–pied. Ailleurs, la gravité crée de gros couples, les ressorts cèdent, le robot
+  s'effondre. Au point d'équilibre, les cames ne portent presque rien.
+- **Le silence à kd 1 a donc été obtenu à faible charge** (cames ≈ 1 A), pas à la charge de la pose
+  de départ (7–11 A). La boucle de courant n'est pas encore validée sous vraie charge.
+- **Une bonne posture réduit fortement la charge des cames**, donc aussi le risque d'oscillation.
+- Le point d'équilibre réel est ≈ 12° plus en avant que la pose de départ : le **centre de gravité
+  réel est en arrière** de celui du modèle (cf. 20/11). Mesure à exploiter pour le jumeau (§7).
+
+**Pourquoi le MIT hold ne tient pas la pose de départ.** Ce n'est pas un manque de force : en SET_POS,
+les mêmes moteurs tiennent cette pose à 7–11 A (capacité ≈ 30 A continu, ≈ 78 A en pointe). C'est un
+manque de **raideur** face à la géométrie : en MIT, une articulation ne produit du couple qu'en cédant
+(`Iq = kp_MIT × écart`, ≈ 3° à 11 A et kp 200), ce qui recule encore le centre de gravité, etc. En
+SET_POS, l'intégrateur de la boucle de vitesse rend l'articulation infiniment raide à l'arrêt (écart
+mesuré 0,07–0,09° sous 7–11 A, runs 3 à 5 : pas d'affaissement, contrairement au commentaire de
+`dynstore.py`). Le MIT hold n'a pas d'équilibre actif : c'est le rôle de la politique.
+
+**Les gains de courant ne changent pas la raideur.** `Iq = kp_MIT × écart` est identique pour toutes
+les valeurs de Kp_I / Ki_I (§5.3). Les « tenues » d'avant n'en étaient pas : runs 5 à 9 (20/11) de
+0,9 à 2,4 s, arrêtés en basculant vers l'avant ; runs figés du 24/11 assis dans le harnais (tangage
+−8 à −11°). Diviser Kp_I / Ki_I ralentit la montée du courant (estimée de < 1 ms à quelques ms, **non
+mesuré**), très en dessous des ≈ 300 ms d'une chute : sans effet sur la tenue, effet possible sur
+l'amortissement rapide (> 10–20 Hz). À vérifier : Rs / Ls dans l'outil (ωc ≈ Kp_I / Ls si
+Ki_I / Kp_I ≈ Rs / Ls), et MIT hold debout aux gains d'origine (prédiction : même affaissement, avec
+bruit).
+
+**Politique `standing04_xshape_best`** (`Logs/DASH01_policy_2026-11-30/raw/policyrun_20260822_215011…`) :
+arrêt après **1,16 s par la garde de cadence (87 Hz)**, onglet de l'interface probablement ouvert.
+Came G : 10,4 A moyen, **ondulation 8,6 A rms**, jusqu'à 26 A, oscillation dès 0,1 s même quand la
+politique baisse kd à 2,7–3,4 (run 9 du 20/11 aux gains d'origine : 5,3 A). Came D calme (0,7 A rms)
+mais presque sans charge (2,4 A) : le robot reposait sur sa jambe gauche. Tangage −3,5 → −1,7° en 1 s.
+Sur la came G, ÷ 2 ne suffit pas à kd ≈ 5 et ≈ 10 A, comme le banc le laissait prévoir.
+
+**Lecture.** kd_MIT est le déclencheur principal à ÷ 2 (1 passe, 2 vibre), et la politique envoie
+kd ≈ 5 presque tout le temps. L'opérateur estime ÷ 2 à la limite et propose **÷ 3** ; à valider
+**sous vraie charge** (harnais réglé pour que les cames tirent 7–11 A), à kd 1, 2 puis 5.
+
 ## 6. Ce qu'on a compris
 
 1. **La boucle de courant du drive fait partie du problème.** Le 25/11, on concluait que
@@ -333,6 +399,21 @@ essayés (≤ 5–6 A). Figure : `make_fig_spectres.py --orig … --half … --q
 Gains d'origine à restaurer par Load from file (`came_G_gains_orig`) + Write + Read si on n'y touche plus. Ne pas utiliser *Motor Identification* pour restaurer : elle recalcule les
 gains.
 
+**Ajouts après les essais debout (§5.8)**, dans l'ordre :
+
+| # | Action | Ce que ça dit |
+|---|---|---|
+| 9 | Kp_I / Ki_I **÷ 3** sur les 4 AKE90-8 ; harnais réglé pour cames à 7–11 A ; grille kp_MIT {200, 300} × kd_MIT {1, 2, 5} | le plus grand kd silencieux sous vraie charge |
+| 10 | Rs, Ls de chaque AKE90-8 dans l'outil | la vitesse de la boucle de courant pour chaque facteur (le prix à payer) |
+| 11 | MIT hold debout aux gains d'origine, kp 300 / kd 1 | confirme que les gains de courant ne changent pas la tenue |
+| 12 | Captures `equilibre_B` (autre configuration), `depart_setpos` (harnais détendu), pesée | décalage du centre de gravité, jumeau numérique |
+| 13 | Jumeau : unités de kd_MIT (banc), plafond de kd = le kd silencieux trouvé en 9, centre de gravité, masse du tibia (ressort 0,249 kg compté dans `dynstore.py`, déposé sur le robot) | ce que la politique doit apprendre |
+| 14 | IMU : zéro du gyro (raté), inclinaisons gauche / droite (16° d'écart) | avant toute nouvelle politique |
+| 15 | Politique : onglet de l'interface fermé (≥ 99 Hz) | runs plus longs que 1 s |
+
+**État du robot en fin d'après-midi** : les 4 AKE90-8 à Kp_I / Ki_I = 0,1 / 1200 ; case MIT hold à
+décocher en fin de séance (`hold.mit`).
+
 ## 8. Fichiers
 
 `Logs/DASH01_banc_courant_2026-11-30/` :
@@ -345,5 +426,9 @@ gains.
 - `mit_bench_105_gains_quarter.npz` : banc A2d–A3b avec Kp_I / Ki_I ÷ 4 (§5.6) ; analyse dans
   `analyse_gains_quarter/`. Audio `audio_gains_quarter.m4a` et `spectrogram.png` : `dash-reports` ;
 - `fig_spectres_gains.png` et `make_fig_spectres.py` : spectres sonores origine / ÷ 2 / ÷ 4 (§5.7) ;
+- `../DASH01_pose_2026-11-30/pose_equilibre_avant_20260822_221648.json` : capture du point
+  d'équilibre (§5.8) ; script de capture en lecture seule `capture_pose.py` (sur le Pi, dans `~`) ;
+- `../DASH01_policy_2026-11-30/raw/policyrun_20260822_215011_standing04_xshape_best.npz` : run de
+  politique à ÷ 2 (§5.8). Les autres fichiers de ce dossier sont des copies des runs 5 à 9 (20/11) ;
 - `make_figures.py` : relit les cinq `.npz`, écrit `fig_holds_iq.png` et `fig_raideur.png`, et
   imprime le tableau du §5.1 (`python3 docs/sim2real/Logs/DASH01_banc_courant_2026-11-30/make_figures.py`).
