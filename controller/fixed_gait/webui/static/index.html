@@ -449,6 +449,45 @@ If it oscillates: lower Kp first, then Kd (the servo lags ~0.1 s, so too much D 
       <label>roll Kd <input type="number" class="num small" data-gain="kd_roll" step="0.05"></label>
       <button id="btn-gains-default" class="btn small">defaults</button>
     </div>
+    <div class="row bal-row" id="pelvis-row">
+      <span class="hint" title="Slide the pelvis fore/aft over flat feet (+ = pelvis forward), soles
+parallel to the torso, both legs together, hip rolls untouched. The cam / thigh offsets come from a
+table solved on the MuJoCo plant (tools/twin/pelvis_lut.py); 0 is the (trimmed) standing pose, so
+press 🏠 Home first. MANUAL only, in the hold law above (SET_POS or MIT). The daemon ramps it at
+5 mm/s and FREEZES it (holds, never limp) on |IMU pitch| &gt; 15°, a cam / thigh current &gt; 15 A,
+a stale IMU or a refused target. Back to 0 lifts a freeze and is not frozen on the way back.
+A jog, Home, Centre, Balance or leaving MANUAL lets the slider go.">pelvis fore/aft:</span>
+      <label>
+        <button class="btn small" id="pel-minus" title="−2 mm">◀</button>
+        <input type="range" id="pel-slider" min="-80" max="80" step="2" value="0">
+        <button class="btn small" id="pel-plus" title="+2 mm">▶</button>
+        <span class="mono">asked <span id="pel-req">+0</span> · now <span id="pel-cur">+0.0</span> mm</span>
+      </label>
+      <button id="btn-pel-home" class="btn small">Back to 0</button>
+      <button id="btn-pel-resume" class="btn small hidden">Resume</button>
+      <button id="btn-pel-capture" class="btn small" title="Average 3 s at this offset (positions,
+currents, temperatures, IMU, hold law, the table's prediction) into
+data/measurements/pelvis_&lt;stamp&gt;_&lt;mm&gt;mm.json">Capture this point</button>
+      <span id="pel-status" class="hint mono"></span>
+    </div>
+    <div class="row bal-row hidden" id="pelvis-pred">
+      <div class="pel-band" title="The soles, heel (left) to toe (right): where the model puts the
+whole robot's centre of mass at the current offset (soles flat on the floor, rigid joints).">
+        <span class="pel-band-label">heel</span>
+        <div class="pel-track"><div class="pel-mid"></div><div class="pel-com" id="pel-com"></div></div>
+        <span class="pel-band-label">toe</span>
+      </div>
+      <span id="pel-margins" class="hint mono"></span>
+      <table class="pel-amps mono" title="Holding current: the model's static prediction (rigid
+plant on both soles) next to the drive's reading. Sign: the drive's own (motor frame).">
+        <tr><th></th><th>cam L</th><th>cam R</th><th>thigh L</th><th>thigh R</th><th>pitch</th></tr>
+        <tr><td>model</td><td id="pel-pa-left.cam"></td><td id="pel-pa-right.cam"></td>
+          <td id="pel-pa-left.thigh"></td><td id="pel-pa-right.thigh"></td><td></td></tr>
+        <tr><td>robot</td><td id="pel-ma-left.cam"></td><td id="pel-ma-right.cam"></td>
+          <td id="pel-ma-left.thigh"></td><td id="pel-ma-right.thigh"></td><td id="pel-pitch"></td></tr>
+      </table>
+      <span id="pel-hold" class="hint mono"></span>
+    </div>
     <div id="manual-rows"></div>
   </section>
   </div>

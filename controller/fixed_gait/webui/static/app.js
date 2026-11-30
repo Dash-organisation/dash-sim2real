@@ -166,6 +166,7 @@ function updateManualStatus(st) {
   }
   updateBalanceStatus(man.balance);
   updateHoldLaw(man.hold, man.hold_mit_engaged, st.mode);
+  updatePelvis(man.pelvis, st);
   const chk = $("chk-override");
   if (document.activeElement !== chk && man.override !== undefined) chk.checked = !!man.override;
 }
@@ -204,6 +205,114 @@ for (const el of document.querySelectorAll("[data-hold]")) {
 }
 $("chk-hold-mit").onchange = () => sendHold({ mit: $("chk-hold-mit").checked });
 $("btn-hold-default").onclick = () => { if (HOLD.defaults) sendHold({ gains: HOLD.defaults }); };
+
+/* ---- pelvis slider (/api/manual/pelvis*): ramp + guards live in the daemon, this only asks ---- */
+const PEL = { last: null, dragging: false, sendT: 0, timer: null, pending: null };
+const PEL_JOINTS = ["left.cam", "right.cam", "left.thigh", "right.thigh"];
+const PEL_C_NM = { abd: 4.655 * 0.85, cam: 2.176 * 0.85, thigh: 2.176 * 0.85 };   // N·m per A at the joint
+const sgn = (v, d = 1) => (v === null || v === undefined) ? "—" : (v >= 0 ? "+" : "") + (+v).toFixed(d);
+function updatePelvis(p, st) {
+  if (!p) return;
+  PEL.last = p;
+  const sl = $("pel-slider");
+  const manual = st.mode === "MANUAL";
+  const usable = p.available && manual;
+  if (p.feasible_mm) { sl.min = p.feasible_mm[0]; sl.max = p.feasible_mm[1]; }
+  if (p.step_mm) sl.step = p.step_mm;
+  for (const id of ["pel-slider", "pel-minus", "pel-plus", "btn-pel-capture"]) $(id).disabled = !usable;
+  $("btn-pel-home").disabled = !(usable && p.active);
+  $("btn-pel-capture").disabled = !(usable && p.active) || p.capturing;
+  if (!PEL.dragging && !PEL.pending && document.activeElement !== sl) sl.value = p.active ? p.req_mm : 0;
+  $("pel-req").textContent = sgn(p.active ? p.req_mm : +sl.value, 0);
+  $("pel-cur").textContent = sgn(p.active ? p.cur_mm : 0, 1);
+  $("btn-pel-resume").classList.toggle("hidden", !p.frozen);
+  const stat = $("pel-status");
+  stat.classList.toggle("frozen", !!p.frozen);
+  stat.textContent = !p.available ? "⚠ " + (p.why_unavailable || "no table")
+    : p.frozen ? "FROZEN — " + p.why
+    : !manual ? "MANUAL only (🏠 Home first)"
+    : !p.active ? "inactive — moving it starts from the standing pose"
+    : p.capturing ? "capturing…"
+    : p.homing ? "going back to 0…"
+    : Math.abs(p.cur_mm - p.req_mm) > 1e-6 ? "ramping " + p.rate_mm_s + " mm/s" : "holding";
+  if (p.relaxed) stat.textContent += " · ⚠ feasibility net off: it rejects the standing pose itself (as Home)";
+  const pred = p.predicted;
+  $("pelvis-pred").classList.toggle("hidden", !pred);
+  if (!pred) return;
+  const L = (pred.margin_heel_mm || 0) + (pred.margin_toe_mm || 0);
+  const com = $("pel-com");
+  if (L > 0 && pred.margin_heel_mm !== null) {
+    const f = pred.margin_heel_mm / L;
+    com.style.left = (100 * Math.min(1, Math.max(0, f))) + "%";
+    com.classList.toggle("out", f < 0 || f > 1);
+  }
+  $("pel-margins").textContent = `CoM ${sgn(pred.com_x_mm)} mm of mid-sole · heel ${sgn(pred.margin_heel_mm, 0)} · ` +
+    `toe ${sgn(pred.margin_toe_mm, 0)} mm · pelvis Δz ${sgn(pred.dz_mm)} mm (model)`;
+  for (const n of PEL_JOINTS) {
+    $("pel-pa-" + n).textContent = sgn((pred.amps || {})[n]) + " A";
+    const m = (st.motors || {})[n];
+    const cell = $("pel-ma-" + n);
+    cell.textContent = m && m.cur !== null ? sgn(m.cur) + " A" : "—";
+    cell.classList.toggle("over", !!(m && m.cur !== null && Math.abs(m.cur) > p.amp_stop));
+  }
+  const pc = $("pel-pitch");
+  pc.textContent = p.imu_pitch_deg === null ? "no IMU" : sgn(p.imu_pitch_deg) + "°";
+  pc.classList.toggle("over", p.imu_pitch_deg !== null && Math.abs(p.imu_pitch_deg) > p.pitch_stop_deg);
+  const h = (st.manual || {}).hold || {};
+  const g = h.gains || {};
+  const law = (r) => `${r} ${g[r].kp}/${g[r].kd} (≈${(g[r].kp * PEL_C_NM[r]).toFixed(0)} N·m/rad, ` +
+    `${(g[r].kd * PEL_C_NM[r]).toFixed(1)} N·m·s/rad)`;
+  $("pel-hold").textContent = !h.mit ? "hold: SET_POS (drive servo loop)"
+    : g.cam && g.thigh ? "hold: MIT kp/kd in drive units A/rad, A·s/rad — " + law("cam") + ", " + law("thigh")
+    : "hold: MIT";
+}
+async function sendPelvis(mm) {
+  PEL.pending = mm;
+  try {
+    await api("/api/manual/pelvis", { json: { offset_mm: mm } });
+  } catch (_) { /* banner already set; the next snapshot puts the slider back */ }
+  if (PEL.pending === mm) PEL.pending = null;
+}
+// while dragging: at most one request every 200 ms; on release: the final value
+$("pel-slider").oninput = () => {
+  PEL.dragging = true;
+  const v = +$("pel-slider").value;
+  $("pel-req").textContent = sgn(v, 0);
+  const now = Date.now();
+  clearTimeout(PEL.timer);
+  if (now - PEL.sendT >= 200) { PEL.sendT = now; sendPelvis(v); }
+  else PEL.timer = setTimeout(() => { PEL.sendT = Date.now(); sendPelvis(+$("pel-slider").value); }, 200 - (now - PEL.sendT));
+};
+$("pel-slider").onchange = () => {
+  PEL.dragging = false;
+  clearTimeout(PEL.timer);
+  PEL.sendT = Date.now();
+  sendPelvis(+$("pel-slider").value);
+  $("pel-slider").blur();
+};
+for (const [id, d] of [["pel-minus", -1], ["pel-plus", 1]]) {
+  $(id).onclick = () => {
+    const sl = $("pel-slider");
+    const step = +sl.step || 2;
+    const v = Math.min(+sl.max, Math.max(+sl.min, +sl.value + d * step));
+    sl.value = v;
+    sendPelvis(v);
+  };
+}
+$("btn-pel-home").onclick = async () => {
+  try { await api("/api/manual/pelvis/home", { json: {} }); } catch (_) { /* banner */ }
+};
+$("btn-pel-resume").onclick = async () => {
+  try { await api("/api/manual/pelvis/resume", { json: {} }); } catch (_) { /* banner */ }
+};
+$("btn-pel-capture").onclick = async () => {
+  $("btn-pel-capture").disabled = true;
+  setBanner("capturing 3 s — keep the robot still", "warn", 4000);
+  try {
+    const d = await api("/api/manual/pelvis/capture", { json: { seconds: 3 } });
+    if (d && d.file) setBanner("captured → data/measurements/" + d.file, "", 8000);
+  } catch (_) { /* banner */ }
+};
 
 /* ================================================================ e-stop / header */
 $("btn-estop").onclick = async () => {
