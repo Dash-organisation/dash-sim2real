@@ -467,6 +467,10 @@ Gains de courant : **ceux du tableau §5.11, propres à chaque moteur** (Kp_I 0,
 
 Conséquence : kd 5 est exclu, sur le robot comme à l'entraînement ; le plafond kd_max est entre 1 et 5.
 
+**Décision Tim (soir) : kd_max = 2 A·s/rad** sur les AKE90-8. Avec la conversion d'unités au déploiement
+(`cc1bfa5`), le plafond d'entraînement des jambes devient kd_hi = 2 × 1,85 ≈ **3,7 N·m·s/rad**
+(aujourd'hui `BalanceRL/config.py` kd_hi = 5,0, et kd0 = 5 sur les jambes : à baisser).
+
 ### 5.13 Le jumeau en MIT figé (simulation, soir)
 
 `tools/twin/mit_hold_sim.py` : `stand_xshape.xml`, base libre sur le sol, les 6 moteurs pilotés par la
