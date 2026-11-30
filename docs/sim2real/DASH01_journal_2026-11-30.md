@@ -459,8 +459,8 @@ pour la came gauche) ; sans conséquence, les gains sont réécrits ensuite.
 
 ### 5.12 MIT hold à ÷ 3 (soir)
 
-Gains de courant passés à ÷ 3 sur les 4 AKE90-8 (cible Kp_I ≈ 0,069 / Ki_I ≈ 800 ; valeurs exactes à
-confirmer par Tim). MIT hold, kp_MIT 300 :
+Gains de courant : **ceux du tableau §5.11, propres à chaque moteur** (Kp_I 0,0825–0,0850, Ki_I
+980–996, ≈ ÷ 2,4 des gains d'origine), pas la cible ÷ 3 de 0,069 / 800. MIT hold, kp_MIT 300 :
 - **kd_MIT 1 : silencieux.**
 - **kd_MIT 5 : du bruit revient.**
 - kd 2 et 3 : pas encore testés. La charge (harnais, courant des cames) n'est pas notée.
