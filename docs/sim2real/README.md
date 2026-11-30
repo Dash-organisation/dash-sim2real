@@ -42,10 +42,15 @@ First tests of the standing policy on the real robot. Introduces the scripted `d
 - At ÷ 4 (0.0517 / 600): **no burst left under press up to 5–6 A, A2f (kd_MIT 5) included**; only A3b (turning, kd_MIT 5) keeps a bounded ±1.5 A ripple. The onset rises monotonically from original to ÷ 2 to ÷ 4. Standing effort (≈ 11 A) not tried yet.
 - The bench's runaway detector missed 3.6 s of oscillation. Next: fix it, hold at kd_MIT 5 up to 10–12 A at ÷ 4, measure the bandwidth cost.
 
+- Twin (§5.9–5.14): plumb-line CoM ≈ 9 mm behind the model; drive gains are A/rad and A·s/rad (deploy fix `cc1bfa5`); **new plant `BalanceRL/model/stand_xshape_measured.xml` built and validated (V1–V4, V6, V7 pass)**. It holds its own stand pose at kp 500 like the draft, so the CoM alone does not explain the robot's fall; the 0 rad pose the robot actually receives does fall, in both plants.
+
 **[`DASH01_tuto_retest_CubeMars.md`](DASH01_tuto_retest_CubeMars.md): step-by-step procedure for the next session.**
 Record the six drives' configuration and firmware with the CubeMars tool, then run a reference "press test" (suspended, MIT hold). Change one setting on one board at a time and retest after each change. Once the press test passes, validate standing (SET_POS, MIT hold, frozen runs D and B) and analyse the logs. Includes the safety rules and the sheets to fill in.
 
 ## Plans and reports
+
+**[`DASH01_plan_jumeau_build_2026-11-30.md`](DASH01_plan_jumeau_build_2026-11-30.md): build the measured plant (done 2026-11-30).**
+Result: `BalanceRL/model/stand_xshape_measured.xml`, the standing plant to use from now on; validation in the 30/11 journal §5.14. Training follow-up: [`DASH01_plan_config_entrainement_2026-11-30.md`](DASH01_plan_config_entrainement_2026-11-30.md).
 
 **[`DASH01_plan_banc_came_2026-11-25.md`](DASH01_plan_banc_came_2026-11-25.md): free-cam bench for the MIT oscillation.**
 A bench on one drive (left cam, unlinked from the leg) to tell where the force-control oscillation comes from: the drive's MIT path (H1), its current loop (H2), the leg's mechanics (H3) or saturation at high current (H4). Phase A runs SET_CURRENT 0, SET_POS, MIT at a ladder of kp/kd, MIT as a damper and in slow rotation, and SET_RPM, with the phone recording. Tools: `controller/tools/mit_bench.py` (Pi) and `tools/mit_bench/analyze.py` (Mac); operator procedure in [`tools/mit_bench/README.md`](../../tools/mit_bench/README.md). Phase B (blocked output, MIT against SET_CURRENT) comes later.

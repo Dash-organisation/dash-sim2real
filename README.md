@@ -89,7 +89,9 @@ python -m pytest controller/fixed_gait/webui/tests controller/deploy/tests
 python -m pytest BalanceRL/tests RLframework/tests
 python RLframework/smoke_test.py
 
-# view the plant of the deployed policy
+# view the current standing plant (measured CoM, 2026-11-30; use it for new training and twin checks)
+python -m mujoco.viewer --mjcf BalanceRL/model/stand_xshape_measured.xml
+# the plant the deployed policy (STAND-04/05, QUIET) was trained on: draft CoM, kept for the records
 python -m mujoco.viewer --mjcf BalanceRL/model/stand_xshape.xml
 ```
 

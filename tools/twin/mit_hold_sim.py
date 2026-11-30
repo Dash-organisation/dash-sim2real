@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Does the standing plant hold a frozen MIT pose the way the robot does? (twin validation, plan §5)
 
-Runs BalanceRL/model/stand_xshape.xml, free base on the floor, the six actuated joints driven by the
+Runs BalanceRL/model/stand_xshape_measured.xml (the measured-CoM plant; --model for another), free base on the floor, the six actuated joints driven by the
 DRIVE's MIT law as measured on the robot (journal 2026-11-30 §5.3, §5.10):
     Iq = kp*(q* - q) + kd*(0 - qdot)   [A],  tau = c * Iq,  c = kt_joint * 0.85
     c = 1.85 N*m/A on the AKE90-8 (cams, thighs), 3.96 on the AK60-39 (hip rolls)
@@ -9,8 +9,9 @@ evaluated every 1 ms on the current state (the law runs inside the drive: the 7 
 delays commands, not this feedback; BalanceRL/drive.py does the same) and the motors' torque limits. --units si instead reads kp
 and kd as N*m/rad and N*m*s/rad (what a model taking the gains at face value applies).
 
-Variants: --com-shift DX DY moves the torso's centre of mass [m] (the plumb-line correction is
--0.0234 +0.0048: the whole robot then moves -8.7 / +1.8 mm). --model another plant.
+Variants: --com-shift DX DY moves the torso's centre of mass [m]. The default plant already carries the
+plumb-line correction; on the draft plant (--model BalanceRL/model/stand_xshape.xml) it is -0.0234 +0.0048
+(the whole robot then moves -8.7 / +1.8 mm). --model another plant.
 Targets (q*):
   action0  the plant's `nominal_cmd`: the policy's action 0, i.e. what the frozen kdval bundles and
            a zero action send (a bundle stores it under the name `nominal_ctrl`!). It contains the
@@ -30,7 +31,7 @@ import numpy as np
 import mujoco
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MODEL = os.path.join(HERE, "..", "..", "BalanceRL", "model", "stand_xshape.xml")
+MODEL = os.path.join(HERE, "..", "..", "BalanceRL", "model", "stand_xshape_measured.xml")
 MESHDIR = os.path.expanduser("~/mnt/Dash-01/MuJoCo/EXPORT_assembly-xshape/xshape_closed/meshes/")
 C_AKE, C_AK60 = 2.176 * 0.85, 4.655 * 0.85         # N*m per A at the joint (deploy/jointmap.py)
 
@@ -112,7 +113,7 @@ def show(label, r):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--target", default="action0", choices=["action0", "stand", "zero"])
-    ap.add_argument("--model", default=None, help="plant XML (default BalanceRL/model/stand_xshape.xml)")
+    ap.add_argument("--model", default=None, help="plant XML (default BalanceRL/model/stand_xshape_measured.xml; the journal §5.13 runs used stand_xshape.xml)")
     ap.add_argument("--kp", type=float, default=500.0)
     ap.add_argument("--kd", type=float, default=1.0)
     ap.add_argument("--units", default="drive", choices=["drive", "si"])

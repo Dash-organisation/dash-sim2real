@@ -3,6 +3,8 @@
 Rédigé le 30/11/2026 pour Claude Code (exécution) et Tim (relecture). Contexte et mesures :
 `DASH01_journal_2026-11-30.md` §5.9–5.13 ; plan général : `DASH01_plan_jumeau_2026-11-30.md`.
 
+> **Statut : exécuté le 30/11/2026** (branche `twin/measured-com`). Résultat : `BalanceRL/model/stand_xshape_measured.xml`, **le plant debout à utiliser désormais**. V1–V4, V6, V7 passent ; V5 non (le plant tient sur sa pose debout à kp 500) : journal §5.14.
+
 > **À Claude Code.** Travail hors robot uniquement : pas de connexion au Pi, aucun moteur. Avant
 > toute lecture de code, `graphify query "<question>"` depuis `Dash-01/` (règle du `CLAUDE.md`).
 > Branche : `twin/measured-com`, partie de `hw/mit_bench`. Petits commits, un par étape.

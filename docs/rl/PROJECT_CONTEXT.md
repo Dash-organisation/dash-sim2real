@@ -5,6 +5,8 @@ training instruction. Read this first, then the linked experiment records.
 
 ## Current state
 
+- **Measured standing plant, 30 November (sim2real side).** **Current standing plant: `BalanceRL/model/stand_xshape_measured.xml`** (2026-11-30): the X-shape plant rebuilt with the torso CoM measured by plumb line (whole robot −8.7 / +1.8 mm vs the draft) and its stand pose / `nominal_cmd` recomputed. `stand_xshape.xml` (draft CoM) is kept unchanged because every STAND/QUIET record and checkpoint up to STAND-05 was trained on it. New training (STAND-06) and twin checks use the measured plant; no preset or checkpoint uses it yet. Build and validation: `docs/sim2real/DASH01_journal_2026-11-30.md` §5.14. Next series: `docs/sim2real/DASH01_plan_config_entrainement_2026-11-30.md`.
+
 - **Push-only evaluation completed, 23 November.** No training or policy updates.
   Best QUIET-01v2 checkpoint for each model, 66 independent trials each (198 total).
   Torso-COM horizontal pulses: 0/2/5/10/15/20/30/40/60 N for 100 ms at 6 s;
