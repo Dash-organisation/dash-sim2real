@@ -491,6 +491,10 @@ donnent ≈ 5 fois plus de tangage au torse** : la jambe en X amplifie, près de
 Couple d'appui prédit dans la pose home : cames ≈ 8–10 A, cuisses ≈ 3–5 A ; robot en SET_POS : cames
 7–11 A. Concorde.
 
+Vidéos (côte à côte, ralenti × 0,5, centre de gravité projeté en rouge) : `DASH01_twin_MIT_fige_kp200.mp4`
+(kp 200 / kd 1 contre kp 2000) et `DASH01_twin_MIT_fige_kp500.mp4` (kp 500 / kd 1 contre kp 2000), dans
+ce dossier (hors git : `.gitignore` exclut les vidéos) ; script `tools/twin/render_mit_fige.py`.
+
 **Lecture.**
 - **Le jumeau reproduit le robot** : la pose de départ, figée en MIT, s'effondre vers l'arrière à
   toute raideur que le drive permet (kp ≤ 500), et le centre de gravité mesuré aggrave. Il faudrait
