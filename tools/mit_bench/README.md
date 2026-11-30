@@ -6,12 +6,19 @@ Plan : [`docs/sim2real/DASH01_plan_banc_came_2026-11-25.md`](../../docs/sim2real
 > **English summary.** `controller/tools/mit_bench.py` runs on the Pi, on one drive (left cam, can1
 > id 105, unlinked from the leg): SET_CURRENT 0, SET_POS, MIT at a ladder of kp/kd, MIT as a damper,
 > MIT in slow rotation and SET_RPM, with speed / current / temperature / error / silence / runaway
-> guards. Every stop releases with 1 s of `mit.limp_payload()` then SET_CURRENT 0. It writes one
-> `.npz` per session. `tools/mit_bench/analyze.py` runs on the Mac: per-step table and figures, and,
+> guards. Every stop releases with 1 s of ticks that each send `mit.limp_payload()` then
+> SET_CURRENT 0 (SET_CURRENT 0 last), then SET_CURRENT 0 alone. It writes one `.npz` per session.
+> `--hold --kp --kd` holds one MIT setpoint until Ctrl+C. **Phase B** (blocked cam, plan
+> `Claude outputs/DASH01_plan_calibration_boucle_courant.md`): finds the stop and its side, then
+> either a stop proof load (`--proof`, kp_MIT 50 / kd_MIT 0.5, 2 -> 12 A, operator OK per level) or
+> the calibration ladder ((kp_MIT, kd_MIT) x Iq 2 -> 12 A by MIT target offset, a 1 deg / 50 ms kick,
+> stable / damped / sustained), optionally SET_CURRENT points (`--with-current`). Iq is capped at
+> 12 A for the stop. `tools/mit_bench/stability_map.py` maps the phase B sessions. `tools/mit_bench/analyze.py` runs on the Mac: per-step table and figures, and,
 > with the phone audio, alignment on the SYNC tap, dominant lines above A0 and an annotated
 > spectrogram. Tests: `controller/fixed_gait/webui/tests/test_mit_bench.py` (bench, fake bus) and
-> `tools/mit_bench/test_analyze.py` (analyzer, synthetic session). Phase B (blocked output) is not
-> written yet.
+> `tools/mit_bench/test_analyze.py` (analyzer, synthetic session), and
+> `controller/fixed_gait/webui/tests/test_mit_bench_blocked.py` (phase B on a simulated stop, the
+> detector replayed on the 2026-11-25/30 recordings, the stability map).
 
 | Fichier | Tourne sur | Rôle |
 | --- | --- | --- |
@@ -19,6 +26,8 @@ Plan : [`docs/sim2real/DASH01_plan_banc_came_2026-11-25.md`](../../docs/sim2real
 | `tools/mit_bench/analyze.py` | Mac (numpy, scipy, matplotlib ; ffmpeg ou afconvert pour le m4a) | tableau, figures, audio |
 | `controller/fixed_gait/webui/tests/test_mit_bench.py` | partout, pytest | chaque coupure relâche (limp 1 s puis 0 A), cible MIT = position mesurée, trames MIT de 8 octets, `--dry-run` n'ouvre pas le bus |
 | `tools/mit_bench/test_analyze.py` | Mac, pytest | alignement sur le tapotement, raie à 734 Hz retrouvée, mêmes métriques que le banc |
+| `tools/mit_bench/stability_map.py` | Mac (numpy, matplotlib) | phase B : carte de stabilité, temps d'extinction, essai de charge de la butée |
+| `controller/fixed_gait/webui/tests/test_mit_bench_blocked.py` | partout, pytest | phase B sur une butée simulée : butée et sens, Δθ = Iq / kp_MIT borné, coup de cible, règle d'arrêt, chaque garde (dont « butée lâchée »), relâche ; détecteur rejoué sur les vrais enregistrements |
 
 ## Les étapes (phase A)
 
@@ -51,11 +60,15 @@ trop près du bord du champ position MIT (±720° brut) : la ramener vers 0 à l
 
 **Sécurités** (toutes testées) : kp ≤ 200, kd ≤ 5 ; |vitesse| > 3 rad/s sortie (A4 : 3 rad/s
 aussi, v_des + 2) ; |Iq| > 15 A ; T ≥ 60 °C ; code d'erreur ≠ 0 ; aucune trame d'état depuis 50 ms ;
-emballement (écart-type d'Iq sur 90 ms > 3 A pendant > 0,3 s, ou vitesse qui change de signe sur
-> 30 % des trames en 0,5 s, au-delà de ±0,05 rad/s). Vitesse, courant, emballement : l'étape s'arrête,
+emballement (écart-type d'Iq sur 90 ms > 1,5 A pendant > 0,3 s, ou Iq qui saute de plus de 2 A
+d'une trame à l'autre sur > 25 % des trames en 0,3 s, ou vitesse qui change de signe sur > 30 % des
+trames en 0,5 s, au-delà de ±0,05 rad/s ; avant le 30/11 : 3 A et pas de critère de sauts, ce qui a
+laissé passer 3,6 s d'oscillation). Vitesse, courant, emballement : l'étape s'arrête,
 le banc passe à la suivante. Température, erreur, silence, commande d'un autre programme sur le bus,
 exception : tout s'arrête. **Ctrl+C une fois = fin de l'étape, deux fois = arrêt de tout.** Chaque
-arrêt relâche : 1 s de `limp_payload` (trame MIT kp = kd = 0) puis `SET_CURRENT 0`.
+arrêt relâche : après du MIT, 1 s de ticks « `limp_payload` puis `SET_CURRENT 0` » (le
+`SET_CURRENT 0` toujours en dernier : c'est lui qui coupe une oscillation), puis `SET_CURRENT 0`
+seul ; après du servo seulement, `SET_CURRENT 0` seul.
 
 À savoir en lisant les résultats :
 - la trame d'A2a (kp = kd = 0) ne diffère du `limp_payload` de la relâche que par le champ position.
@@ -67,6 +80,63 @@ arrêt relâche : 1 s de `limp_payload` (trame MIT kp = kd = 0) puis `SET_CURREN
   si A4a ne tourne pas à ≈ 1 rad/s, c'est la plage qui est fausse ;
 - l'horloge du Pi est fausse (pas de NTP) : l'heure murale du journal ne sert pas à aligner, le
   SYNC si.
+
+## Phase B : came bloquée (calibration de la boucle de courant)
+
+Plan : `Claude outputs/DASH01_plan_calibration_boucle_courant.md`. Came gauche **sur le robot,
+tibia non relié**, contre une **butée rigide fixée au châssis** ; corps du robot fixé. Le principe :
+Iq = kp_MIT × écart (journal du 30/11 §5.3), donc une cible MIT placée **derrière** la butée de
+Δθ = Iq / kp_MIT donne un courant connu ; si la butée lâche, la came ne va qu'à Δθ plus loin.
+
+**Plafond 12 A** (`BLOCKED_IQ_MAX`), refusé au-delà. Couple estimé τ ≈ 1,85 N·m/A × Iq (Kt de
+`deploy_map.json` × 0,85) : à 12 A, ≈ 22 N·m, soit ≈ 280 N si le contact est à 80 mm de l'axe
+(`--contact-mm 80` imprime le tableau pour ta butée).
+
+Chaque session commence pareil :
+1. **Butée** : à 0 A, pose la came contre la butée, **lâche-la**, Entrée. Le script lit θ_butée
+   (0,5 s, la came ne doit pas bouger de plus de 0,5°).
+2. **Sens** : MIT kp_MIT 20 / kd_MIT 1, cible θ_butée ± 2°, 1 s chacune. Le côté bloqué ne bouge pas
+   (< 0,3°, |Iq| ≈ 0,7 A), l'autre décolle la came de ≥ 1°. Sinon : `stop_not_found`, rien d'autre ne
+   tourne. Puis la came est ramenée sur la butée (`SEAT`) et θ_butée relu.
+3. Le script affiche θ_butée, le sens, le tableau des efforts, et attend `go`.
+
+**1. L'essai de charge de la butée, d'abord** (`--proof`) : kp_MIT 50 / kd_MIT 0,5 (kd ≤ 0,5 ne
+s'est jamais emballé le 25/11), paliers 2, 4, 6, 8, 10, 12 A. Chaque palier : montée en 1 s,
+maintien 2 s, descente en 0,5 s, relâche, puis le script affiche l'Iq mesuré et **l'enfoncement de
+la butée** (°), et attend Entrée pour le palier suivant (q = arrêter). Regarde la butée à chaque
+palier. Tout palier anormal (garde, emballement) arrête l'essai.
+```bash
+../.venv/bin/python tools/mit_bench.py --channel can1 --id 105 --phase B --proof --contact-mm <mm> --dry-run
+../.venv/bin/python tools/mit_bench.py --channel can1 --id 105 --phase B --proof --contact-mm <mm>
+```
+
+**2. L'échelle de calibration** (une session = un réglage Kp_I / Ki_I, nommé par `--tag`) : pour
+chaque (kp_MIT, kd_MIT) de {50, 200} × {1, 5}, Iq 2 → 12 A ; à chaque point 0,5 s de montée, 3 s de
+maintien, **coup de cible de +1° vers la butée pendant 50 ms**, 2 s d'observation, relâche, 3 s à
+0 A. Classement sur l'observation : **stable** (écart-type d'Iq sur 90 ms < 0,3 A dès la fin du
+transitoire du coup, ≤ 0,12 s), **amorti** (retombe sous 0,3 A en ≤ 0,5 s ; le temps d'extinction
+est noté), **entretenu** (au-delà, ou garde d'emballement : 1,5 A pendant 0,5 s, ou sauts > 2 A sur
+plus de la moitié des trames en 0,5 s). Au premier « entretenu » d'un couple, ses Iq supérieurs
+sont sautés. ≈ 5 min par session.
+```bash
+../.venv/bin/python tools/mit_bench.py --channel can1 --id 105 --phase B --tag gains_quarter
+../.venv/bin/python tools/mit_bench.py --channel can1 --id 105 --phase B --tag gains_half --pairs 50/5 --iq 2,4,6
+```
+`--with-current` ajoute ensuite des points `SET_CURRENT` aux mêmes Iq, vers la butée (un **coup de
+marteau léger** quand l'écran dit « TAP ») : seulement si la butée a tenu toute l'échelle.
+
+**Sécurités de la phase B**, en plus de celles du banc : la came qui s'éloigne de θ_butée de plus de
+2° (`--stop-move-deg`) arrête tout (butée lâchée) ; vitesse > 2 rad/s ; pause à 0 A au-dessus de
+50 °C jusqu'à 47 °C (10 min au plus), arrêt à 55 °C ; |Iq| > 15 A. Ctrl+C pendant une question (à
+0 A) : arrêt ; pendant un point : fin du point (l'échelle continue, l'essai de charge s'arrête).
+
+**Analyse** (Mac) :
+```bash
+python tools/mit_bench/stability_map.py <proof>.npz <gains_quarter>.npz <gains_half>.npz --out <dossier>
+```
+`stability_map.md` (par session et par couple : Iq max stable, premier amorti, premier entretenu ;
+enfoncement de la butée par palier pour `--proof`), `stability_map.png`, `extinction.png`,
+`proof.png`.
 
 ## Déroulé opérateur
 
@@ -82,14 +152,13 @@ arrêt relâche : 1 s de `limp_payload` (trame MIT kp = kd = 0) puis `SET_CURREN
    systemctl is-active runningrobot-ui runningrobot-webui     # inactive inactive
    pgrep -af server.py                                         # rien
    ```
-3. **Copier l'outil** (depuis le Mac, à la racine du repo). Un seul fichier : `canio.py` et `mit.py`
-   n'ont pas changé depuis la version du Pi (cfd33c9 = deef483).
+3. **Déployer l'outil** (depuis le Mac, à la racine du repo, une fois le commit fait). Depuis le
+   30/11 le Pi est enregistré sur un commit de ce repo, `deploy_to_pi.sh` suffit ; répondre **non**
+   au redémarrage du service.
    ```bash
-   scp controller/tools/mit_bench.py nemo@192.168.4.1:running_robot/robot/tools/
+   ./controller/deploy_to_pi.sh --check
+   ./controller/deploy_to_pi.sh
    ```
-   `deploy_to_pi.sh` n'est pas utilisé ici : il déploierait tout `controller/` depuis le commit du
-   Pi. Avant le prochain `deploy_to_pi.sh`, supprimer ce fichier sur le Pi
-   (`rm ~/running_robot/robot/tools/mit_bench.py`) ou le laisser faire avec `--force` (sauvegarde).
 4. **Relire le plan et vérifier les imports**, sur le Pi :
    ```bash
    cd ~/running_robot/robot

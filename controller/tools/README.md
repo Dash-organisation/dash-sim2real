@@ -16,9 +16,12 @@ scp -r nemo@100.127.143.113:running_controller/fixed_gait* "C:\Users\Nathann\Dow
 
 One drive, unlinked from the leg, with the daemon stopped. Runs the phase A steps of
 docs/sim2real/DASH01_plan_banc_came_2026-11-25.md with speed/current/temperature/error/silence/runaway
-guards; every stop releases (1 s of MIT limp frames, then SET_CURRENT 0). Writes one .npz per
-session; analyse it on the Mac with tools/mit_bench/analyze.py (repo root). Procedure:
-tools/mit_bench/README.md.
+guards; every stop releases (1 s of ticks "MIT limp frame, then SET_CURRENT 0", then SET_CURRENT 0).
+`--hold --kp K --kd D` holds one MIT setpoint until Ctrl+C. `--phase B` is the blocked-cam bench
+(cam against a rigid stop, Iq set by the MIT target offset, capped at 12 A): `--proof` load-tests
+the stop, the default runs the current-loop calibration ladder. Writes one .npz per session; analyse
+it on the Mac with tools/mit_bench/analyze.py (phase A) or tools/mit_bench/stability_map.py
+(phase B), repo root. Procedure: tools/mit_bench/README.md.
 
 ## can_probe.py -- passive CAN / daemon probe (listens, never sends)
 

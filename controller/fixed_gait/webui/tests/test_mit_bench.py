@@ -120,20 +120,25 @@ def after_mit(bus):
     return bus.sent[last + 1:]
 
 
+def _is_cur0(frame):
+    return frame[1] == 1 and struct.unpack(">i", frame[2])[0] == 0
+
+
 def assert_released(bus, release_s=0.2):
+    """After the last real MIT frame: release ticks of (limp_payload, SET_CURRENT 0) -- SET_CURRENT 0
+    LAST in every tick -- for release_s, then SET_CURRENT 0 alone; MIT never re-engaged."""
     tail = after_mit(bus)
     assert tail, "nothing sent after the last MIT frame"
-    # the release: an unbroken run of limp payloads first ...
     n = 0
-    while n < len(tail) and tail[n][1] == 8 and tail[n][2] == LIMP:
-        n += 1
-    assert n >= 2, "release must start with limp_payload frames, got cmd {}".format(tail[0][1])
+    while n + 1 < len(tail) and tail[n][1] == 8 and tail[n][2] == LIMP and _is_cur0(tail[n + 1]):
+        n += 2
+    assert n >= 4, "release must be (limp, SET_CURRENT 0) ticks, got cmd {} then {}".format(
+        tail[0][1], tail[1][1] if len(tail) > 1 else None)
     span = tail[n - 1][0] - tail[0][0]
-    assert span >= release_s - 2 * 0.011, "limp streamed {:.3f} s < {}".format(span, release_s)
-    # ... then SET_CURRENT 0
-    assert n < len(tail) and tail[n][1] == 1
-    assert struct.unpack(">i", tail[n][2])[0] == 0
-    # nothing after the release ever re-engages MIT
+    assert span >= release_s - 2 * 0.011, "release ticks streamed {:.3f} s < {}".format(
+        span, release_s)
+    assert n < len(tail) and _is_cur0(tail[n])
+    assert _is_cur0(tail[-1]), "the very last frame must be SET_CURRENT 0"
     assert all(c != 8 or d == LIMP for _, c, d in tail)
 
 
@@ -258,10 +263,31 @@ def test_runaway_on_current_ripple():
     _, table, _ = run(bus, [step])
     row = table[-1]
     assert row["outcome"] == "runaway"
-    assert row["detail"]["trigger"] == "iq_std"
-    assert row["detail"]["iq_mean"] == pytest.approx(2.0, abs=1.0)
+    assert row["detail"]["trigger"] in ("iq_std", "iq_jumps")    # frame-to-frame flips: jumps
     assert row["t_end"] - row["t_start"] < 1.0
     assert_released(bus)
+
+
+def test_runaway_on_slow_ripple_trips_the_std_criterion():
+    """10 Hz, 2.5 A: frame-to-frame steps stay under 1 A, the 90 ms std (~1.8 A) is over 1.5 A."""
+    def fault(b, t):
+        if t > 0.1:
+            return {"cur": 2.0 + 2.5 * math.sin(2 * math.pi * 10.0 * t)}
+    bus = FakeBus(fault=fault)
+    step = B._step("T1", "mit", "", [("still", 2.0, "")], kp=50.0, kd=1.0)
+    _, table, _ = run(bus, [step])
+    row = table[-1]
+    assert row["outcome"] == "runaway" and row["detail"]["trigger"] == "iq_std"
+    assert row["detail"]["iq_mean"] == pytest.approx(2.0, abs=1.0)
+    assert_released(bus)
+
+
+def test_ripple_under_the_new_threshold_is_not_a_runaway():
+    def fault(b, t):
+        if t > 0.1:
+            return {"cur": 2.0 + 1.5 * math.sin(2 * math.pi * 10.0 * t)}      # std ~1.06 A
+    _, table, _ = run(FakeBus(fault=fault))
+    assert outcome(table) == "ok"
 
 
 def test_runaway_on_speed_sign_flips():
@@ -337,10 +363,10 @@ def test_exception_releases_then_raises():
     with pytest.raises(RuntimeError):
         run(bus)
     assert_released(bus)
-    # released once, not twice
+    # released once, not twice: once SET_CURRENT 0 runs alone, no release tick comes back
     tail = after_mit(bus)
-    starts = [i for i in range(1, len(tail)) if tail[i][2] == LIMP and tail[i - 1][1] == 1]
-    assert not starts
+    alone = next(i for i in range(1, len(tail)) if _is_cur0(tail[i]) and _is_cur0(tail[i - 1]))
+    assert not any(c == 8 for _, c, _d in tail[alone:])
 
 
 def test_release_streams_limp_for_one_second_then_current_zero():
