@@ -211,3 +211,38 @@ def test_capture_writes_a_file(robot, tmp_path, monkeypatch):
     assert doc["predicted"]["amps"]["left.cam"] is not None
     assert summ["file"] == os.path.basename(path)
     assert doc["n_samples"] >= 20
+
+
+# ---------------------------------------------------------------- the HTTP routes (server.py)
+def test_api_routes(robot, tmp_path, monkeypatch):
+    import server
+    d, cal, _b, _dir = robot
+    monkeypatch.setattr(paths, "MEASURE_DIR", str(tmp_path))
+    _ready(d, cal)
+    saved = {k: server.STATE[k] for k in ("daemon", "calib")}
+    server.STATE.update(daemon=d, calib=cal)
+    server.app.config["TESTING"] = True
+    try:
+        with server.app.test_client() as c:
+            j = c.get("/api/manual/pelvis").get_json()
+            assert j["ok"] and j["pelvis"]["available"] and not j["pelvis"]["active"]
+            r = c.post("/api/manual/pelvis", json={})
+            assert r.status_code == 400
+            r = c.post("/api/manual/pelvis", json={"offset_mm": 999})
+            assert r.status_code == 400 and "feasible" in r.get_json()["error"]
+            r = c.post("/api/manual/pelvis", json={"offset_mm": 4})
+            j = r.get_json()
+            assert j["ok"], j
+            tok = j["token"]
+            assert j["pelvis"]["active"] and j["pelvis"]["req_mm"] == 4.0
+            assert _wait(lambda: _pel(d)["cur_mm"] == 4.0, 3.0)
+            j = c.post("/api/manual/pelvis/capture", json={"seconds": 0.3}).get_json()
+            assert j["ok"], j
+            assert j["file"].startswith("pelvis_") and os.path.exists(tmp_path / j["file"])
+            assert c.post("/api/manual/pelvis/resume", json={"token": tok}).get_json()["ok"]
+            j = c.post("/api/manual/pelvis/home", json={"token": tok}).get_json()
+            assert j["ok"] and j["pelvis"]["req_mm"] == 0.0
+            hot = c.get("/api/state_hot").get_json()
+            assert "pelvis" in hot["manual"]
+    finally:
+        server.STATE.update(saved)

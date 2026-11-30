@@ -58,7 +58,9 @@ TIMEOUT_S = 4.0
 # worker process (daemon.POLICY_WORKER_START_S = 15 s: spawn + import numpy, 1-3 s on the Pi 3B, +
 # load + its own timing probe) on top of the arm-time checks. Cut off at 4 s, the panel would say
 # "control process unreachable" for an arm that went through.
-SLOW_TIMEOUT_S = {"/api/policy/arm": 25.0}
+SLOW_TIMEOUT_S = {"/api/policy/arm": 25.0,
+                  # blocks for its averaging window (daemon.PELVIS_CAPTURE_MAX_S at most)
+                  "/api/manual/pelvis/capture": 15.0}
 
 # Hop-by-hop headers must not be forwarded (RFC 7230 6.1); Content-Length is recomputed by Flask.
 _DROP = {"content-length", "connection", "keep-alive", "transfer-encoding", "upgrade",
