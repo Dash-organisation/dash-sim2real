@@ -34,7 +34,8 @@ ACC_STD_MAX_G = 0.004      # per-axis accel std over the window; above this the 
 GYRO_STD_MAX_DPS = 1.0     # body-rate std over the window; above this the robot is swinging.
                            # std, not rms: a constant offset (stale gyro bias, slow spin about the
                            # cord) does not move the CoM line and must not fail the capture
-JOINT_STD_MAX = 0.002      # per-field std of joint positions (units of the API); pose must not drift
+JOINT_STD_MAX = 0.5        # per-field std of joint positions (pos_norm, ~deg); 0.05 is encoder
+                           # quantisation on the AK60 abductions, a drifting pose is degrees
 
 
 def get(url):
