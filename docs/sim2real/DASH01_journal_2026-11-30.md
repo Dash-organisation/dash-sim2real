@@ -359,6 +359,13 @@ politique baisse kd à 2,7–3,4 (run 9 du 20/11 aux gains d'origine : 5,3 A). C
 mais presque sans charge (2,4 A) : le robot reposait sur sa jambe gauche. Tangage −3,5 → −1,7° en 1 s.
 Sur la came G, ÷ 2 ne suffit pas à kd ≈ 5 et ≈ 10 A, comme le banc le laissait prévoir.
 
+**Seuil de raideur.** Runs figés de la pose de départ à kp_MIT 400 et 500, kd 1 (`kdval_H_kd1_kp400`,
+`kdval_I_kd1_kp500`, générés avec `tools/kd_validation/make_frozen_bundles.py`, abductions 120 / 4) :
+**ça ne change pas grand-chose**, la pose de départ ne tient toujours pas, même à ≈ 925 N·m/rad
+réels. Conclusion : ce n'est ni la force, ni la raideur, ni la boucle de courant, c'est la position du
+centre de gravité. Le jumeau est à recaler, puis la politique à réentraîner :
+`DASH01_plan_jumeau_2026-11-30.md`.
+
 **Lecture.** kd_MIT est le déclencheur principal à ÷ 2 (1 passe, 2 vibre), et la politique envoie
 kd ≈ 5 presque tout le temps. L'opérateur estime ÷ 2 à la limite et propose **÷ 3** ; à valider
 **sous vraie charge** (harnais réglé pour que les cames tirent 7–11 A), à kd 1, 2 puis 5.
