@@ -71,7 +71,7 @@ constaté), jambes 3,5.
 
 ## 6. Mise à jour du 30/11 au soir : la pose cible
 
-Le robot tient debout seul en MIT kp 300 / kd 1 (drive) dans la pose suivante (journal §5.15),
+Le robot tient debout seul en MIT kp 300 / kd 1 (drive) dans la pose suivante (journal §5.16),
 **c'est la pose que la politique doit atteindre et tenir** :
 
 | repère du modèle (deg) | cam_L | thigh_L | cam_R | thigh_R | hip_roll |
@@ -82,7 +82,7 @@ Le robot tient debout seul en MIT kp 300 / kd 1 (drive) dans la pose suivante (j
 À faire avant l'entraînement :
 1. Sur `stand_xshape_measured.xml`, poser le modèle à ces angles (positions mesurées), pieds à plat :
    noter le tangage du torse. Le robot réel est à 0° à l'inclinomètre ; le jumeau à gains figés tient
-   à cet endroit mais penché de ≈ 10° en arrière (§5.14) : l'écart dit ce qu'il reste à corriger
+   à cet endroit mais penché de ≈ 10° en arrière (§5.15) : l'écart dit ce qu'il reste à corriger
    (zéros articulaires, ou géométrie).
 2. Recalculer `nominal_cmd` pour cette pose aux gains d'entraînement (kp 200 / kd 2,5 N·m aux jambes) :
    c'est l'action 0. Garder l'ancien en commentaire.
