@@ -14,6 +14,13 @@ SET_RPM at the same speed, and records every status frame of the drive.
     python3 tools/mit_bench.py --channel can1 --id 105 --phase A --steps A2,A3 # replay some steps
     python3 tools/mit_bench.py --channel can1 --id 105 --phase A --mock --yes  # offline
 
+HOLD MODE. One MIT hold at the measured position with the gains you give, no SYNC, no plan, for
+tuning the drive between runs (e.g. its current-loop kp/ki in the CubeMars tool). Same guards and
+same release as the steps; Ctrl+C releases and ends. --seconds caps it (default 600, max 1800).
+
+    python3 tools/mit_bench.py --channel can1 --id 105 --hold --kp 50 --kd 1
+    python3 tools/mit_bench.py --channel can1 --id 105 --hold --kp 50 --kd 1 --seconds 60 --dry-run
+
 ONE PROGRAM ON THE BUS. Stop the web UI daemon first (LIMP in the UI, then
 `sudo systemctl stop runningrobot-ui runningrobot-webui`). The preflight refuses to start if it
 sees another program's commands on the bus, and a step stops everything if one shows up later.
@@ -70,6 +77,8 @@ RATE_HZ = 100.0                  # command rate, like the daemon
 RELEASE_S = 1.0                  # limp_payload streamed this long before SET_CURRENT 0
 RELEASE_CURRENT_S = 0.2          # then SET_CURRENT 0 streamed this long
 PAUSE_S = 3.0                    # beep + pause between steps (an audio and a current marker)
+HOLD_DEFAULT_S = 600.0           # --hold: default and maximum duration
+HOLD_MAX_S = 1800.0
 
 KP_LIMIT = 200.0
 KD_LIMIT = 5.0
@@ -162,6 +171,16 @@ PHASE_A = [
     _step("A4b", "servo_rpm", "same speed in servo (reference)", [STILL],
           rpm=round(rads_to_erpm(1.0))),
 ]
+
+
+def hold_step(kp, kd, seconds=HOLD_DEFAULT_S, runaway=True):
+    """--hold: one MIT step at the measured position. Gains are checked by Bench._command_for
+    like any step (kp <= KP_LIMIT, kd <= KD_LIMIT, nothing clamped by mit.pack)."""
+    seconds = float(seconds)
+    if not 0.0 < seconds <= HOLD_MAX_S:
+        raise ValueError("--seconds must be in (0, {:g}]".format(HOLD_MAX_S))
+    return _step("HOLD", "mit", "MIT hold, Ctrl+C to release",
+                 [("hold", seconds, "hold; Ctrl+C releases")], kp=kp, kd=kd, runaway=runaway)
 
 
 def select_steps(plan, spec):
@@ -374,8 +393,9 @@ class StopAll(Exception):
 class Bench:
     def __init__(self, bus, cid, steps, rate_hz=RATE_HZ, release_s=RELEASE_S,
                  release_current_s=RELEASE_CURRENT_S, pause_s=PAUSE_S, clock=time.monotonic,
-                 out=print, beep=True, interrupts=None, live_every_s=1.0):
+                 out=print, beep=True, interrupts=None, live_every_s=1.0, sync=True):
         self.bus, self.cid, self.steps = bus, int(cid), steps
+        self.sync = sync                                 # False: no SYNC step (--hold)
         self.dt = 1.0 / rate_hz
         self.release_s, self.release_current_s, self.pause_s = release_s, release_current_s, pause_s
         self.clock, self.out, self.beep = clock, out, beep
@@ -610,6 +630,8 @@ class Bench:
                 word = "TAPE MAINTENANT (une fois)" if 1.5 <= el < 3.0 else "attends"
             elif name == "turn":
                 word = "fais tourner lentement"
+            elif name == "hold":
+                word = "HOLD (Ctrl+C = relâche)"
             else:
                 word = "ne touche pas"
             st = self.last_st or {"pos": float("nan"), "spd": float("nan"),
@@ -688,7 +710,7 @@ class Bench:
         stop_reason = None
         try:
             self.preflight()
-            for k, step in enumerate([SYNC_STEP] + list(self.steps)):
+            for k, step in enumerate(self._session_steps()):
                 row = self.run_step(k, step)
                 self.table.append(row)
                 o = row["outcome"]
@@ -716,6 +738,9 @@ class Bench:
         self._fill_metrics()
         return self.table
 
+    def _session_steps(self):
+        return ([SYNC_STEP] if self.sync else []) + list(self.steps)
+
     def frames(self):
         if not self.rows:
             return np.zeros((0, len(COLUMNS)))
@@ -735,7 +760,7 @@ class Bench:
                 "columns": list(COLUMNS), "kinds": list(KINDS),
                 "sub_codes": {"pause": SUB_PAUSE, "release": SUB_RELEASE,
                               "preflight": SUB_PREFLIGHT},
-                "steps": [SYNC_STEP] + list(self.steps), "rate_hz": 1.0 / self.dt,
+                "steps": self._session_steps(), "rate_hz": 1.0 / self.dt,
                 "erpm_per_rads": ERPM_PER_RADS, "v_range_mit": AKE90_V_RANGE,
                 "limits": {"kp": KP_LIMIT, "kd": KD_LIMIT, "I_A": I_LIMIT_A,
                            "temp_C": TEMP_LIMIT_C, "silence_s": SILENCE_S,
@@ -787,7 +812,19 @@ def main(argv=None):
     ap.add_argument("--yes", action="store_true", help="do not ask for the go")
     ap.add_argument("--out", default=None, help="session .npz (default mit_bench_<id>_<ts>.npz)")
     ap.add_argument("--no-beep", action="store_true")
+    ap.add_argument("--hold", action="store_true",
+                    help="one MIT hold at the measured position (no SYNC, no plan)")
+    ap.add_argument("--kp", type=float, default=None, help="--hold: kp, N*m/rad (<= 200)")
+    ap.add_argument("--kd", type=float, default=None, help="--hold: kd, N*m*s/rad (<= 5)")
+    ap.add_argument("--seconds", type=float, default=HOLD_DEFAULT_S,
+                    help="--hold: duration cap, s (default {:g}, max {:g})".format(
+                        HOLD_DEFAULT_S, HOLD_MAX_S))
+    ap.add_argument("--no-runaway", action="store_true",
+                    help="--hold: runaway detector off (current/speed/temp limits stay)")
     a = ap.parse_args(argv)
+
+    if a.hold:
+        return main_hold(a)
 
     if a.phase == "B":
         print("phase B (blocked output, MIT vs SET_CURRENT) is not written yet -- see the plan §4.3")
@@ -831,6 +868,54 @@ def main(argv=None):
     if bench.stop_reason:
         print("\nSTOPPED: {}".format(bench.stop_reason))
     print("tx frames: {}   foreign command frames: {}".format(bench.tx, bench.foreign))
+    return 0 if not bench.stop_reason else 1
+
+
+def main_hold(a):
+    if a.kp is None or a.kd is None:
+        print("!! --hold needs --kp and --kd")
+        return 2
+    if not (0.0 <= a.kp <= KP_LIMIT and 0.0 <= a.kd <= KD_LIMIT):
+        print("!! kp {:g} kd {:g} outside 0..{:g} / 0..{:g}".format(a.kp, a.kd, KP_LIMIT, KD_LIMIT))
+        return 2
+    try:
+        step = hold_step(a.kp, a.kd, a.seconds, runaway=not a.no_runaway)
+    except ValueError as e:
+        print("!! " + str(e))
+        return 2
+    print("mit_bench HOLD  channel {} id {}{}".format(a.channel, a.id,
+                                                      "  [MOCK]" if a.mock else ""))
+    print_plan([step])
+    if a.dry_run:
+        print("dry run: bus not opened")
+        return 0
+    if not a.yes:
+        print("\nCheck: cam NOT linked to the leg, daemon stopped, E-STOP in reach. "
+              "Do not Write gains in the CubeMars tool while the hold runs.")
+        try:
+            if input("Type 'go' to start: ").strip().lower() != "go":
+                print("not started")
+                return 1
+        except EOFError:
+            return 1
+    out = a.out or "mit_hold_{}_kp{:g}_kd{:g}_{}.npz".format(
+        a.id, a.kp, a.kd, time.strftime("%Y%m%d_%H%M%S"))
+    bus = canio.open_buses(a.interface, [a.channel], mock=a.mock)[a.channel]
+    bench = Bench(bus, a.id, [step], beep=not a.no_beep, sync=False)
+    try:
+        bench.run()
+    finally:
+        try:
+            bench._fill_metrics()
+            bench.save(out)
+            print("\nsaved {}  ({} frames)".format(out, len(bench.rows)))
+        finally:
+            bus.shutdown()
+    print("")
+    for line in summary_lines(bench.table):
+        print(line)
+    if bench.stop_reason:
+        print("\nSTOPPED: {}".format(bench.stop_reason))
     return 0 if not bench.stop_reason else 1
 
 

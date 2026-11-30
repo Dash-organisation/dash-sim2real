@@ -380,3 +380,53 @@ def test_save_roundtrip(tmp_path):
     steps = json.loads(str(z["steps_json"]))
     assert [s["id"] for s in steps] == ["SYNC", "T1"]
     assert json.loads(str(z["journal_json"]))[0]["event"] == "preflight"
+
+
+# ------------------------------------------------------------------ --hold
+def test_hold_runs_one_mit_step_without_sync_and_releases(monkeypatch):
+    step = B.hold_step(50.0, 1.0, seconds=0.4)
+    bus = FakeBus()
+    bench, table, lines = run(bus, [step], sync=False)
+    assert [r["id"] for r in table] == ["HOLD"]
+    assert table[0]["outcome"] == "ok"
+    mit_frames = [d for _, c, d in bus.sent if c == 8 and d != LIMP]
+    assert mit_frames and mit_frames[0] == bytes(mit.pack(math.radians(POS0), 50.0, 1.0)[0])
+    assert_released(bus)
+
+
+def test_hold_ctrl_c_once_releases_and_ends():
+    intr = B.Interrupts()
+
+    def fault(b, t):
+        if t > 0.2:
+            intr.count = 1
+    bus = FakeBus(fault=fault)
+    bench, table, _ = run(bus, [B.hold_step(50.0, 1.0, seconds=30.0)], sync=False,
+                          interrupts=intr)
+    assert [r["outcome"] for r in table] == ["abort:operator"]
+    assert table[0]["t_end"] - table[0]["t_start"] < 2.0
+    assert bench.stop_reason is None
+    assert_released(bus)
+
+
+def test_hold_guards_still_trip():
+    bus = FakeBus(fault=lambda b, t: {"cur": 20.0} if t > 0.2 else None)
+    bench, table, _ = run(bus, [B.hold_step(50.0, 1.0, seconds=5.0)], sync=False)
+    assert table[0]["outcome"] == "abort:current"
+    assert_released(bus)
+
+
+def test_hold_cli_refuses_bad_gains_and_durations(capsys):
+    assert B.main(["--hold", "--kp", "50"]) == 2                       # kd missing
+    assert B.main(["--hold", "--kp", "250", "--kd", "1"]) == 2
+    assert B.main(["--hold", "--kp", "50", "--kd", "6"]) == 2
+    assert B.main(["--hold", "--kp", "50", "--kd", "1", "--seconds", "5000"]) == 2
+    assert B.main(["--hold", "--kp", "50", "--kd", "1", "--dry-run"]) == 0
+    assert "MIT kp 50 kd 1" in capsys.readouterr().out
+
+
+def test_hold_cli_on_mockbus(tmp_path):
+    out = str(tmp_path / "h.npz")
+    rc = B.main(["--hold", "--kp", "5", "--kd", "0.5", "--seconds", "0.3", "--mock", "--yes",
+                 "--no-beep", "--out", out])
+    assert rc == 0 and os.path.exists(out)
