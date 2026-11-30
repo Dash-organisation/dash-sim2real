@@ -82,6 +82,23 @@ planche, en **SET_POS** (rigide), pieds à une position connue (repérer l'arri�
   x donne la hauteur du centre de gravité.
 - Capture `capture_pose.py m2_<pose>` à chaque relevé (angles réels, IMU).
 
+**M2b — Fil à plomb (méthode retenue le 30/11, remplace M2 si elle passe ses contrôles).** Le robot
+pend à **une seule** ficelle attachée à un trou de la plaque alu du haut (4 trous M6/M8 aux coins),
+toutes les articulations tenues en SET_POS dans la pose de départ. Au repos, le centre de gravité est
+sur la verticale du point d'attache ; l'accéléromètre donne cette verticale dans le repère du torse.
+Deux trous en diagonale (avant droit, arrière gauche) → deux droites → le centre de gravité ; les deux
+autres trous → contrôle (écart des droites = erreur mesurée).
+- Capture : `tools/twin/capture_hang.py <TROU>` sur le Pi (lecture seule), 20 s, verdict « STILL ».
+- Référence de repère : `capture_hang.py LEVEL`, plaque mise de niveau sur les deux axes au téléphone.
+  Sans elle, le repère est celui de la calibration du support de l'IMU, dont la référence « debout »
+  est le robot pendu au harnais, donc incliné d'un angle qui dépend justement du centre de gravité.
+- Calcul : `tools/twin/hang_com.py` (auto-test : `--selftest`). Incertitude attendue ≈ ± 2 mm (1σ) si
+  les trous sont connus à ± 1,5 mm et le repère à ± 0,3° (inclinaison) / ± 2° (cap).
+- À fournir : coordonnées des 4 points d'attache dans le repère `torso` du modèle (X avant, Y gauche,
+  Z haut, origine au site `imu`), depuis Fusion. Introuvables dans le maillage `EXPORT_body-v4_1`.
+- Sécurité : anneau ou manille vissé (pas la ficelle dans le filetage), corde ≥ 50 kg, harnais en
+  secours détendu, rien sous le robot, arrêt d'urgence à portée, pas de câble attaché (SSH en Wi-Fi).
+
 **M3 — Jambes suspendues, balayage statique.** Robot suspendu, pieds dans le vide. Chaque jambe
 parcourt ≈ 10 poses en SET_POS (mode **MEASURE** statique de l'interface). `controller/identification/
 run.py` en tire Kt, frottement et masses × centres de gravité des segments (outil existant ;
@@ -100,8 +117,11 @@ Ki_I / Kp_I ≈ Rs / Ls).
 deux côtés pareil) en gardant le tangage IMU ≈ 0°, jusqu'à ce que les cames tombent vers 1–2 A.
 `capture_pose.py torse_plat`. Vérification : en MIT hold kp 200 / kd 1, il doit rester en place.
 
-**M7 — Semelle.** Longueur et largeur de la semelle, épaisseur du patin, position de l'arrière du
-talon et du bout du pied par rapport à l'axe du genou (règle, photo de profil).
+**M7 — Semelle (CAD, 30/11).** Deux patins par pied dans le modèle (`foot_*_col`, `heel_*_col`, tirés du
+maillage par `build_three_standing.py`) : 5,3 × 3,5 cm et 4,7 × 3,5 cm, emprise totale ≈ 27 cm le long
+du pied. Annoncé par Tim pour le robot réel : ≈ 4 cm de large, 5 à 8 cm de long. À confirmer à la
+règle : longueur de chaque patin et emprise totale ; un patin 2–3 cm plus long que dans le modèle
+déplace d'autant la limite avant ou arrière du polygone d'appui.
 
 **Déjà en main** : pose A (`DASH01_pose_2026-11-30/pose_equilibre_avant_…json`) ; pose de départ en
 SET_POS des runs 3 à 5 (courants 7–11 A, harnais non contrôlé) ; seuil de raideur (pose de départ
