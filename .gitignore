@@ -65,3 +65,5 @@ controller/fixed_gait/calibration/_selftest/
 # Keep deployed policies
 !controller/deploy/bundles/*.npz
 !checkpoints/**/best.msgpack
+# CAD export the standing-plant builder reads (copied from MuJoCo/EXPORT_assembly-xshape, not versioned)
+xshape_closed/
