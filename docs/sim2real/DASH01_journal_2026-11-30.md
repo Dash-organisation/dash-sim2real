@@ -457,6 +457,16 @@ pour la came gauche) ; sans conséquence, les gains sont réécrits ensuite.
 - Cible ÷ 3, mêmes valeurs absolues sur les 4 : Kp_I ≈ 0,069, Ki_I ≈ 800 (gains d'origine de la
   came gauche ÷ 3), entre ÷ 2 (0,1 / 1200) et ÷ 4 (0,0517 / 600) validés au banc.
 
+### 5.12 MIT hold à ÷ 3 (soir)
+
+Gains de courant passés à ÷ 3 sur les 4 AKE90-8 (cible Kp_I ≈ 0,069 / Ki_I ≈ 800 ; valeurs exactes à
+confirmer par Tim). MIT hold, kp_MIT 300 :
+- **kd_MIT 1 : silencieux.**
+- **kd_MIT 5 : du bruit revient.**
+- kd 2 et 3 : pas encore testés. La charge (harnais, courant des cames) n'est pas notée.
+
+Conséquence : kd 5 est exclu, sur le robot comme à l'entraînement ; le plafond kd_max est entre 1 et 5.
+
 ## 6. Ce qu'on a compris
 
 1. **La boucle de courant du drive fait partie du problème.** Le 25/11, on concluait que
