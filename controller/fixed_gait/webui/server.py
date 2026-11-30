@@ -744,9 +744,11 @@ def api_manual_policy_pose():
 
 @app.post("/api/manual/hold")
 def api_manual_hold_law():
-    """{"mit": bool?, "gains": {"abd"|"cam"|"thigh": {"kp": N*m/rad, "kd": N*m*s/rad}}?}: how MANUAL
+    """{"mit": bool?, "gains": {"abd"|"cam"|"thigh": {"kp": A/rad, "kd": A*s/rad}}?}: how MANUAL
     holds a pose. mit false = SET_POS (the drive's own servo loop), true = the MIT force frame at
-    these gains. Gains are clipped to daemon.HOLD_KP_MAX / HOLD_KD_MAX and kept across restarts."""
+    these gains. Gains are clipped to daemon.HOLD_KP_MAX / HOLD_KD_MAX and kept across restarts.
+    They are the DRIVE's units (its MIT law commands current, measured 2026-11-30): x1.85 for
+    N*m/rad on the cams and thighs, x3.96 on the hip rolls."""
     b = request.get_json(force=True, silent=True) or {}
     token, err = _acquire_control(b)
     if err:
@@ -761,6 +763,72 @@ def api_manual_hold_law():
     if hold is None:
         return _err(why)
     return _ok(token=token, hold=hold)
+
+
+@app.get("/api/manual/pelvis")
+def api_manual_pelvis_get():
+    """The pelvis slider's state (req, cur, frozen, why, feasible_mm) and the table's prediction at
+    the ramped offset. The same dict rides in /api/state_hot under manual.pelvis."""
+    return jsonify({"ok": True, "pelvis": _dm().pelvis_state()})
+
+
+@app.post("/api/manual/pelvis")
+def api_manual_pelvis():
+    """{"offset_mm": float}: slide the pelvis fore-aft over flat feet (+ = forward), MANUAL only,
+    from the standing pose; ramped and guarded by the daemon (daemon.pelvis_set)."""
+    why = _require_calibrated()
+    if why:
+        return _err(why, 403)
+    b = request.get_json(force=True, silent=True) or {}
+    token, err = _acquire_control(b)
+    if err:
+        return _err(err, 409)
+    if "offset_mm" not in b:
+        return _err("offset_mm is required")
+    ok, why = _dm().pelvis_set(b.get("offset_mm"))
+    if not ok:
+        return _err(why)
+    return _ok(token=token, note=why, pelvis=_dm().pelvis_state())
+
+
+@app.post("/api/manual/pelvis/home")
+def api_manual_pelvis_home():
+    """Ramp the pelvis back to 0 mm; lifts a freeze (the guards do not stop the way back)."""
+    why = _require_calibrated()
+    if why:
+        return _err(why, 403)
+    b = request.get_json(force=True, silent=True) or {}
+    token, err = _acquire_control(b)
+    if err:
+        return _err(err, 409)
+    ok, why = _dm().pelvis_home()
+    return _ok(token=token, pelvis=_dm().pelvis_state()) if ok else _err(why)
+
+
+@app.post("/api/manual/pelvis/resume")
+def api_manual_pelvis_resume():
+    """Lift a freeze of the pelvis slider (it freezes again if the cause is still there)."""
+    why = _require_calibrated()
+    if why:
+        return _err(why, 403)
+    b = request.get_json(force=True, silent=True) or {}
+    token, err = _acquire_control(b)
+    if err:
+        return _err(err, 409)
+    ok, why = _dm().pelvis_resume()
+    return _ok(token=token, pelvis=_dm().pelvis_state()) if ok else _err(why)
+
+
+@app.post("/api/manual/pelvis/capture")
+def api_manual_pelvis_capture():
+    """{"seconds"?: 3}: average the robot over a window at the current offset and write
+    data/measurements/pelvis_<stamp>_<mm>mm.json. Blocks for the window. Moves nothing, so it needs
+    no control token."""
+    b = request.get_json(force=True, silent=True) or {}
+    path, summary, why = _dm().pelvis_capture(b.get("seconds", 3.0))
+    if path is None:
+        return _err(why)
+    return _ok(file=os.path.basename(path), summary=summary)
 
 
 @app.post("/api/balance/start")

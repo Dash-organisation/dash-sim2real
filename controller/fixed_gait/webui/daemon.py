@@ -27,6 +27,7 @@ import numpy as np
 
 import paths
 import balance
+import pelvis as pelvismod             # the pelvis slider's table (tools/twin/pelvis_lut.py)
 import blackbox
 import calibration as calibmod           # PoseAnchor: continuity across a daemon restart
 import policy_ws                         # signed workspace clearance for a standing policy run
@@ -152,19 +153,35 @@ JOINT_TRIM_LIMIT_DEG = 20.0
 # MANUAL hold stiffness. By default a held joint is a SET_POS command, and its stiffness is the
 # drive's own servo position loop, configured in the firmware and not adjustable from here. With
 # the MIT hold on, MANUAL (the hold-before-move, sliders, Home, the standing hold, ⚖ Balance) sends
-# the force-control frame instead, tau = kp * (p_des - p) - kd * v, with the operator's kp/kd per
+# the force-control frame instead, Iq = kp * (p_des - p) - kd * v, with the operator's kp/kd per
 # joint role. Same targets, same slew, same tracking trip: only the law at the drive changes. Off
 # by default. The caps are the operator's range, well inside mit.py's 0-500 / 0-5 wire spans; the
 # policy's impedance channel spans kp 40-500, kd 1-5 for comparison, POLICY_APPROACH_KP 40 carries a
 # leg. Kept per role because the hip roll (AK60-39) and the sagittal pair (AKE90-8) differ.
-HOLD_KP_MAX = 300.0               # N*m/rad at the output shaft
-HOLD_KD_MAX = 5.0                 # N*m*s/rad
+# UNITS: these gains go to the drive as they are, and the drive's MIT law commands CURRENT (measured
+# 2026-11-30, journal §5.10, deploy/jointmap.py): kp is in A/rad and kd in A*s/rad at the output
+# shaft, NOT N*m/rad. The joint torque is Iq * kt_joint * 0.85, i.e. x1.85 N*m/A on the cams and
+# thighs (AKE90-8) and x3.96 on the hip rolls (AK60-39): kp 100 on a cam is ~185 N*m/rad.
+HOLD_KP_MAX = 300.0               # A/rad at the output shaft (drive units, see above)
+HOLD_KD_MAX = 5.0                 # A*s/rad
 HOLD_GAINS_DEFAULT = {"abd": {"kp": 100.0, "kd": 2.0}, "cam": {"kp": 100.0, "kd": 2.0},
                       "thigh": {"kp": 100.0, "kd": 2.0}}
 BALANCE_IMU_STALE_S = 0.3         # older attitude than this: stop balancing, hold the pose. A
                                    # shorter gap (a busy Pi, a missed I2C read) holds the last
                                    # correction instead; the policy tolerates 0.2 s the same way
 BALANCE_IMU_LATE_S = 0.05          # the IMU runs at 200 Hz: a sample older than this is a hiccup
+
+# Pelvis slider (pelvis.py, plan DASH01_plan_curseur_bassin_2026-11-30): inside MANUAL, slide the
+# pelvis fore-aft over flat feet by a table built on the MuJoCo plant (both legs, cams + thighs;
+# hip rolls untouched), in whatever hold law hold_settings chose. The ramp and the guards live
+# HERE, in the 100 Hz loop, not in the browser: a tab that stalls or closes must not be able to
+# leave a target running. A guard FREEZES the slider (the pose stays held, nothing goes limp) until
+# the operator resumes or sends it back to 0.
+PELVIS_RATE_MM_S = 5.0             # ramp speed of the offset
+PELVIS_PITCH_STOP_DEG = 15.0       # |IMU pitch| above this: freeze
+PELVIS_AMP_STOP = 15.0             # |current| of a cam or thigh above this (A): freeze
+PELVIS_START_TOL_DEG = 4.0         # every joint this close to the standing pose to start (Home first)
+PELVIS_CAPTURE_MAX_S = 10.0
 
 # ===================================================================== pre-move safety (2026-08-10)
 # On 2026-08-10 a joint destroyed itself: left.cam was commanded absolutely against a calibration
@@ -675,7 +692,8 @@ def _pos_loop_error_ratio(f):
 
 class RobotDaemon(threading.Thread):
     def __init__(self, interface="socketcan", mock=False, calib=None, wstore=None, fklut=None,
-                 bb=None, balance_file=None, anchor_file=None, can_backend=None):
+                 bb=None, balance_file=None, anchor_file=None, can_backend=None,
+                 pelvis_lut_file=None):
         super().__init__(daemon=True, name="RobotDaemon")
         self.interface = interface
         self.mock = mock
@@ -714,6 +732,13 @@ class RobotDaemon(threading.Thread):
         self._bal_file = balance_file
         self._load_balance_settings()
         self._stand_hold = False            # holding the (trimmed) standing pose: trims re-pose it
+        # pelvis slider: active / requested and ramped offset (mm) / freeze + reason / the pose
+        # the offsets are added to (the trimmed standing pose at activation, never the current one)
+        self._pelvis = dict(active=False, req_mm=0.0, cur_mm=0.0, frozen=False, why="", base=None,
+                            homing=False, relax=False)
+        self._pelvis_cap = None             # a running "capture this point" window (tick fills it)
+        self._pelvis_lut, self._pelvis_lut_why = pelvismod.PelvisLut.load(
+            pelvis_lut_file or pelvismod.LUT_FILE)
         self._home_relax = False            # guided move started from a pose the band net rejects
         self._home_slew = 20.0
         self._sine = {n: dict(enabled=False, a=-10.0, b=10.0, freq=0.3, _blend0=None)
@@ -871,10 +896,11 @@ class RobotDaemon(threading.Thread):
         h_lo, h_hi = self._hard_bounds(side, role)
         return max(lo, h_lo), min(hi, h_hi)
 
-    def _validate_pose(self, targets, override):
+    def _validate_pose(self, targets, override, net=True):
         """Check a FULL normalized pose {name: deg} (hard clamps + workspace / feasibility).
         Called from HTTP threads at request time so refusals are immediate and the daemon never
-        chases an out-of-band target."""
+        chases an out-of-band target. net=False skips the feasibility net (a pelvis slider whose
+        standing pose the net itself rejects, like Home's relax); the hard clamps always apply."""
         for n, v in targets.items():
             side, role = paths.split_name(n)
             lo, hi = self._hard_bounds(side, role)
@@ -892,7 +918,7 @@ class RobotDaemon(threading.Thread):
                                              targets[f"{side}.cam"], targets[f"{side}.thigh"])
                 if not ok:
                     return False, reason
-        if override and self.fklut is not None and self.fklut.available:
+        if override and net and self.fklut is not None and self.fklut.available:
             for side in paths.SIDES:
                 ok, reason = self.fklut.feasible_check(side, targets[f"{side}.cam"],
                                                        targets[f"{side}.thigh"])
@@ -943,6 +969,7 @@ class RobotDaemon(threading.Thread):
                 self._home_active = False           # user jogging cancels a homing move
                 self._bal = None                    # ... and balancing
                 self._stand_hold = False            # ... and it no longer holds the stand
+                self._pelvis_drop()                 # ... and the pelvis slider
             if override is not None:
                 self._manual_override = bool(override)
             if slew_dps is not None:
@@ -981,6 +1008,7 @@ class RobotDaemon(threading.Thread):
             self._home_active = False               # touching sine cancels a homing move
             self._bal = None                        # ... and balancing
             self._stand_hold = False
+            self._pelvis_drop()
             self._req_mode = "MANUAL"
         return True, ""
 
@@ -1012,6 +1040,7 @@ class RobotDaemon(threading.Thread):
         with self.lock:
             self._manual_targets = self._stand_targets()
             self._bal = None
+            self._pelvis_drop()
             self._stand_hold = True
             self._home_active = True
             self._home_kind = "stand"
@@ -1084,6 +1113,7 @@ class RobotDaemon(threading.Thread):
         with self.lock:
             self._manual_targets = dict(targets)
             self._bal = None
+            self._pelvis_drop()
             self._stand_hold = False            # a trim must not re-pose it: the policy sees none
             self._home_active = True
             self._home_kind = "policy"
@@ -1135,6 +1165,7 @@ class RobotDaemon(threading.Thread):
         with self.lock:
             bal.set_trim(**self._bal_trim)
             self._bal = bal
+            self._pelvis_drop()
             self._home_active = False
             self._manual_override = False
             for s in self._sine.values():
@@ -1239,6 +1270,293 @@ class RobotDaemon(threading.Thread):
         self._save_balance_settings()
         self._bb_event("balance.gains", **out)
         return out
+
+    # ---------------------------------------------------------------- pelvis slider (pelvis.py)
+    def _pelvis_pose(self, base, mm):
+        """The full 6-joint pose for offset `mm`: base + the table's cam/thigh offsets."""
+        pose = dict(base)
+        for n, v in self._pelvis_lut.offsets(mm).items():
+            pose[n] = base[n] + v
+        return pose
+
+    def _pelvis_drop(self):
+        """Another MANUAL action took over (caller holds self.lock): the slider lets go, the pose
+        that action commands wins. Nothing moves because of this."""
+        p = self._pelvis
+        if p["active"]:
+            p.update(active=False, homing=False)
+            return True
+        return False
+
+    def pelvis_set(self, offset_mm, _homing=False):
+        """Ask for a pelvis offset (mm, + = pelvis forward over the feet). Returns (ok, why).
+
+        Refused outside MANUAL, without a valid table, outside the table's feasible range, during
+        ⚖ Balance, without a live IMU (the pitch guard needs it), and -- on the first request -- unless
+        the robot is at the standing pose (press 🏠 Home first): the offset is always added to the
+        trimmed standing pose, so it always means the same thing. The whole path from the current
+        offset to the request is checked like a manual target (_validate_pose, feasibility net)
+        before it is accepted. A frozen slider stays frozen: resume or send it home."""
+        lut = self._pelvis_lut
+        if lut is None:
+            return False, self._pelvis_lut_why
+        if self.mode != "MANUAL":
+            return False, "the pelvis slider works in MANUAL: press 🏠 Home first"
+        try:
+            req = float(offset_mm)
+        except (TypeError, ValueError):
+            return False, "offset_mm must be a number"
+        if not np.isfinite(req):
+            return False, "offset_mm must be a finite number"
+        req = lut.snap(req)
+        if not lut.inside(req):
+            return False, (f"{req:+.0f} mm is outside the table's feasible range "
+                           f"[{lut.feasible[0]:+.0f}, {lut.feasible[1]:+.0f}] mm")
+        if not _homing:
+            if self._balance_imu() is None:
+                return False, ("no live IMU attitude: the pelvis slider freezes on pitch, it needs "
+                               "the Sense HAT running")
+            mount = getattr(self.sense, "mount", None)
+            if mount is not None and (not getattr(mount, "calibrated", True)
+                                      or getattr(mount, "conflict", False)):
+                return False, ("the IMU mount is not calibrated (or its tilts conflict): the pitch "
+                               "guard would read chip axes -- run the mount calibration in the "
+                               "sensor panel first")
+        with self.lock:
+            if self._bal is not None:
+                return False, "⚖ Balance is running: stop it first"
+            p = dict(self._pelvis)
+            if not p["active"]:
+                base = self._stand_targets()
+        if not p["active"]:
+            pose = {n: self.calib.norm(n, m.pos) for n, m in self.by_name.items()
+                    if m.pos is not None}
+            if len(pose) != paths.N_MOTORS:
+                return False, "a drive is silent"
+            off = {n: pose[n] - base[n] for n in paths.MOTOR_NAMES}
+            worst = max(off, key=lambda n: abs(off[n]))
+            if abs(off[worst]) > PELVIS_START_TOL_DEG:
+                return False, (f"not at the standing pose ({worst} is {off[worst]:+.1f} deg off, "
+                               f"limit {PELVIS_START_TOL_DEG:.0f}): press 🏠 Home and wait for it "
+                               "to arrive")
+            # Home's rule: if the feasibility net rejects the standing pose ITSELF (a model_map that
+            # does not fit this robot), it cannot judge offsets around it either -- run on the hard
+            # clamps and the tracking trip, as Home does to get there, and say so in the state
+            relax = any(not self.fklut.feasible_check(side, base[f"{side}.cam"],
+                                                      base[f"{side}.thigh"])[0]
+                        for side in paths.SIDES) if (
+                self.fklut is not None and getattr(self.fklut, "available", False)) else False
+            p.update(base=base, cur_mm=0.0, relax=relax)
+        a, b = sorted((p["cur_mm"], req))
+        for mm in list(np.arange(a, b, lut.step)) + [b]:
+            ok, why = self._validate_pose(self._pelvis_pose(p["base"], float(mm)), True,
+                                          net=not p["relax"])
+            if not ok:
+                with self.lock:
+                    self._last_reject = f"pelvis {mm:+.0f} mm: {why}"
+                return False, f"pelvis {mm:+.0f} mm: {why}"
+        with self.lock:
+            if self.mode != "MANUAL" or self._bal is not None:
+                return False, "MANUAL ended meanwhile"
+            q = self._pelvis
+            first = not q["active"]
+            if first:
+                q.update(active=True, base=p["base"], cur_mm=0.0, frozen=False, why="",
+                         relax=p["relax"])
+                self._home_active = False
+                self._stand_hold = False
+                for s in self._sine.values():
+                    s["enabled"] = False
+                self._manual_targets.update(self._pelvis_pose(q["base"], 0.0))
+            q["req_mm"] = req
+            q["homing"] = bool(_homing)
+            frozen, why = q["frozen"], q["why"]
+        self._bb_event("pelvis.set", req_mm=req, first=first, homing=bool(_homing),
+                       frozen=frozen)
+        if frozen:
+            return True, f"recorded, but the slider is frozen ({why}): resume to move"
+        return True, ""
+
+    def pelvis_home(self):
+        """Back to 0 mm along the same ramp. Lifts a freeze, and the guards do not freeze the way
+        back (it is the way out of what tripped them); the hard and feasibility checks still apply."""
+        with self.lock:
+            p = self._pelvis
+            if not p["active"]:
+                return False, "the pelvis slider is not active"
+            was = p["frozen"], p["why"]
+            p.update(frozen=False, why="")
+        ok, why = self.pelvis_set(0.0, _homing=True)
+        if not ok:
+            with self.lock:
+                if not self._pelvis["active"] or self._pelvis["req_mm"] != 0.0:
+                    self._pelvis.update(frozen=was[0], why=was[1])
+            return False, why
+        self._bb_event("pelvis.home", was_frozen=was[0], why=was[1])
+        return True, ""
+
+    def pelvis_resume(self):
+        """Lift a freeze. If what tripped it is still true, the next tick freezes it again."""
+        with self.lock:
+            p = self._pelvis
+            if not p["active"]:
+                return False, "the pelvis slider is not active"
+            was = p["why"]
+            p.update(frozen=False, why="")
+        self._bb_event("pelvis.resume", why=was)
+        return True, ""
+
+    def _pelvis_guard(self):
+        """Why the slider must not move right now, or "" -- IMU pitch, a cam / thigh current, a
+        stale IMU."""
+        imu = self._balance_imu()
+        if imu is None:
+            return "IMU attitude missing or stale"
+        if abs(imu[0]) > PELVIS_PITCH_STOP_DEG:
+            return f"IMU pitch {imu[0]:+.1f} deg beyond {PELVIS_PITCH_STOP_DEG:.0f}"
+        for n, m in self.by_name.items():
+            if n.endswith(".abd") or m.pos is None:
+                continue
+            if abs(m.cur) > PELVIS_AMP_STOP:
+                return f"{n} current {m.cur:+.1f} A beyond {PELVIS_AMP_STOP:.0f}"
+        return ""
+
+    def _tick_pelvis(self, now, dt):
+        """Ramp the slider one tick (caller: _tick_manual, past the hold-before-move window) and
+        write its pose into the MANUAL targets. Returns True while the slider is active."""
+        with self.lock:
+            p = self._pelvis
+            if not p["active"] or self._bal is not None:
+                return False
+            cur, req, frozen, homing, base = p["cur_mm"], p["req_mm"], p["frozen"], p["homing"], p["base"]
+            relax = p["relax"]
+        why = self._pelvis_guard()
+        froze = ""
+        new = cur
+        if why and not homing and not frozen:
+            froze = why
+        elif not frozen and cur != req:
+            step = PELVIS_RATE_MM_S * dt
+            new = cur + float(np.clip(req - cur, -step, step))
+            ok, reason = self._validate_pose(self._pelvis_pose(base, new), True, net=not relax)
+            if not ok:
+                froze, new = f"target refused: {reason}", cur
+        with self.lock:
+            p = self._pelvis
+            if not p["active"]:
+                return False
+            if froze:
+                p.update(frozen=True, why=froze)
+            p["cur_mm"] = new
+            if p["homing"] and new == p["req_mm"]:
+                p["homing"] = False
+            self._manual_targets.update(self._pelvis_pose(base, new))
+            cap = self._pelvis_cap
+        if froze:
+            self._bb_event("pelvis.freeze", why=froze, cur_mm=new, req_mm=req)
+        if cap is not None and not cap["done"].is_set():
+            self._pelvis_sample(cap, now, new)
+        return True
+
+    def _pelvis_sample(self, cap, now, cur_mm):
+        s = {"t": now, "cur_mm": cur_mm}
+        with self.lock:
+            tg = dict(self._manual_targets)
+        for n, m in self.by_name.items():
+            s["target." + n] = tg.get(n)
+            if m.pos is not None:
+                s["pos." + n] = self.calib.norm(n, m.pos)
+                s["cur." + n] = float(m.cur)
+                s["temp." + n] = float(m.temp)
+        imu = self._balance_imu()
+        if imu is not None:
+            s["imu.pitch"], s["imu.roll"] = float(imu[0]), float(imu[1])
+        sh = self.sense
+        if sh is not None and hasattr(sh, "snapshot"):
+            acc = (sh.snapshot() or {}).get("acc_chip")
+            if acc:
+                for k, v in zip("xyz", acc):
+                    s["imu.acc_chip_" + k] = v
+        cap["samples"].append(s)
+        if time.monotonic() >= cap["t_end"]:
+            cap["done"].set()
+
+    def pelvis_capture(self, seconds=3.0):
+        """"Capture this point": mean and std over `seconds` of the ramped offset, targets,
+        positions, currents, temperatures, IMU pitch / roll / acc_chip, with the hold law and the
+        table's prediction at the same offset. Written to data/measurements/pelvis_<stamp>_<mm>mm.json.
+        Blocks for the window. Returns (path, summary, "") or (None, None, why)."""
+        try:
+            seconds = float(seconds)
+        except (TypeError, ValueError):
+            return None, None, "seconds must be a number"
+        if not 0.2 <= seconds <= PELVIS_CAPTURE_MAX_S:
+            return None, None, f"seconds must be within [0.2, {PELVIS_CAPTURE_MAX_S:.0f}]"
+        with self.lock:
+            if not self._pelvis["active"] or self.mode != "MANUAL":
+                return None, None, "the pelvis slider is not active"
+            if self._pelvis_cap is not None and not self._pelvis_cap["done"].is_set():
+                return None, None, "a capture is already running"
+            cap = {"samples": [], "t_end": time.monotonic() + seconds, "done": threading.Event(),
+                   "aborted": ""}
+            self._pelvis_cap = cap
+            hold = self._hold_snapshot()
+            p = dict(self._pelvis)
+        self._bb_event("pelvis.capture_start", seconds=seconds, cur_mm=p["cur_mm"])
+        cap["done"].wait(seconds + 2.0)
+        with self.lock:
+            if self._pelvis_cap is cap:
+                self._pelvis_cap = None
+            p_end = dict(self._pelvis)
+        if cap["aborted"] or not cap["done"].is_set():
+            return None, None, "capture interrupted: " + (cap["aborted"] or "the loop stopped sampling")
+        sm = cap["samples"]
+        if len(sm) < 5:
+            return None, None, "capture got too few samples"
+        keys = sorted({k for s in sm for k in s if k != "t"})
+        st = pelvismod.stats(sm, keys)
+        mm = st["cur_mm"]["mean"]
+        lut = self._pelvis_lut
+        hold["drive_units"] = "kp A/rad, kd A*s/rad (the drive's MIT law)"
+        doc = {"kind": "pelvis_capture", "saved": time.strftime("%Y-%m-%dT%H:%M:%S"),
+               "seconds": seconds, "n_samples": len(sm), "offset_mm": mm,
+               "req_mm": p_end["req_mm"], "frozen": p_end["frozen"], "why": p_end["why"],
+               "moving": st["cur_mm"]["std"] > 1e-6, "base": p["base"], "hold_law": hold,
+               "stats": st, "predicted": lut.predict(mm), "table": lut.info()}
+        name = "pelvis_{}_{:+.0f}mm.json".format(time.strftime("%Y%m%d_%H%M%S"), mm)
+        path = os.path.join(paths.MEASURE_DIR, name)
+        os.makedirs(paths.MEASURE_DIR, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(doc, f, indent=1)
+        summary = {"file": name, "offset_mm": mm, "n_samples": len(sm),
+                   "pitch_deg": (st.get("imu.pitch") or {}).get("mean"),
+                   "amps": {n: (st.get("cur." + n) or {}).get("mean") for n in pelvismod.JOINTS},
+                   "predicted_amps": doc["predicted"]["amps"]}
+        self._bb_event("pelvis.capture", file=name, offset_mm=mm, n=len(sm))
+        return path, summary, ""
+
+    def _pelvis_pub(self):
+        """The slider's state for the snapshot (caller holds self.lock)."""
+        p = self._pelvis
+        lut = self._pelvis_lut
+        out = {"available": lut is not None, "why_unavailable": self._pelvis_lut_why,
+               "active": p["active"], "req_mm": p["req_mm"], "cur_mm": round(p["cur_mm"], 2),
+               "frozen": p["frozen"], "why": p["why"], "homing": p["homing"],
+               "relaxed": p["active"] and p["relax"],
+               "capturing": self._pelvis_cap is not None and not self._pelvis_cap["done"].is_set(),
+               "rate_mm_s": PELVIS_RATE_MM_S, "pitch_stop_deg": PELVIS_PITCH_STOP_DEG,
+               "amp_stop": PELVIS_AMP_STOP, "imu_pitch_deg": None}
+        imu = self._balance_imu() if self.sense is not None else None
+        if imu is not None:
+            out["imu_pitch_deg"] = round(float(imu[0]), 2)
+        if lut is not None:
+            out.update(lut.info())
+            out["predicted"] = lut.predict(p["cur_mm"])
+        return out
+
+    def pelvis_state(self):
+        with self.lock:
+            return self._pelvis_pub()
 
     def _stand_pose(self):
         """STAND_POSE_DEG with the per-joint trims applied (caller holds self.lock).
@@ -1470,6 +1788,7 @@ class RobotDaemon(threading.Thread):
         with self.lock:
             self._manual_targets.update(targets)
             self._bal = None
+            self._pelvis_drop()
             self._home_active = True
             self._home_kind = "center"
             self._stand_hold = False
@@ -1931,6 +2250,14 @@ class RobotDaemon(threading.Thread):
             self._policy_worker_release(self._pol, "mode {} -> {}: {}".format(old, mode, reason))
         if mode != "MANUAL":
             self._stand_hold = False            # a trim must never move a robot that left MANUAL
+            with self.lock:
+                dropped = self._pelvis_drop()   # the slider lives inside MANUAL, like balancing
+                cap = self._pelvis_cap
+            if cap is not None and not cap["done"].is_set():
+                cap["aborted"] = f"mode {old} -> {mode}"
+                cap["done"].set()
+            if dropped:
+                self._bb_event("pelvis.stop", reason=f"mode {old} -> {mode}: {reason}")
         if mode != "MANUAL" and self._bal is not None:
             with self.lock:
                 self._bal = None                # balancing lives inside MANUAL and never outlives it
@@ -2523,12 +2850,17 @@ class RobotDaemon(threading.Thread):
                           if m.pos is not None}
             return
 
+        # pelvis slider: ramps its offset and writes the pose into _manual_targets. Like ⚖ Balance
+        # it is a guided move under the feasibility net (its whole path was checked at request time)
+        pelvis_on = self._tick_pelvis(now, dt)
         with self.lock:
             desired = dict(self._manual_targets)
             homing = self._home_active
             bal = self._bal
-            override = self._manual_override or homing   # homing trusts the feasibility net, not
-            slew = self._home_slew if homing else self._slew_dps   # the eroded gait polygon
+            # homing (and the pelvis slider) trusts the feasibility net, not the eroded gait polygon
+            override = self._manual_override or homing or pelvis_on
+            pelvis_relax = pelvis_on and self._pelvis["relax"]
+            slew = self._home_slew if homing else self._slew_dps
             sine = {n: dict(s) for n, s in self._sine.items()}
 
         if bal is not None:
@@ -2599,7 +2931,7 @@ class RobotDaemon(threading.Thread):
                     break
             if not bad:
                 self._home_relax = False                   # back in the band: re-arm the net
-            elif not (homing and self._home_relax):
+            elif not ((homing and self._home_relax) or pelvis_relax):
                 self._last_reject = bad
                 self._held = held_before
                 return
@@ -2609,7 +2941,9 @@ class RobotDaemon(threading.Thread):
                 # Home / ⌖ Centre. The destination was validated before the move was accepted, the
                 # slew is slow, and the hard clamps, the tracking-error trip and the E-STOP all
                 # still apply. The net re-arms the moment the leg is back inside the band (above).
-                note = f"recovering toward a checked target — {bad}"
+                note = (f"pelvis slider on the hard clamps only (the net rejects its standing "
+                        f"pose) — {bad}" if pelvis_relax and not homing
+                        else f"recovering toward a checked target — {bad}")
         self._last_reject = note
 
         if homing and not self._was_homing:              # (d) each new guided move: fresh budget
@@ -5218,6 +5552,7 @@ class RobotDaemon(threading.Thread):
                 manual_targets=dict(self._manual_targets), override=self._manual_override,
                 hold=self._hold_snapshot(), hold_mit_engaged=self._mit_engaged,
                 slew_dps=self._slew_dps, homing=self._home_active, homing_kind=self._home_kind,
+                pelvis=self._pelvis_pub(),
                 balance=dict(active=self._bal is not None, trim=dict(self._bal_trim),
                              joint_trim=dict(self._joint_trim),
                              joint_trim_limit=JOINT_TRIM_LIMIT_DEG,
@@ -5291,7 +5626,7 @@ class RobotDaemon(threading.Thread):
                         sine={n: {k: v for k, v in sv.items() if not k.startswith("_")}
                               for n, sv in cap["sine"].items()},
                         homing=cap["homing"], homing_kind=cap["homing_kind"],
-                        balance=cap["balance"], hold=cap["hold"],
+                        balance=cap["balance"], hold=cap["hold"], pelvis=cap["pelvis"],
                         hold_mit_engaged=cap["hold_mit_engaged"]),
             playback=(None if pb is None else dict(
                 running=cap["mode"] == "PLAYBACK", phase=round(pb.get("phase") or 0.0, 3),

@@ -435,3 +435,18 @@ label.jtrim .jtrim-name { min-width: 92px; opacity: .8; }
 label.jtrim input[type=range] { width: 120px; }
 label.jtrim input[type=range].override { accent-color: #e0a020; }
 label.jtrim .mono { min-width: 42px; text-align: right; }
+
+/* pelvis slider: the heel -> toe band with the predicted CoM, the current table */
+.pel-band { display: inline-flex; align-items: center; gap: 6px; }
+.pel-band-label { color: var(--dim); font-size: 11px; }
+.pel-track { position: relative; width: 220px; height: 14px; background: var(--panel2);
+  border: 1px solid var(--line); border-radius: 3px; }
+.pel-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.pel-com { position: absolute; top: -3px; width: 4px; height: 18px; margin-left: -2px;
+  background: var(--accent); border-radius: 2px; }
+.pel-com.out { background: var(--bad); }
+.pel-amps { border-collapse: collapse; font-size: 11px; }
+.pel-amps th, .pel-amps td { padding: 1px 6px; text-align: right; }
+.pel-amps th { color: var(--dim); font-weight: 400; }
+.pel-amps .over { color: var(--bad); font-weight: 600; }
+#pel-status.frozen { color: var(--bad); font-weight: 600; }
