@@ -86,6 +86,56 @@ class QuietHoldTests(unittest.TestCase):
         with self.assertRaises(AssertionError): validate_physics(ev)
 
 
+class QuietEvaluationTests(unittest.TestCase):
+    def test_retention_reports_upright_completion_separately_from_pose_hold(self):
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        from typing import NamedTuple
+        import jax.numpy as jnp
+        from quiet_tracking_eval import _runner, evaluate
+
+        class TestEnv:
+            n_envs = 6
+            max_steps = 3
+            control_dt = .01
+
+            def reset(self, key, params, override):
+                return jnp.zeros((), dtype=jnp.int32), jnp.zeros((self.n_envs, 1))
+
+            def step(self, state, action, params):
+                tick = state + 1
+                trial = jnp.arange(self.n_envs)
+                fallen = (tick == 1) & (trial == 1)
+                violation = (tick == 2) & (trial == 2)
+                horizon = jnp.broadcast_to(tick == self.max_steps, trial.shape)
+                zero = jnp.zeros(self.n_envs)
+                info = dict(quiet_success=horizon & (trial >= 3), truncated=horizon,
+                            fallen=fallen, task_violation=violation, ep_len=tick,
+                            settling_s=zero, pose_joint_rms=zero, pose_foot_error=zero,
+                            pose_tilt_error=zero, pose_height_error=zero)
+                return tick, action, None, fallen | violation | horizon, info
+
+        class IdentityStats(NamedTuple):
+            def normalize(self, observation):
+                return observation
+
+        with TemporaryDirectory() as folder:
+            agent = SimpleNamespace(
+                params=None, stats=IdentityStats(), cur={}, step=0, run=Path(folder),
+                cfg=get_config('quiet_xshape'), _greedy=lambda _, obs: obs,
+            )
+            agent._quiet_pose_retention_run = _runner(agent, TestEnv())
+            out = evaluate(agent, retention=True)
+
+        self.assertEqual(out['per_trial']['horizon_completed'], [True, False, False, True, True, True])
+        self.assertEqual(out['horizon_completion_rate'], 4/6)
+        self.assertEqual(out['reference_horizon_completion_rate'], 1.)
+        self.assertEqual(out['score'], 3/6)
+        self.assertEqual(out['quiet_rate'], 0.)
+        self.assertEqual(out['physical_fall_count'], 1)
+        self.assertEqual(out['task_violation_count'], 1)
+
+
 class QuietResetTests(unittest.TestCase):
     def test_banks_have_valid_linkages_floor_and_limits(self):
         for name in ('v1','v2','xshape'):

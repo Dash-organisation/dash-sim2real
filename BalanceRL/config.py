@@ -93,9 +93,9 @@ class Config:
     drive_kp: tuple = (120.0, 200.0, 200.0, 120.0, 200.0, 200.0)   # a_kp = 0
     drive_kd: tuple = (4.0, 5.0, 5.0, 4.0, 5.0, 5.0)               # a_kd = 0
     kp_lo: float = 20.0
-    kp_hi: float = 500.0                    # the MIT wire maximum
+    kp_hi: float = 500.0                    # joint-space stiffness limit (N*m/rad)
     kd_lo: float = 0.2
-    kd_hi: float = 5.0                      # the MIT wire maximum
+    kd_hi: float = 5.0                      # joint-space damping limit (N*m*s/rad)
     motor_vel_limit: tuple = (10.30, 22.01, 22.01, 10.30, 22.01, 22.01)
     motor_accel_limit: float = 0.0
 
@@ -165,6 +165,7 @@ class Config:
     dr_friction_range: tuple = (0.6, 1.2)
     dr_kp: float = 0.15
     dr_kv: float = 0.20
+    dr_effective_gain_range: tuple = (1.0, 1.0)  # shared kp/kd multiplier per motor
     dr_torque: float = 0.10
     dr_joint_damping: float = 0.30
     # A 3 deg slope is a ~4 cm equivalent CoM shift at this CoM height -- bigger than the +-3 cm the
@@ -174,6 +175,7 @@ class Config:
     dr_loop_site_m: float = 0.0015          # in-plane only (plant.py masks y: it kills the solver)
     dr_joint_zero_deg: float = 0.5          # homing error (measured +-0.3 flat, +-0.8 knee)
     dr_imu_rot_deg: float = 1.0
+    dr_imu_pitch_bias_deg: tuple = (0.0, 0.0)    # centre and half-width
     dr_imu_dropout_prob: float = 0.001
     dr_imu_dropout_s: float = 0.25
 
@@ -311,13 +313,21 @@ PRESETS = {
         plant_scale_start=0., n_envs=512, n_steps=36, n_epochs=4,
         batch_size=4608, est_batch=4608, total_steps=200_000_000,
         eval_every=400, ckpt_every=110,
-    ) for name in ("v1", "v2", "xshape")},
+    ) for name in ("v1", "v2", "xshape", "xshape_measured", "xshape_measured_fwd")},
     # CPU smoke: tiny batch, few steps
     "smoke": dict(n_envs=16, n_steps=8, total_steps=16 * 8 * 3, batch_size=64, est_batch=64,
                   eval_every=2, ckpt_every=2, mjx_iterations=8),
 }
 
-for _name in ('v1', 'v2', 'xshape'):
+PRESETS['stand_xshape_measured_fwd'].update(
+    kd_hi=3.5, drive_kd=(3.5, 2.5, 2.5, 3.5, 2.5, 2.5),
+    reflex_enable=True, dr_enable=True, com_shift_m=(.03, .015, .015),
+    dr_mass_global=.05, dr_kp=0., dr_kv=0.,
+    dr_effective_gain_range=(.82/.85, .98/.85),
+    dr_imu_pitch_bias_deg=(-3.6, 4.),
+)
+
+for _name in ('v1', 'v2', 'xshape', 'xshape_measured_fwd'):
     PRESETS['recover_'+_name] = dict(PRESETS['stand_'+_name], recovery_steps=True,
         plant_scale_start=1., push_level_start=.10, push_level_max=.30,
         push_first_s=(5., 8.), push_interval_s=(14., 18.), learning_rate=3e-5,
@@ -331,6 +341,8 @@ for _name in ('v1', 'v2', 'xshape'):
         eval_every=400, total_steps=100_000_000,
         return_joint_rms_rad=.02617993878, return_joint_max_rad=.05235987756,
         return_tilt_rad=.02617993878, return_foot_error_m=.020, return_height_error_m=.010)
+
+PRESETS['quiet_xshape_measured_fwd']['quiet_pose_retention_s'] = 30.
 
 
 def get_config(name="balance", **over) -> Config:

@@ -89,6 +89,8 @@ def main():
             retained=quiet_tracking_eval.evaluate(tr,seed=1234,retention=True)
             ev['retention_score']=retained['score']
             ev['retention_reference_rate']=retained['quiet_rate']
+            ev['retention_horizon_completion_rate']=retained['horizon_completion_rate']
+            ev['retention_reference_horizon_completion_rate']=retained['reference_horizon_completion_rate']
         return ev
     def consider_best(ev):
         if not (cfg.recovery_steps or cfg.quiet_pose_tracking):
@@ -142,6 +144,7 @@ def main():
             if cfg.quiet_pose_tracking:
                 log['eval/retention_score']=ev['retention_score']
                 log['eval/retention_reference_rate']=ev['retention_reference_rate']
+                log['eval/retention_horizon_completion_rate']=ev['retention_horizon_completion_rate']
             for k, v in ev["survival"].items():
                 log[f"eval/surv_{k}"] = v
             consider_best(ev)

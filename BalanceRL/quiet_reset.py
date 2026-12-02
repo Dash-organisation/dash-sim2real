@@ -41,10 +41,17 @@ class Generator:
         mujoco.mj_forward(m,self.d)
         self.set(self.q0)
         self.feet0 = sole_centers(self.d,self.p).copy()
+        self.reset_window = self.reference.get('reset_window')
+        self.pelvis_x0 = self.d.xpos[self.bid, 0] - self.feet0[:, 0].mean()
         self.lo, self.hi = np.full(m.nq,-10.),np.full(m.nq,10.)
         for j in range(m.njnt):
             if m.jnt_limited[j]:
                 self.lo[m.jnt_qposadr[j]],self.hi[m.jnt_qposadr[j]] = m.jnt_range[j]+[1e-5,-1e-5]
+        if self.reset_window is not None:
+            pitch = self.base[4]
+            pitch_limit = np.deg2rad(self.reset_window['pitch_deg'])
+            self.lo[pitch] = self.q0[pitch] - pitch_limit
+            self.hi[pitch] = self.q0[pitch] + pitch_limit
 
     def set(self,q):
         self.d.qpos[:] = q
@@ -88,12 +95,18 @@ class Generator:
             q=self.q0.copy(); q[self.free]=x
             self.set(q)
             feet=sole_centers(self.d,self.p)
-            return np.r_[self.loops()/1e-5, (self.gaps()+.0001)/1e-5,
+            errors = np.r_[self.loops()/1e-5, (self.gaps()+.0001)/1e-5,
                 ((feet[:,:2]-feet[:,:2].mean(0))-(self.feet0[:,:2]-self.feet0[:,:2].mean(0))).ravel()/.01,
                 (q[self.act]-wanted[self.act])/.02,
                 (q[self.base[3:5]]-wanted[self.base[3:5]])/.02,
                 (q[self.base[2]]-wanted[self.base[2]])/.02,
                 (q[self.free]-self.q0[self.free])*.01]
+            if self.reset_window is not None:
+                pelvis_x_offset = self.d.xpos[self.bid, 0] - feet[:, 0].mean() - self.pelvis_x0
+                limit = self.reset_window['pelvis_x_m'] - .0005
+                excess = pelvis_x_offset - np.clip(pelvis_x_offset, -limit, limit)
+                errors = np.r_[errors, excess / 1e-4]
+            return errors
         fit=least_squares(residual,np.clip(wanted[self.free],self.lo[self.free]+1e-6,self.hi[self.free]-1e-6),
                           bounds=(self.lo[self.free],self.hi[self.free]),
                           max_nfev=150,ftol=1e-10,xtol=1e-10,gtol=1e-8,x_scale='jac')
@@ -104,6 +117,12 @@ class Generator:
               and a['foot_shape_error_m']<.015
               and a['joint_rms_deg']>=.15*LEVEL_DEG[level]
               and a['tilt_deg']<10 and a['joint_max_deg']<LEVEL_DEG[level]*1.5+.5)
+        if self.reset_window is not None:
+            pelvis_x = self.d.xpos[self.bid, 0] - sole_centers(self.d, self.p)[:, 0].mean()
+            pitch_delta = np.rad2deg(q[self.base[4]] - self.q0[self.base[4]])
+            a.update(pelvis_x_offset_m=float(pelvis_x - self.pelvis_x0), pitch_offset_deg=float(pitch_delta))
+            good = (good and abs(a['pelvis_x_offset_m']) <= self.reset_window['pelvis_x_m']
+                    and abs(pitch_delta) <= self.reset_window['pitch_deg'])
         return (q,a) if good else None
 
 

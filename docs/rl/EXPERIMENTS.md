@@ -8,6 +8,7 @@ Artifact rule (from `docs/experiments/README.md`): code and small metrics are ve
 
 | Series | Dates | Question | Known result | Tested on the robot |
 | --- | --- | --- | --- | --- |
+| STAND-06 | 01/12 | Retrain quiet-pose tracking for the measured forward stance on the measured-CoM X-shape plant | Completed 100M steps. Best at 44.2M scored 86/96 on the 12 s test and 70/96 on 30 s retention. | no |
 | QUIET-PUSH-01 | 23/11 | push-only evaluation of the best QUIET-01v2 checkpoints (66 trials per plant, torso pulses 0–60 N for 100 ms) | V2 returns reliably under moderate pushes; X-shape survives 60 N lateral pulses but does not regain the quiet posture; exploratory (two repeats) | no |
 | QUIET-01 v1, v2 | 22–23/11 | return to and hold the quiet posture, 3 plants (`BalanceRL/quiet_tracking*.py`) | v1 superseded by v2 after an acceptance fix; v2 best test passes out of 96: V1 71, V2 85, X 89; all-96 retention 62/78/78 (one seed) | no |
 | STAND-05 pose-return | 11/11 | return to the rest posture after a recovery | implemented, 23 tests; **not trained** | no |
@@ -49,6 +50,15 @@ Template, one per series:
 - Exported policy:
 - Status:
 ```
+
+### STAND-06
+
+Repeat QUIET-01v2-style tracking of a new target based on the standing pose
+captured on DASH-01 on 30 November. The recorded joint angles on
+`stand_xshape_measured.xml` require −2.92° of torso pitch to level the soles on
+average, and leave the two soles pitched in opposite directions by 0.60° each.
+The simulation training target uses a loaded stance within 0.175° per motor
+of the measured positions. [Pose preflight and training record](../experiments/stand06_20261201_v1/STATUS.md)
 
 ### QUIET-PUSH-01
 _to be filled in_

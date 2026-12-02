@@ -367,6 +367,8 @@ class BalanceEnv:
         hold_qpos = jnp.stack([qpos[p.base_q[n]] for n in self.BASE])
         release_v = c.hold_release_v * jax.random.normal(kh2, (3,))
         cmd0 = jnp.concatenate([self.nominal, self.kp0, self.kd0])
+        if c.dr_effective_gain_range != (1.0, 1.0):
+            cmd0 = jnp.concatenate([self.nominal, self.kp0 * draw.kp_scale, self.kd0 * draw.kv_scale])
         toe, heel, _ = self._contacts(data)
         state = EnvState(
             data=data, draw=draw, key=k_next, step_n=jnp.zeros((), jnp.int32), t=jnp.zeros(()),

@@ -271,8 +271,14 @@ def draw_plant(key, cfg, plant: Plant, dr_scale, ov: Override = None) -> PlantDr
     nf = jnp.asarray(plant.n_geom_friction)
     geom_friction = nf.at[:, 0].set(nf[:, 0] * f / jnp.maximum(nf[:, 0].max(), 1e-9))
     # ---- drive gains, torque headroom
-    kp_scale = _ov(ov.kp_scale, _u(ks[6], cfg.dr_kp * s, (6,)))
+    kp_scale = _u(ks[6], cfg.dr_kp * s, (6,))
     kv_scale = _u(ks[7], cfg.dr_kv * s, (6,))
+    gain_key, pitch_key = jax.random.split(ks[19])
+    gain_min, gain_max = cfg.dr_effective_gain_range
+    effective_gain = 1.0 + s * (jax.random.uniform(
+        gain_key, (6,), minval=gain_min, maxval=gain_max) - 1.0)
+    kp_scale = _ov(ov.kp_scale, kp_scale * effective_gain)
+    kv_scale = kv_scale * effective_gain
     torque_scale = _ov(ov.torque_scale, _u(ks[8], cfg.dr_torque * s))
     dmp = _u(ks[9], cfg.dr_joint_damping * s, (m.nv,))
     dof_damping = jnp.asarray(plant.n_dof_damping) * jnp.where(jnp.asarray(plant.leg_dof_mask), dmp, 1.0)
@@ -308,6 +314,12 @@ def draw_plant(key, cfg, plant: Plant, dr_scale, ov: Override = None) -> PlantDr
     ax = jax.random.normal(k_b, (3,))
     th = s * jnp.deg2rad(cfg.dr_imu_rot_deg) * jax.random.uniform(k_c, (), minval=-1.0, maxval=1.0) * noise_on
     imu_R = _rodrigues(ax, th)
+    pitch_centre, pitch_half_width = cfg.dr_imu_pitch_bias_deg
+    pitch_bias = pitch_centre + pitch_half_width * jax.random.uniform(
+        pitch_key, (), minval=-1.0, maxval=1.0)
+    # Gravity expressed in a frame pitched by this bias produces the same
+    # change in reported pitch, so rotate the reported vector by its inverse.
+    imu_R = _rodrigues(jnp.array([0., 1., 0.]), -jnp.deg2rad(pitch_bias) * on * noise_on) @ imu_R
     fields = PlantFields(body_mass=body_mass, body_inertia=body_inertia, body_ipos=body_ipos,
                          geom_friction=geom_friction, dof_damping=dof_damping,
                          jnt_stiffness=jnt_stiffness, gravity=gravity, site_pos=site_pos)

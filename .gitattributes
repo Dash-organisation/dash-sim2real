@@ -1,6 +1,8 @@
 # Shell scripts must stay LF: they execute on the robot's Pi and on the SCITAS cluster.
 *.sh text eol=lf
 *.sbatch text eol=lf
+/BalanceRL/model/stand_xshape_measured_fwd.xml -text
+/BalanceRL/model/quiet_xshape_measured_fwd.json -text
 
 # Preserve policy archives, model assets and checkpoints byte-for-byte on every checkout.
 *.zip binary
