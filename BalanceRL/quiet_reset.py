@@ -135,3 +135,24 @@ def validate_bank(path,model,reference):
         assert all(a.ndim==3 and a.shape[0]==len(LEVEL_DEG) and np.isfinite(a).all() for a in arrays.values())
         assert all(np.isfinite(z['reference_qpos']))
         return arrays, z['reference_qpos'].copy(),meta
+
+
+def load_handover_bank(path, model, reference, cfg, nq, nv):
+    """Load distinct train, probe and held-out starts with their original plant draw."""
+    sizes = dict(qpos=(nq,), qvel=(nv,), tau=(6,), mass_scale=(), com_x=(), joint_zero=(6,))
+    with np.load(path, allow_pickle=False) as bank:
+        meta = json.loads(bank['meta'].item())
+        assert meta['model_sha256'] == digest(model) and meta['reference_sha256'] == digest(reference)
+        assert meta['settle_s'] == .5
+        assert tuple(meta['drive_kp']) == tuple(cfg.drive_kp) and tuple(meta['drive_kd']) == tuple(cfg.drive_kd)
+        splits = ('train', 'probe', 'test')
+        counts = np.array([len(bank[f'{split}_qpos']) for split in splits])
+        assert (counts > 0).all()
+        padded = {}
+        for key, shape in sizes.items():
+            values = [bank[f'{split}_{key}'] for split in splits]
+            assert all(a.shape == (n, *shape) and np.isfinite(a).all() for a, n in zip(values, counts))
+            padded[key] = np.stack([a[np.arange(counts.max()) % len(a)] for a in values])
+    assert np.abs(padded['com_x']).max() <= .015 and np.abs(padded['mass_scale'] - 1.).max() <= .05
+    assert (np.abs(padded['joint_zero']) <= np.deg2rad([.5, 1., 1., .5, 1., 1.])).all()
+    return padded, counts

@@ -37,15 +37,14 @@ def slew_limit(target, prev_target, prev_vel, vel_limit, accel_limit, dt):
     return prev_target + v_des * dt, v_des
 
 
-def live_command(k_substep, delay_ms, cmds3, substep_ms=1.0):
+def live_command(k_substep, delay_ms, commands, substep_ms=1.0):
     """Which tick's command is live at substep k (0-based) of the current tick.
 
-    cmds3: stacked [current, previous, two-back] along axis 0 (each [..., d]). A command issued
-    at tick start reaches the plant delay_ms later: at substep k the live one is the newest
-    whose age (k - delay) is non-negative. Delay <= 20 ms is representable."""
-    age = k_substep * substep_ms - delay_ms         # >= 0 : current tick's command is live
-    idx = jnp.where(age >= 0.0, 0, jnp.where(age >= -10.0, 1, 2))
-    return jnp.take(cmds3, idx, axis=0)
+    Commands are ordered newest first at 10 ms intervals. The live command is
+    the newest one old enough to have reached the drive."""
+    ticks_back = jnp.ceil((delay_ms - k_substep * substep_ms) / 10.).astype(jnp.int32)
+    index = jnp.clip(ticks_back, 0, commands.shape[0]-1)
+    return jnp.take(commands, index, axis=0)
 
 
 def thermal_update(x, tau_sq_mean, dt, tau_th, tau_cont, scale):

@@ -82,7 +82,10 @@ def main():
           f"obs {tr.env.obs_dim}, action {tr.env.action_dim}, budget {cfg.total_steps:,}")
     prog = open(run / "progress.jsonl", "a")
     t_start = time.time()
-    def evaluate_task():
+    def evaluate_task(stress=False):
+        if cfg.robust_pose_recovery:
+            import stand07_eval
+            return stand07_eval.evaluate(tr, stress=stress)
         ev=tr.evaluate()
         if cfg.quiet_pose_tracking:
             import quiet_tracking_eval
@@ -107,7 +110,7 @@ def main():
             tr.save('best', extra=dict(eval=ev))
 
     if (cfg.recovery_steps or cfg.quiet_pose_tracking) and a.initialize_from is not None:
-        baseline = evaluate_task()
+        baseline = evaluate_task(stress=cfg.robust_pose_recovery)
         (run/'baseline_eval.json').write_text(json.dumps(baseline, indent=2))
         tr.save('baseline', extra=dict(eval=baseline))
         consider_best(baseline)
@@ -128,9 +131,15 @@ def main():
         if cfg.recovery_steps and n % cfg.recovery_probe_every == 0:
             import recovery_eval
             number = int(tr.cur.get('probe_number', 0))
-            probe = recovery_eval.evaluate(tr, seed=910000+number, probe=True)
+            if cfg.robust_pose_recovery:
+                import stand07_eval
+                probe = stand07_eval.probe(tr, seed=910000+number)
+                changed = stand07_eval.update(tr, probe)
+                log['probe/no_push_completion'] = probe['no_push']['completion']
+            else:
+                probe = recovery_eval.evaluate(tr, seed=910000+number, probe=True)
+                changed = recovery_eval.update_curriculum(tr, probe)
             tr.cur['probe_number'] = number+1
-            changed = recovery_eval.update_curriculum(tr, probe)
             log.update({'probe/hard_rate':probe['hard_rate'], 'probe/quiet_rate':probe['quiet_rate'],
                         'probe/worst_sector':min(probe['sector_rates']),
                         'curriculum/push_level':tr.cur['push_level'],
@@ -166,7 +175,7 @@ def main():
             print('[train] wall-time save reserve reached', flush=True)
             break
     if cfg.standing_compare and tr.eval_env is not None:
-        ev = evaluate_task()
+        ev = evaluate_task(stress=cfg.robust_pose_recovery)
         (run/'final_eval.json').write_text(json.dumps(ev, indent=2))
         consider_best(ev)
     tr.save("final")

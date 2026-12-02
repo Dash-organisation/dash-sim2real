@@ -29,7 +29,8 @@ def advance(old, xy, base, normal_force, clearance, kinematic_quiet,
     switches = xp.sum(loaded != old['previous_loaded'])
     path = xp.linalg.norm(xy-old['previous_xy'], axis=1)
     foot_speed = path/dt
-    air_s = xp.where(clearance > .003, old['air_s']+dt, 0.)
+    air_limit = .005 if cfg.robust_pose_recovery else .003
+    air_s = xp.where(clearance > air_limit, old['air_s']+dt, 0.)
     recovering = old['recovering'] | started
     pulse_end = xp.where(started, now-dt+duration, old['pulse_end'])
     sector = xp.where(started, sector, old['sector'])
@@ -62,8 +63,12 @@ def advance(old, xy, base, normal_force, clearance, kinematic_quiet,
     quiet_start = xp.where(quiet_now & (quiet_old <= 0.), now, old['quiet_start'])
     quiet_ok = (quiet_s >= cfg.recovery_quiet_s-1e-4) & (loaded_s >= .95*quiet_s)
     drift = xp.linalg.norm(xy-old['anchor'], axis=1)
-    quiet_violation = ~recovering & ((drift > .020).any() | (air_s > .05).any()
-                                    | liftoff.any() | landing.any())
+    if cfg.robust_pose_recovery:
+        quiet_violation = ~recovering & ((drift > cfg.quiet_pose_max_foot_drift_m).any()
+                                        | (air_s > .10).any())
+    else:
+        quiet_violation = ~recovering & ((drift > .020).any() | (air_s > .05).any()
+                                        | liftoff.any() | landing.any())
     # A hard workspace envelope prevents cumulative walking across successive pushes.
     workspace_bad = ((xp.linalg.norm(xy-old['episode_feet'], axis=1) > cfg.recovery_episode_radius_m).any()
         | (xp.linalg.norm(base-old['episode_base']) > cfg.recovery_episode_radius_m)

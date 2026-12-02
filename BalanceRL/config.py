@@ -46,6 +46,9 @@ class Config:
     recovery_probe_every: int = 200
     recovery_probe_trials: int = 240        # 40 quiet + 200 pushes, 25 per sector
     recovery_pose_return: bool = False
+    robust_pose_recovery: bool = False
+    recovery_no_push_fraction: float = .20
+    handover_bank: str = ''                 # precomputed free-base starts after the fixed MIT frame
     quiet_reference_path: str = ''
     return_balance_dwell_s: float = .25
     return_begin_s: float = 4.0             # start final quiet streak after regaining balance
@@ -343,6 +346,28 @@ for _name in ('v1', 'v2', 'xshape', 'xshape_measured_fwd'):
         return_tilt_rad=.02617993878, return_foot_error_m=.020, return_height_error_m=.010)
 
 PRESETS['quiet_xshape_measured_fwd']['quiet_pose_retention_s'] = 30.
+
+_quiet_forward = PRESETS['quiet_xshape_measured_fwd']
+PRESETS['stand07_pilot'] = dict(
+    _quiet_forward, quiet_pose_tracking=False, recovery_steps=True,
+    recovery_pose_return=True, robust_pose_recovery=True, return_pose_weight=3.,
+    recovery_no_push_fraction=1./3., quiet_pose_level_start=2,
+    episode_s=30., push_first_s=(5., 10.), push_interval_s=(100., 100.),
+    push_level_start=.10318,  # 15 N for 100 ms at the nominal 14.54 kg
+    learning_rate=1e-5, lr_max=3e-5, total_steps=8_000_000,
+    recovery_probe_every=110, eval_every=220,
+)
+PRESETS['stand07_conservative'] = dict(
+    PRESETS['stand07_pilot'], recovery_no_push_fraction=.50,
+    learning_rate=3e-6, lr_min=1e-6, lr_max=5e-6, target_kl=.005,
+    n_epochs=2, est_lr=1e-4, eval_every=110,
+)
+PRESETS['stand07_handover'] = dict(
+    PRESETS['stand07_conservative'], handover_bank='model/handover_xshape_measured_fwd.npz',
+    com_shift_m=(.015, 0., 0.), dr_mass_global=.05, dr_mass_body=0.,
+    dr_inertia=0., dr_com_offset=0., dr_gravity_tilt_deg=0., dr_joint_damping=0.,
+    dr_friction_range=(1., 1.), dr_effective_gain_range=(1., 1.), dr_torque=0.,
+)
 
 
 def get_config(name="balance", **over) -> Config:

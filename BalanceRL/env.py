@@ -48,6 +48,7 @@ class EnvParams(NamedTuple):
     push_stage: float = 0.0         # recovery: timing/duration, elevation, COM offsets
     pose_level: float = 0.0         # quiet-pose reset curriculum, independent of pushes/noise
     pose_split: float = 0.0         # 0 train, 1 probe, 2 held-out test
+    noise_stage: float = 0.0        # STAND-07: additional encoder bias, then delay
 
 
 @struct.dataclass
@@ -57,7 +58,7 @@ class EnvState:
     key: jnp.ndarray
     step_n: jnp.ndarray
     t: jnp.ndarray
-    cmd_buf: jnp.ndarray            # (3, 18) [target, kp, kd] of the last three ticks
+    cmd_buf: jnp.ndarray            # newest-first [target, kp, kd] frames for drive delay
     prev_target: jnp.ndarray
     prev_target_vel: jnp.ndarray
     prev_action: jnp.ndarray        # (18,) clipped
@@ -166,6 +167,8 @@ class BalanceEnv:
         self.kp0, self.kd0 = jnp.asarray(cfg.drive_kp), jnp.asarray(cfg.drive_kd)
         self.q_lo, self.q_hi = jnp.asarray(p.q_lo), jnp.asarray(p.q_hi)
         self.m_total = float(p.total_mass)
+        max_delay_ms = cfg.drive_delay_range_ms[1] + (4. if cfg.robust_pose_recovery else 0.)
+        self.cmd_history = max(3, 1 + int(np.ceil(max_delay_ms / 10.)))
         self.BASE = ("x", "y", "z", "roll", "pitch", "yaw")
         self.base_qadr = np.array([p.base_q[n] for n in self.BASE])
         self.base_dadr = np.array([p.base_d[n] for n in self.BASE])
@@ -348,15 +351,29 @@ class BalanceEnv:
     def _reset_one(self, key, params: EnvParams, ov: Override):
         c, p = self.cfg, self.plant
         k_draw, k_pose, k_push, k_next, k_frame, k_hold = jax.random.split(key, 6)
-        draw = draw_plant(k_draw, c, p, params.plant_scale, ov)
+        if c.handover_bank:
+            split = jnp.clip(jnp.asarray(params.pose_split, jnp.int32), 0, 2)
+            count = jnp.asarray(p.handover_counts)[split]
+            index = jax.random.randint(k_pose, (), 0, count)
+            index = jnp.where(jnp.isfinite(ov.pose_index), ov.pose_index, index).astype(jnp.int32) % count
+            sample = {name: jnp.asarray(value)[split, index] for name, value in p.handover_bank.items()}
+            ov = ov._replace(mass_scale=sample['mass_scale'], com_x=sample['com_x'])
+        draw = draw_plant(k_draw, c, p, params.plant_scale, ov, noise_stage=params.noise_stage)
         mx_i = model_with(p, draw.fields)
-        qpos = jnp.asarray(p.key_qpos)
-        noise = c.reset_joint_noise * jax.random.uniform(k_pose, (p.leg_hinge_qadr.size,), minval=-1.0, maxval=1.0)
-        qpos = qpos.at[jnp.asarray(p.leg_hinge_qadr)].add(noise)
-        if c.quiet_pose_tracking:
+        start_vel, start_tau = jnp.zeros(p.nv), jnp.zeros(p.nu)
+        if c.handover_bank:
+            qpos, start_vel, start_tau = sample['qpos'], sample['qvel'], sample['tau']
+            draw = draw._replace(joint_zero=sample['joint_zero'])
+            pose_level, pose_index = jnp.int32(-1), index
+        elif c.quiet_pose_tracking or c.robust_pose_recovery:
             import quiet_tracking
             qpos, pose_level, pose_index = quiet_tracking.reset_pose(self,k_pose,params,ov)
-        data = p.data0.replace(qpos=qpos, qvel=jnp.zeros(p.nv), ctrl=jnp.zeros(p.nu),
+        else:
+            qpos = jnp.asarray(p.key_qpos)
+            noise = c.reset_joint_noise * jax.random.uniform(
+                k_pose, (p.leg_hinge_qadr.size,), minval=-1.0, maxval=1.0)
+            qpos = qpos.at[jnp.asarray(p.leg_hinge_qadr)].add(noise)
+        data = p.data0.replace(qpos=qpos, qvel=start_vel, ctrl=start_tau,
                                qfrc_applied=jnp.zeros(p.nv),
                                xfrc_applied=jnp.zeros_like(p.data0.xfrc_applied), time=jnp.zeros(()))
         data = mjx.forward(mx_i, data)
@@ -369,10 +386,12 @@ class BalanceEnv:
         cmd0 = jnp.concatenate([self.nominal, self.kp0, self.kd0])
         if c.dr_effective_gain_range != (1.0, 1.0):
             cmd0 = jnp.concatenate([self.nominal, self.kp0 * draw.kp_scale, self.kd0 * draw.kv_scale])
+        if c.handover_bank:
+            cmd0 = cmd0.at[:6].add(draw.joint_zero)
         toe, heel, _ = self._contacts(data)
         state = EnvState(
             data=data, draw=draw, key=k_next, step_n=jnp.zeros((), jnp.int32), t=jnp.zeros(()),
-            cmd_buf=jnp.stack([cmd0, cmd0, cmd0]), prev_target=self.nominal,
+            cmd_buf=jnp.broadcast_to(cmd0, (self.cmd_history, cmd0.size)), prev_target=self.nominal,
             prev_target_vel=jnp.zeros(6), prev_action=jnp.zeros(ACTION_DIM),
             prev_vel_body=jnp.zeros(3), prev_foot_xy=self._foot_xy(data),
             ground_ticks=jnp.zeros(2, jnp.int32),
@@ -384,7 +403,7 @@ class BalanceEnv:
             push_countdown=self._interval(k_push, (
                 jnp.where(params.push_stage >= 1, c.push_first_s[0], 5.),
                 jnp.where(params.push_stage >= 1, c.push_first_s[1], 5.))
-                if c.recovery_steps else c.push_first_s),
+                if c.recovery_steps and not c.robust_pose_recovery else c.push_first_s),
             push_left=jnp.zeros((), jnp.int32), push_force=jnp.zeros(3), push_point=jnp.zeros(3),
             push_dv=jnp.zeros(()), push_hard=jnp.zeros((), bool), push_pending=jnp.zeros((), bool),
             push_since=jnp.full((), 99.0), calm_t=jnp.full((), 99.0),
@@ -396,8 +415,8 @@ class BalanceEnv:
             state = state.replace(standing=standing.initial(self, data, params, ov, k_push))
         if c.quiet_pose_tracking:
             state = state.replace(standing=dict(state.standing, pose_level=pose_level, pose_index=pose_index))
-        # the first frame carries zero torque and a zero previous action, as the runtime's start()
-        frame, ns, v_body, meas = self._frame(data, jnp.zeros(6), jnp.zeros(ACTION_DIM), state, k_frame)
+        # Prime history once from the state where the policy takes control.
+        frame, ns, v_body, meas = self._frame(data, start_tau, jnp.zeros(ACTION_DIM), state, k_frame)
         # the slow channels start AT the first measurement, not at zero: an EMA seeded at zero would
         # take seconds to mean anything, and the runtime's start() seeds them the same way
         state = state.replace(hist=jnp.tile(frame[None], (self.hist_raw_len, 1)), prev_vel_body=v_body,
@@ -426,6 +445,9 @@ class BalanceEnv:
         dv = jnp.where(easy, 0.5 * L * u, L * (0.5 + 0.5 * u))
         if c.recovery_steps:
             dv = jnp.where(easy, .5*L*u, L*(.9+.1*u))
+        if c.robust_pose_recovery:
+            dv = L * ((1. + 2. * u) / 3.)
+            easy = u < .5
         az = jax.random.uniform(k_dir, (), minval=0.0, maxval=TWO_PI)
         el = jnp.deg2rad(c.push_elev_deg) * jax.random.uniform(k_el, (), minval=-1.0, maxval=1.0)
         if c.recovery_steps:
@@ -492,7 +514,7 @@ class BalanceEnv:
         target, tvel = drive.slew_limit(target, state.prev_target, state.prev_target_vel,
                                         jnp.asarray(c.motor_vel_limit), c.motor_accel_limit, dt)
         cmd = jnp.concatenate([target + dr.joint_zero, kp * dr.kp_scale, kd * dr.kv_scale])
-        cmd_buf = jnp.stack([cmd, state.cmd_buf[0], state.cmd_buf[1]])
+        cmd_buf = jnp.concatenate([cmd[None], state.cmd_buf[:-1]])
         # ---- the push
         pf, started = self._push(state, k_push, params)
         active = pf["push_left"] > 0
