@@ -199,31 +199,18 @@ Pas pour l'agent. Procédure à proposer à Tim :
 ## 8. Git
 
 ### 8.1 État au 02/12 (ménage fait)
-- Local : `main` (= `origin/main`, `aa17418`), `feat/boot-zero-restore` (1 commit : `1faac89`
-  boot_probe), `webui/pelvis-slider` (fusionnée dans `main`, encore utilisée par le worktree
-  `code/dash-sim2real-pelvis`).
-- Supprimées en local (toutes déjà dans `origin/main`) : `hw/Kd_validation`, `hw/home-equilibrium-pose`,
-  `hw/mit_bench`, `train/scitas-guide`, `twin/measured-com`.
+- Local : `main` (= `origin/main`, `aa17418`) et `feat/boot-zero-restore` : `ea2a9f7` boot_probe,
+  `f3c7173` journal + dossier STAND-06 + ce plan, `d5182f4` logs du 30/11. Rien n'est poussé.
+- Supprimées en local (toutes déjà dans `origin/main`) : `hw/Kd_validation`,
+  `hw/home-equilibrium-pose`, `hw/mit_bench`, `train/scitas-guide`, `twin/measured-com`,
+  `webui/pelvis-slider` (et son worktree `code/dash-sim2real-pelvis`).
 - Distantes déjà fusionnées dans `main`, **à supprimer par Tim quand il a le réseau** :
-  `origin/hw/home-equilibrium-pose`, `origin/hw/mit_bench` (`git push origin --delete <branche>`).
+  `git push origin --delete hw/home-equilibrium-pose hw/mit_bench`.
   `origin/retrain_adjusted_COM` et `origin/standing_sim_test` sont fusionnées aussi, mais sont à
   Léo-Paul : lui demander.
-- Worktree pelvis (optionnel, Tim) : il ne contient plus que des fichiers ignorés (mock
-  `webui/data/*.json`, `graphify-out/`) → `git worktree remove ../dash-sim2real-pelvis` puis
-  `git branch -d webui/pelvis-slider`.
-
-### 8.2 Fichiers non commités dans l'arbre de travail (à trier AVANT l'incrément 1)
-- **STAND-06 (travail du 02/12 après-midi, sans rapport avec cette branche)** :
-  `docs/sim2real/DASH01_dossier_sim2real_debout_2026-12-02.md`, §7 du journal, lignes STAND-06 du
-  `docs/sim2real/README.md`, `docs/sim2real/Logs/DASH01_stand06_2026-12-02/`.
-- **Cette branche** : §8 du journal, ce plan, lignes §8/plan du README.
-- **Gros fichiers non suivis** (`*.m4a`, `policyrun_*.npz`, spectrogrammes) : ne jamais les commiter
-  ici (hook > 1 MiB) ; ils vont dans `dash-reports` via `tools/sync_reports.sh`.
-
-Proposition (à faire par Tim, ou par l'agent avec son accord) : un commit docs sur cette branche qui
-contient journal (§7 + §8), README, dossier STAND-06, logs STAND-06 légers et ce plan :
-`docs(sim2real): 2026-12-02 journal (STAND-06, boot zero), standing dossier, Set ref plan`.
-Si Tim préfère séparer, mettre STAND-06 sur une branche `docs/stand06-dossier` depuis `main`.
+- Restent non suivis, exprès : les fichiers > 1 MiB de `docs/sim2real/Logs/` (`*.m4a`,
+  spectrogrammes des bancs du 25/11 et du 30/11). Le hook les refuse ; ne pas les commiter, ne pas
+  les supprimer.
 
 ### 8.3 Pendant l'implémentation
 - Avant de commencer : `git status`, `git branch --show-current` = `feat/boot-zero-restore`,
