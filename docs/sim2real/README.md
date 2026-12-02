@@ -44,6 +44,12 @@ First tests of the standing policy on the real robot. Introduces the scripted `d
 
 - Twin (§5.9–5.14): plumb-line CoM ≈ 9 mm behind the model; drive gains are A/rad and A·s/rad (deploy fix `cc1bfa5`); **new plant `BalanceRL/model/stand_xshape_measured.xml` built and validated (V1–V4, V6, V7 pass)**. It holds its own stand pose at kp 500 like the draft, so the CoM alone does not explain the robot's fall; the 0 rad pose the robot actually receives does fall, in both plants.
 
+**[`DASH01_journal_2026-12-02.md`](DASH01_journal_2026-12-02.md): 🏠 Home now goes to the 2026-11-30 equilibrium pose (code only, not deployed).**
+- Home, in SET_POS or MIT hold, drives to the new `HOME_POSE_DEG` (`controller/deploy/stand_pose.py`): cam 50.90° / 50.68°, thigh 8.71° / 8.45°, abd −25° (left / right). These are the targets sent when the robot stood level on 2026-11-30, not the measured angles (≈ 1° of cam sag under MIT kp 300).
+- The joint trims, the standing hold and ⚖ Balance follow the new pose. `STAND_POSE_DEG` (the model pose) still defines the calibration zero, `deploy_map.json` and the pelvis slider's 0 mm.
+- The new pose is the pelvis table's +78 mm entry (within 0.11°). After Home, the slider shows +78 mm and moves from there; "Back to 0" goes to the model pose, 78 mm further back.
+- To do on the robot: deploy, then Home in SET_POS and in MIT, and check the slider.
+
 **[`DASH01_tuto_retest_CubeMars.md`](DASH01_tuto_retest_CubeMars.md): step-by-step procedure for the next session.**
 Record the six drives' configuration and firmware with the CubeMars tool, then run a reference "press test" (suspended, MIT hold). Change one setting on one board at a time and retest after each change. Once the press test passes, validate standing (SET_POS, MIT hold, frozen runs D and B) and analyse the logs. Includes the safety rules and the sheets to fill in.
 

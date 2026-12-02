@@ -112,8 +112,13 @@ ANCHOR_REFRESH_S = 30.0          # ... but at least this often, so a still robot
 ANCHOR_MOVED_DEG = 0.2           # a pose that changed by more than this is worth a write
 ANCHOR_STILL_ERPM = 200.0        # the RAW_JUMP_SPD_MAX threshold: under this the joint is not turning
 
-# Where 🏠 Home goes: the pose the robot STANDS in, which Home holds, the joint trims shift and
-# ⚖ Balance regulates around. Normalized degrees, zero = the HOMING POSE the drives are zeroed in
+# Where 🏠 Home goes: HOME_POSE_DEG (since 2026-11-30), the equilibrium measured on the robot with the
+# pelvis slider -- the pose the robot STANDS in, which Home holds, the joint trims shift and ⚖ Balance
+# regulates around. Its provenance is documented next to it in controller/deploy/stand_pose.py.
+#
+# STAND_POSE_DEG below is the MODEL's standing pose, which Home used before. It still defines the
+# calibration's zero pose, deploy_map.json and the pelvis slider's 0 mm. Normalized degrees, zero =
+# the HOMING POSE the drives are zeroed in
 # (dash-01CAD/homing/dash01_homing_v8, README.md there: hips 25 deg outward at their stops; same
 # motor angles as dash01_homing_v7, only the achilles linkage moved).
 #
@@ -126,9 +131,9 @@ ANCHOR_STILL_ERPM = 200.0        # the RAW_JUMP_SPD_MAX threshold: under this th
 #
 # The values live in controller/deploy/stand_pose.py, shared with make_deploy_map.py: this pose is
 # the MJCF qpos0, so deploy_map.json's offsets are derived from it (offset = -sign * STAND_POSE_DEG).
-# NOT the pose a policy run starts from -- that is the bundle's default_motor_pos, which the
-# "Pose politique" action (policy_pose) drives to. Home and balance.py keep using this one.
-from stand_pose import STAND_POSE_DEG    # noqa: E402 -- controller/deploy/, on sys.path above
+# Neither is the pose a policy run starts from -- that is the bundle's default_motor_pos, which the
+# "Pose politique" action (policy_pose) drives to.
+from stand_pose import HOME_POSE_DEG, STAND_POSE_DEG    # noqa: E402 -- controller/deploy/, on sys.path above
 
 # ⚖ Balance (balance.py): an IMU loop inside MANUAL that trims the standing pose. It is a guided
 # move like Home -- the feasibility net instead of the gait polygon, the slow-slew tracking trip --
@@ -1027,8 +1032,9 @@ class RobotDaemon(threading.Thread):
         return False
 
     def home(self, slew_dps=None):
-        """Slowly drive every joint to the standing pose (STAND_POSE_DEG: the v8 export pose, soles
-        flat, CoM over them). Trusts the CAD: it slews under the physical-feasibility net (like override) rather
+        """Slowly drive every joint to the standing pose (_stand_targets: HOME_POSE_DEG, the
+        equilibrium measured on the robot on 2026-11-30, plus the trims). Same move whether MANUAL
+        holds with SET_POS or with the MIT law: only the law at the drive differs. Trusts the pose: it slews under the physical-feasibility net (like override) rather
         than the eroded gait polygon, so it still gets there when the stance sits a degree or so
         outside the hand-drawn safe region."""
         ok, why = self._activation_allowed()
@@ -1086,7 +1092,7 @@ class RobotDaemon(threading.Thread):
         """"Pose politique": slowly drive every joint to the policy's start pose
         (_policy_stand_targets) in MANUAL, the same guided SET_POS slew as Home. Do it with the robot
         hung in the harness, then lower it onto its soles: SET_POS holds the pose rigidly, and the
-        arm then hands over from there without moving. STAND_POSE_DEG is untouched -- Home and
+        arm then hands over from there without moving. HOME_POSE_DEG is untouched -- Home and
         balance.py still use it."""
         ok, why = self._activation_allowed()
         if not ok:
@@ -1279,6 +1285,29 @@ class RobotDaemon(threading.Thread):
             pose[n] = base[n] + v
         return pose
 
+    def _pelvis_start(self, pose, base, cmd=None):
+        """(mm, worst joint, its error deg): where the slider picks up. The table offset whose pose
+        is nearest the COMMANDED pose `cmd` (largest per-joint error over all six; the measured
+        `pose` when no full command is given), within the feasible range, and the MEASURED pose's
+        largest error from that table pose -- what the start tolerance is checked on. Matching the
+        command rather than the measurement keeps the sag under load (~1 deg on the cams) from
+        moving the start: Home's HOME_POSE_DEG is 0.11 deg from the +78 mm entry."""
+        lut = self._pelvis_lut
+        names = list(paths.MOTOR_NAMES)
+        ref = cmd if cmd and all(n in cmd for n in names) else pose
+        grid = lut.offset[(lut.offset >= lut.feasible[0] - 1e-9)
+                          & (lut.offset <= lut.feasible[1] + 1e-9)]
+        table = np.empty((grid.size, len(names)))
+        for j, n in enumerate(names):
+            d = np.interp(grid, lut.offset, lut.dnorm[n]) if n in lut.dnorm else 0.0
+            table[:, j] = base[n] + d
+        dist = np.abs(np.array([ref[n] for n in names], float) - table)
+        dist[np.isnan(dist)] = np.inf
+        i = int(np.argmin(np.max(dist, axis=1)))
+        err = np.array([pose[n] for n in names], float) - table[i]
+        j = int(np.argmax(np.abs(err)))
+        return float(grid[i]), names[j], float(err[j])
+
     def _pelvis_drop(self):
         """Another MANUAL action took over (caller holds self.lock): the slider lets go, the pose
         that action commands wins. Nothing moves because of this."""
@@ -1293,8 +1322,10 @@ class RobotDaemon(threading.Thread):
 
         Refused outside MANUAL, without a valid table, outside the table's feasible range, during
         ⚖ Balance, without a live IMU (the pitch guard needs it), and -- on the first request -- unless
-        the robot is at the standing pose (press 🏠 Home first): the offset is always added to the
-        trimmed standing pose, so it always means the same thing. The whole path from the current
+        the robot stands on one of the table's poses (_pelvis_start; 🏠 Home puts it at ~+78 mm).
+        The offset is always added to the trimmed MODEL standing pose (_model_stand_targets), the
+        pose the table was built around, so it always means the same thing; the ramp starts from
+        the offset the robot is found at, not from 0. The whole path from the current
         offset to the request is checked like a manual target (_validate_pose, feasibility net)
         before it is accepted. A frozen slider stays frozen: resume or send it home."""
         lut = self._pelvis_lut
@@ -1327,18 +1358,18 @@ class RobotDaemon(threading.Thread):
                 return False, "⚖ Balance is running: stop it first"
             p = dict(self._pelvis)
             if not p["active"]:
-                base = self._stand_targets()
+                base = self._model_stand_targets()
+                cmd = dict(self._manual_targets or {})
         if not p["active"]:
             pose = {n: self.calib.norm(n, m.pos) for n, m in self.by_name.items()
                     if m.pos is not None}
             if len(pose) != paths.N_MOTORS:
                 return False, "a drive is silent"
-            off = {n: pose[n] - base[n] for n in paths.MOTOR_NAMES}
-            worst = max(off, key=lambda n: abs(off[n]))
-            if abs(off[worst]) > PELVIS_START_TOL_DEG:
-                return False, (f"not at the standing pose ({worst} is {off[worst]:+.1f} deg off, "
-                               f"limit {PELVIS_START_TOL_DEG:.0f}): press 🏠 Home and wait for it "
-                               "to arrive")
+            start_mm, worst, err = self._pelvis_start(pose, base, cmd)
+            if abs(err) > PELVIS_START_TOL_DEG:
+                return False, (f"not on the pelvis table (nearest {start_mm:+.0f} mm: {worst} is "
+                               f"{err:+.1f} deg off, limit {PELVIS_START_TOL_DEG:.0f}): press 🏠 Home "
+                               "and wait for it to arrive")
             # Home's rule: if the feasibility net rejects the standing pose ITSELF (a model_map that
             # does not fit this robot), it cannot judge offsets around it either -- run on the hard
             # clamps and the tracking trip, as Home does to get there, and say so in the state
@@ -1346,7 +1377,7 @@ class RobotDaemon(threading.Thread):
                                                       base[f"{side}.thigh"])[0]
                         for side in paths.SIDES) if (
                 self.fklut is not None and getattr(self.fklut, "available", False)) else False
-            p.update(base=base, cur_mm=0.0, relax=relax)
+            p.update(base=base, cur_mm=start_mm, relax=relax)
         a, b = sorted((p["cur_mm"], req))
         for mm in list(np.arange(a, b, lut.step)) + [b]:
             ok, why = self._validate_pose(self._pelvis_pose(p["base"], float(mm)), True,
@@ -1361,13 +1392,13 @@ class RobotDaemon(threading.Thread):
             q = self._pelvis
             first = not q["active"]
             if first:
-                q.update(active=True, base=p["base"], cur_mm=0.0, frozen=False, why="",
+                q.update(active=True, base=p["base"], cur_mm=p["cur_mm"], frozen=False, why="",
                          relax=p["relax"])
                 self._home_active = False
                 self._stand_hold = False
                 for s in self._sine.values():
                     s["enabled"] = False
-                self._manual_targets.update(self._pelvis_pose(q["base"], 0.0))
+                self._manual_targets.update(self._pelvis_pose(q["base"], q["cur_mm"]))
             q["req_mm"] = req
             q["homing"] = bool(_homing)
             frozen, why = q["frozen"], q["why"]
@@ -1551,22 +1582,47 @@ class RobotDaemon(threading.Thread):
             out["imu_pitch_deg"] = round(float(imu[0]), 2)
         if lut is not None:
             out.update(lut.info())
-            out["predicted"] = lut.predict(p["cur_mm"])
+            # inactive: where the robot stands on the table now (Home = ~+78 mm), so the UI puts
+            # the slider there and the first move starts from it; None off the table
+            out["start_mm"] = None if p["active"] else self._pelvis_start_now()
+            at = p["cur_mm"] if p["active"] else (out["start_mm"] or 0.0)
+            out["predicted"] = lut.predict(at)
         return out
+
+    def _pelvis_start_now(self):
+        """_pelvis_start for the measured pose, or None when a drive is silent or the robot is
+        further than PELVIS_START_TOL_DEG from every pose of the table (caller holds self.lock)."""
+        pose = {n: self.calib.norm(n, m.pos) for n, m in self.by_name.items() if m.pos is not None}
+        if len(pose) != paths.N_MOTORS:
+            return None
+        try:
+            mm, _, err = self._pelvis_start(pose, self._model_stand_targets(),
+                                            self._manual_targets)
+        except (KeyError, ValueError):
+            return None
+        return mm if abs(err) <= PELVIS_START_TOL_DEG else None
 
     def pelvis_state(self):
         with self.lock:
             return self._pelvis_pub()
 
     def _stand_pose(self):
-        """STAND_POSE_DEG with the per-joint trims applied (caller holds self.lock).
+        """HOME_POSE_DEG (where Home goes) with the per-joint trims applied (caller holds self.lock).
 
         Every use of the standing pose goes through here, so the trim reaches the Home target, the
         standing hold, the pose ⚖ Balance regulates around AND the tolerance check that decides
         whether the robot is close enough to start balancing. That last one matters: comparing a
         trimmed Home against an untrimmed reference would refuse to balance a robot standing
         exactly where it was just told to stand."""
-        return {n: STAND_POSE_DEG[n] + self._joint_trim.get(n, 0.0) for n in STAND_POSE_DEG}
+        return {n: HOME_POSE_DEG[n] + self._joint_trim.get(n, 0.0) for n in HOME_POSE_DEG}
+
+    def _model_stand_targets(self):
+        """The pelvis slider's 0 mm (caller holds self.lock): the MODEL's standing pose
+        STAND_POSE_DEG, with the same joint and CoM trims as _stand_targets. The pelvis table was
+        built around this pose, so its offsets and predictions only mean something from here."""
+        pose = {n: STAND_POSE_DEG[n] + self._joint_trim.get(n, 0.0) for n in STAND_POSE_DEG}
+        return balance.Balancer(pose).targets(
+            0.0, self._bal_trim["com_x_mm"], self._bal_trim["com_y_mm"])
 
     def _stand_targets(self):
         """The standing pose (per-joint trims included) moved by the CoM trims (caller holds
