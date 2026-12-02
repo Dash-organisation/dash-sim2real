@@ -18,7 +18,8 @@ import paths
 from test_blackbox import capture_zero, robot, wait_mode      # noqa: F401  (pytest fixtures)
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools")
-STAND = daemon_mod.STAND_POSE_DEG
+STAND = daemon_mod.HOME_POSE_DEG          # where Home goes and Balance regulates around
+MODEL_STAND = daemon_mod.STAND_POSE_DEG   # the MuJoCo standing pose (balance_sim)
 
 
 def _tool(name):
@@ -298,8 +299,8 @@ def test_in_simulation_it_saves_a_zero_error_that_topples_the_uncontrolled_robot
     res = {}
     for on in (False, True):
         s = bs.Sim(zero_err=z)
-        s.reset(STAND)
-        res[on] = s.run(4.0, ctrl=balance.Balancer(STAND) if on else None, pose=STAND)
+        s.reset(MODEL_STAND)
+        res[on] = s.run(4.0, ctrl=balance.Balancer(MODEL_STAND) if on else None, pose=MODEL_STAND)
     assert res[False]["fell"], "the scenario must be one the uncontrolled robot fails"
     assert not res[True]["fell"], res[True]
     assert abs(res[True]["pitch"]) < 1.0

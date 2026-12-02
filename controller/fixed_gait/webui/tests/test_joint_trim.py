@@ -56,7 +56,7 @@ def test_the_trim_moves_the_standing_pose(robot):
 def test_home_drives_to_the_trimmed_pose(robot):
     d, _cal = robot
     d.joint_trim({"left.thigh": 6.0})
-    want = daemon_mod.STAND_POSE_DEG["left.thigh"] + 6.0
+    want = daemon_mod.HOME_POSE_DEG["left.thigh"] + 6.0
     assert d._stand_targets()["left.thigh"] == pytest.approx(want)
 
 
@@ -68,7 +68,7 @@ def test_every_motor_can_be_trimmed(robot):
     assert not note, note
     for n, v in want.items():
         assert got[n] == pytest.approx(v)
-        assert d._stand_pose()[n] == pytest.approx(daemon_mod.STAND_POSE_DEG[n] + v)
+        assert d._stand_pose()[n] == pytest.approx(daemon_mod.HOME_POSE_DEG[n] + v)
 
 
 def test_the_trim_is_clipped_to_its_limit(robot):
@@ -123,7 +123,7 @@ def test_a_running_loop_is_rebased_not_restarted(robot):
     with d.lock:
         d._bal = bal
     d.joint_trim({"left.cam": 5.0})
-    assert bal.stand["left.cam"] == pytest.approx(daemon_mod.STAND_POSE_DEG["left.cam"] + 5.0)
+    assert bal.stand["left.cam"] == pytest.approx(daemon_mod.HOME_POSE_DEG["left.cam"] + 5.0)
     assert bal.i_pitch == pytest.approx(0.42), "the loop's integrator was reset by a trim"
 
 

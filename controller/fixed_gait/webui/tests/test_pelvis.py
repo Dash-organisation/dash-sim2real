@@ -51,10 +51,22 @@ def test_snap_and_range():
 
 
 # ---------------------------------------------------------------- daemon (MockBus)
+def _at_model_stand(d, cal):
+    """Guided move from Home's pose to the slider's 0 mm (the model standing pose), so the tests
+    below exercise the slider from 0 as it was built; Home's own +78 mm start has its own tests."""
+    with d.lock:
+        base = d._model_stand_targets()
+    ok, why = d.manual_update(targets=base, override=True)
+    assert ok, why
+    assert _wait(lambda: all(abs(cal.norm(n, m.pos) - base[n]) < 0.3
+                             for n, m in d.by_name.items()), 15.0)
+
+
 def _ready(d, cal):
     imu = FakeIMU()
     d.sense = imu
     _homed(d, cal)
+    _at_model_stand(d, cal)
     return imu
 
 
@@ -83,7 +95,7 @@ def test_refused_outside_manual_and_away_from_the_stand(robot):
     assert ok, why
     assert _wait(lambda: abs(cal.norm("left.thigh", d.by_name["left.thigh"].pos) - far) < 1.0)
     ok, why = d.pelvis_set(10)
-    assert not ok and "standing pose" in why
+    assert not ok and "not on the pelvis table" in why
 
 
 def test_refusals_at_the_stand(robot):
@@ -111,7 +123,7 @@ def test_ramp_rounding_and_direction(robot):
     d, cal, _b, _dir = robot
     _ready(d, cal)
     with d.lock:
-        base = d._stand_targets()
+        base = d._model_stand_targets()
     ok, why = d.pelvis_set(9.1)                    # rounded to the 2 mm step
     assert ok, why
     st = _pel(d)
@@ -180,6 +192,38 @@ def test_current_and_stale_imu_freeze(robot, monkeypatch):
     assert "IMU" in _pel(d)["why"]
 
 
+def test_after_home_the_slider_picks_up_at_plus_78_mm(robot):
+    """Home stands the robot at HOME_POSE_DEG, ~+78 mm on the table: the state says so while the
+    slider is inactive (the UI puts the slider there), and the first request ramps from there."""
+    d, cal, _b, _dir = robot
+    d.sense = FakeIMU()
+    _homed(d, cal)
+    st = _pel(d)
+    assert not st["active"] and st["start_mm"] == 78.0
+    assert st["predicted"]["com_x_mm"] == d._pelvis_lut.predict(78.0)["com_x_mm"]
+    ok, why = d.pelvis_set(74)
+    assert ok, why
+    st = _pel(d)
+    assert st["active"] and st["req_mm"] == 74.0 and st["cur_mm"] > 74.0   # from 78, not from 0
+    assert _wait(lambda: _pel(d)["cur_mm"] == 74.0, 3.0)
+    with d.lock:
+        base = d._model_stand_targets()
+        tg = dict(d._manual_targets)
+    off = d._pelvis_lut.offsets(74.0)
+    for n in paths.MOTOR_NAMES:
+        assert tg[n] == pytest.approx(base[n] + off.get(n, 0.0), abs=1e-6), n
+
+
+def test_off_the_table_there_is_no_start(robot):
+    d, cal, _b, _dir = robot
+    d.sense = FakeIMU()
+    _homed(d, cal)
+    far = daemon_mod.HOME_POSE_DEG["left.abd"] + 8.0       # the table never moves a hip roll
+    assert d.manual_update(targets={"left.abd": far}, override=True)[0]
+    assert _wait(lambda: abs(cal.norm("left.abd", d.by_name["left.abd"].pos) - far) < 1.0)
+    assert _pel(d)["start_mm"] is None
+
+
 class FakeNet:
     """fklut stand-in: rejects any pose with a thigh above `thigh_max` (normalized deg)."""
     available = True
@@ -198,7 +242,7 @@ def test_the_feasibility_net_refuses_a_path_that_leaves_the_band(robot):
     _ready(d, cal)
     lut = d._pelvis_lut
     with d.lock:
-        base = d._stand_targets()
+        base = d._model_stand_targets()
     # negative offsets raise the thigh (dnorm > 0 for -mm): put the band edge 4 deg above the stand
     assert lut.offsets(-80)["left.thigh"] > 4.0
     d.fklut = FakeNet(base["left.thigh"] + 4.0)
@@ -213,7 +257,7 @@ def test_a_net_that_rejects_the_stand_itself_runs_relaxed_like_home(robot):
     d, cal, _b, _dir = robot
     _ready(d, cal)
     with d.lock:
-        base = d._stand_targets()
+        base = d._model_stand_targets()
     d.fklut = FakeNet(base["left.thigh"] - 5.0)          # the stand is "outside the band"
     ok, why = d.pelvis_set(6)
     assert ok, why

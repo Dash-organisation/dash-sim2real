@@ -222,16 +222,21 @@ function updatePelvis(p, st) {
   for (const id of ["pel-slider", "pel-minus", "pel-plus", "btn-pel-capture"]) $(id).disabled = !usable;
   $("btn-pel-home").disabled = !(usable && p.active);
   $("btn-pel-capture").disabled = !(usable && p.active) || p.capturing;
-  if (!PEL.dragging && !PEL.pending && document.activeElement !== sl) sl.value = p.active ? p.req_mm : 0;
+  // inactive: the slider sits where the robot stands on the table (start_mm: ~+78 mm after 🏠 Home),
+  // so the first move starts from there instead of yanking the pelvis back to 0
+  const here = p.active ? p.cur_mm : (p.start_mm ?? 0);
+  if (!PEL.dragging && !PEL.pending && document.activeElement !== sl) sl.value = p.active ? p.req_mm : here;
   $("pel-req").textContent = sgn(p.active ? p.req_mm : +sl.value, 0);
-  $("pel-cur").textContent = sgn(p.active ? p.cur_mm : 0, 1);
+  $("pel-cur").textContent = p.active || p.start_mm !== null ? sgn(here, 1) : "—";
   $("btn-pel-resume").classList.toggle("hidden", !p.frozen);
   const stat = $("pel-status");
   stat.classList.toggle("frozen", !!p.frozen);
   stat.textContent = !p.available ? "⚠ " + (p.why_unavailable || "no table")
     : p.frozen ? "FROZEN — " + p.why
     : !manual ? "MANUAL only (🏠 Home first)"
-    : !p.active ? "inactive — moving it starts from the standing pose"
+    : !p.active ? (p.start_mm !== null && p.start_mm !== undefined
+      ? `inactive — the robot is at ${sgn(p.start_mm, 0)} mm on the table; moving it starts from there`
+      : "inactive — not on the table: 🏠 Home first")
     : p.capturing ? "capturing…"
     : p.homing ? "going back to 0…"
     : Math.abs(p.cur_mm - p.req_mm) > 1e-6 ? "ramping " + p.rate_mm_s + " mm/s" : "holding";
