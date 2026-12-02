@@ -44,11 +44,22 @@ First tests of the standing policy on the real robot. Introduces the scripted `d
 
 - Twin (§5.9–5.14): plumb-line CoM ≈ 9 mm behind the model; drive gains are A/rad and A·s/rad (deploy fix `cc1bfa5`); **new plant `BalanceRL/model/stand_xshape_measured.xml` built and validated (V1–V4, V6, V7 pass)**. It holds its own stand pose at kp 500 like the draft, so the CoM alone does not explain the robot's fall; the 0 rad pose the robot actually receives does fall, in both plants.
 
-**[`DASH01_journal_2026-12-02.md`](DASH01_journal_2026-12-02.md): 🏠 Home now goes to the 2026-11-30 equilibrium pose (code only, not deployed).**
+**[`DASH01_journal_2026-12-02.md`](DASH01_journal_2026-12-02.md): 🏠 Home goes to the 2026-11-30 equilibrium pose; first STAND-06 runs.**
 - Home, in SET_POS or MIT hold, drives to the new `HOME_POSE_DEG` (`controller/deploy/stand_pose.py`): cam 50.90° / 50.68°, thigh 8.71° / 8.45°, abd −25° (left / right). These are the targets sent when the robot stood level on 2026-11-30, not the measured angles (≈ 1° of cam sag under MIT kp 300).
 - The joint trims, the standing hold and ⚖ Balance follow the new pose. `STAND_POSE_DEG` (the model pose) still defines the calibration zero, `deploy_map.json` and the pelvis slider's 0 mm.
 - The new pose is the pelvis table's +78 mm entry (within 0.11°). After Home, the slider shows +78 mm and moves from there; "Back to 0" goes to the model pose, 78 mm further back.
-- To do on the robot: deploy, then Home in SET_POS and in MIT, and check the slider.
+- Checked on the robot and merged (PR #3).
+- §7: STAND-06 armed only from the SET_POS hold. On the floor it fell backward (left cam runaway, then LIMP); the analysis is in the dossier below.
+- §8: do the drives keep their zero across a 48 V power cycle? Measured with `controller/tools/boot_probe.py` (read-only). AKE90-8 (cam, thigh): one single-turn absolute encoder on the rotor (confirmed by the CubeMars V3.2.0 manual). At boot the position is exact within a 45° output sector, but the sector can be wrong: untouched joints jumped by exact multiples of 45° (within 0.2°). Robot untouched: no jump. So a jig holding each motor within ±5° recovers the exact zero. AK60-39 (abd): no jump seen, not studied (9.2° sector).
+
+**[`DASH01_plan_boot_zero_restore_2026-12-02.md`](DASH01_plan_boot_zero_restore_2026-12-02.md): plan for a "Set ref" button that restores the zero from the jig at every boot.**
+A one-time reference calibration on the jig (redoable), then one button per boot. The button writes the same `session_calibration.json` as the wizard, after per-motor checks, and falls back to the wizard if a check fails. Written so that an agent can implement it alone: decisions with defaults, files and functions to touch, seven increments with their tests, what the agent must never do, and the git procedure (including the 2026-12-02 branch clean-up). Not implemented yet.
+
+**[`DASH01_dossier_sim2real_debout_2026-12-02.md`](DASH01_dossier_sim2real_debout_2026-12-02.md): the standing sim-to-real chain, link by link. Read this before training a new standing policy.**
+- Why: STAND-06 fell backward on the robot on 2026-12-02. Its joints started within 0.08° of the policy pose and the IMU matched the simulation exactly. But at those encoder angles the twin has the torso at −2.9°, while the real robot stands level. So the handover applied the simulation's cam torque, about 60% too high.
+- For each link (joint zeros and calibration plate, geometry, masses, actuators, IMU, loop and deployment, reference pose), the dossier marks what is measured, assumed or unknown.
+- It lists the open gaps E1–E10 and the robot tests that settle them. T1, the key test, measures each segment's angle with an inclinometer and compares it with the twin.
+- Four gates come before training and deploying. The strongest: the corrected twin must make STAND-06 fall backward the way the robot did.
 
 **[`DASH01_tuto_retest_CubeMars.md`](DASH01_tuto_retest_CubeMars.md): step-by-step procedure for the next session.**
 Record the six drives' configuration and firmware with the CubeMars tool, then run a reference "press test" (suspended, MIT hold). Change one setting on one board at a time and retest after each change. Once the press test passes, validate standing (SET_POS, MIT hold, frozen runs D and B) and analyse the logs. Includes the safety rules and the sheets to fill in.
