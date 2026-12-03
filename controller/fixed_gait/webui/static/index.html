@@ -53,7 +53,7 @@
         <span class="spacer"></span>
         <button id="btn-recal-zero" class="btn">📍 Re-zero (re-capture + re-check directions)</button>
         <button id="btn-set-ref-2" class="btn" title="After a 48 V power cycle: robot on the jig,
-restore the zero from the zero reference (lost 45° sectors corrected)">🎯 Set ref — à chaque allumage (robot sur la cale)</button>
+restore the zero from the zero reference (lost 45° sectors corrected)">🎯 Set ref — every power-up (robot on the jig)</button>
         <button id="btn-recal-reset" class="btn">Reset calibration</button>
       </div>
     </div>
@@ -67,9 +67,9 @@ restore the zero from the zero reference (lost 45° sectors corrected)">🎯 Set
         recorded as those angles. <b>Not kneeling</b> any more — a kneeling capture would put every
         joint ~25–55° off. Motors are limp — move the legs by hand.</p>
         <div id="wiz-live" class="wiz-live"></div>
-        <button id="btn-set-zero" class="btn primary" title="Une fois, robot sur la cale, pour faire la zero reference (ou si Set ref est refusé)">📍 Set zero — une fois (capture les 6)</button>
+        <button id="btn-set-zero" class="btn primary" title="Once, robot on the jig, to build the zero reference (or when Set ref is refused)">📍 Set zero — once (capture all 6)</button>
         <button id="btn-set-ref" class="btn" title="Robot on the jig: restore the zero from the
-zero reference instead of posing it by hand (lost 45° sectors corrected)">🎯 Set ref — à chaque allumage (robot sur la cale)</button>
+zero reference instead of posing it by hand (lost 45° sectors corrected)">🎯 Set ref — every power-up (robot on the jig)</button>
       </div>
 
       <div id="wiz-step2" class="hidden">
@@ -90,15 +90,15 @@ zero reference instead of posing it by hand (lost 45° sectors corrected)">🎯 
     <div id="bootref-result" class="bootref-result hidden"></div>
 
     <details id="bootref-panel" class="bootref-panel">
-      <summary>Capture zero reference — une fois
+      <summary>Capture zero reference — once
         <span id="bootref-ref-text" class="hint">—</span></summary>
-      <p class="hint"><b>Une fois</b> (zéro) : robot <b>sur la cale</b>, wizard complet (📍 Set zero
-      + directions), puis <b>Capture zero reference</b>.<br>
-      <b>À chaque allumage</b> : cales remises, <b>🎯 Set ref</b>, Appliquer, directions.<br>
-      Une zero reference fausse de 2° décale toutes les poses de 2°, sans alarme : soigner le wizard.
-      À refaire après un changement de moteur, de carte, de firmware, de cale ou de forme du robot.</p>
+      <p class="hint"><b>Once</b> (zero): robot <b>on the jig</b>, full wizard (📍 Set zero +
+      directions), then <b>Capture zero reference</b>.<br>
+      <b>Every power-up</b>: robot back on the jig, <b>🎯 Set ref</b>, Apply, directions.<br>
+      A zero reference 2° off shifts every pose by 2°, with no alarm: do the wizard carefully.
+      Redo it after changing a motor, a board, the firmware, the jig or the robot's shape.</p>
       <div class="row">
-        <input id="bootref-note" type="text" placeholder="note (cale, firmware, remarque)" size="40">
+        <input id="bootref-note" type="text" placeholder="note (jig, firmware, remarks)" size="40">
         <button id="btn-bootref-capture" class="btn">💾 Capture zero reference</button>
       </div>
     </details>

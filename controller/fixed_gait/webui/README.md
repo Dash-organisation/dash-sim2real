@@ -68,14 +68,14 @@ of a reference pose is enough to find the exact zero again.
 **Reference, once** (redo it after a motor, board, firmware or jig change):
 1. Robot on the jig (set with the protractor to `STAND_POSE_DEG`), full wizard on the jig: *Set
    zero*, then every direction confirmed, *Finish calibration*.
-2. Open *Capture zero reference — une fois* under the wizard, type a note (jig, firmware…) and press
+2. Open *Capture zero reference — once* under the wizard, type a note (jig, firmware…) and press
    *💾 Capture zero reference* (motors limp, robot still). It writes `data/boot_reference.json`; the
    previous reference is copied, dated, to `data/boot_reference/`.
 
-**At every power-up**: robot back on the jig, motors limp, press **🎯 Set ref — à chaque allumage (robot sur la cale)**
+**At every power-up**: robot back on the jig, motors limp, press **🎯 Set ref — every power-up (robot on the jig)**
 (step 1 of the wizard, or next to *Re-zero* when a calibration was restored from disk). It reads
 the motors for 1 s and shows, per motor, `k` (45° sectors lost), `r` (the residual, the jig's own
-error) and the restored pose. *Appliquer* restores the calibration. Then confirm each direction in
+error) and the restored pose. *Apply* restores the calibration. Then confirm each direction in
 step 2 as usual (v1, `BOOTREF_REQUIRE_DIRECTION_CHECK = True`); flipping a sign away from the
 reference cancels Set ref (redo the wizard). Once complete, the jig can be removed: the drives count
 turns while powered.
