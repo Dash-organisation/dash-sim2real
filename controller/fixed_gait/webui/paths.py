@@ -33,6 +33,9 @@ IDENT_DIR = os.path.join(DATA, "identification")       # estimator outputs (iden
 POLICY_DIR = os.path.join(DATA, "policies")            # exported policy bundles (.npz, see deploy/bundle.py)
 POLICYRUN_DIR = os.path.join(DATA, "policyruns")       # run_policy.py logs (also its --out default)
 CALIB_FILE = os.path.join(DATA, "session_calibration.json")
+# "Set ref" (bootref.py): the jig reference, and the dated copies of the previous ones
+BOOT_REF_FILE = os.path.join(DATA, "boot_reference.json")
+BOOT_REF_ARCHIVE_DIR = os.path.join(DATA, "boot_reference")
 # the daemon's continuity heartbeat: the live raw pose, rewritten while it runs, so a
 # restart can tell "the origin moved while we were down" from "the robot is not standing
 # in its zero pose" (calibration.PoseAnchor).
@@ -54,7 +57,7 @@ MESH_DIR = next((d for d in _MESH_CANDIDATES if os.path.isdir(d)), _MESH_CANDIDA
 MESH_SCALE = 0.001                      # STLs are in mm; the model scales them by 0.001
 
 for d in (DATA, TRAJ_DIR, WORKSPACE_DIR, MEASURE_DIR, IDENT_DIR, BLACKBOX_DIR,
-          THERMAL_DIR, POLICY_DIR, POLICYRUN_DIR):
+          THERMAL_DIR, POLICY_DIR, POLICYRUN_DIR, BOOT_REF_ARCHIVE_DIR):
     os.makedirs(d, exist_ok=True)
 
 # ---- global motor naming / ordering (matches telemetry columns everywhere) ----

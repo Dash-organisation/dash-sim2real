@@ -2121,6 +2121,18 @@ class RobotDaemon(threading.Thread):
     def latest_raw_positions(self):
         return {n: (self.by_name[n].pos if self.by_name else None) for n in paths.MOTOR_NAMES}
 
+    def latest_drive_status(self):
+        """Read-only {name: {"pos", "err", "age_s"}} for the web UI's Set ref reading (bootref).
+        age_s = seconds since that motor's last status frame, None if never heard from."""
+        now = time.monotonic()
+        out = {}
+        for n in paths.MOTOR_NAMES:
+            m = self.by_name.get(n) if self.by_name else None
+            t = self._rx_at.get(n)
+            out[n] = {"pos": (m.pos if m else None), "err": (int(m.err or 0) if m else 0),
+                      "age_s": (None if t is None else max(0.0, now - t))}
+        return out
+
     def mock_drag(self, name, norm_target=None):
         """Test hook: pull a limp mock joint toward a normalized angle (None = release)."""
         if not self.mock or name not in self.by_name:
