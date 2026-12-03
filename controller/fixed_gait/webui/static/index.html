@@ -53,7 +53,7 @@
         <span class="spacer"></span>
         <button id="btn-recal-zero" class="btn">📍 Re-zero (re-capture + re-check directions)</button>
         <button id="btn-set-ref-2" class="btn" title="After a 48 V power cycle: robot on the jig,
-restore the zero from the reference calibration (lost 45° sectors corrected)">🎯 Set ref (robot on the jig)</button>
+restore the zero from the zero reference (lost 45° sectors corrected)">🎯 Set ref — à chaque allumage (robot sur la cale)</button>
         <button id="btn-recal-reset" class="btn">Reset calibration</button>
       </div>
     </div>
@@ -67,9 +67,9 @@ restore the zero from the reference calibration (lost 45° sectors corrected)">�
         recorded as those angles. <b>Not kneeling</b> any more — a kneeling capture would put every
         joint ~25–55° off. Motors are limp — move the legs by hand.</p>
         <div id="wiz-live" class="wiz-live"></div>
-        <button id="btn-set-zero" class="btn primary">📍 Set zero (capture all 6)</button>
+        <button id="btn-set-zero" class="btn primary" title="Une fois, robot sur la cale, pour faire la zero reference (ou si Set ref est refusé)">📍 Set zero — une fois (capture les 6)</button>
         <button id="btn-set-ref" class="btn" title="Robot on the jig: restore the zero from the
-reference calibration instead of posing it by hand (lost 45° sectors corrected)">🎯 Set ref (robot on the jig)</button>
+zero reference instead of posing it by hand (lost 45° sectors corrected)">🎯 Set ref — à chaque allumage (robot sur la cale)</button>
       </div>
 
       <div id="wiz-step2" class="hidden">
@@ -90,15 +90,16 @@ reference calibration instead of posing it by hand (lost 45° sectors corrected)
     <div id="bootref-result" class="bootref-result hidden"></div>
 
     <details id="bootref-panel" class="bootref-panel">
-      <summary>Calibration de référence (Set ref)
+      <summary>Capture zero reference — une fois
         <span id="bootref-ref-text" class="hint">—</span></summary>
-      <p class="hint">Une fois, robot <b>sur la cale</b> : faire le wizard complet (Set zero +
-      directions) sur la cale, puis capturer. À chaque allumage : cales remises, <b>🎯 Set ref</b>.
-      Une référence fausse de 2° décale toutes les poses de 2°, sans alarme : soigner le wizard.
-      À refaire après un changement de moteur, de carte, de firmware ou de cale.</p>
+      <p class="hint"><b>Une fois</b> (zéro) : robot <b>sur la cale</b>, wizard complet (📍 Set zero
+      + directions), puis <b>Capture zero reference</b>.<br>
+      <b>À chaque allumage</b> : cales remises, <b>🎯 Set ref</b>, Appliquer, directions.<br>
+      Une zero reference fausse de 2° décale toutes les poses de 2°, sans alarme : soigner le wizard.
+      À refaire après un changement de moteur, de carte, de firmware, de cale ou de forme du robot.</p>
       <div class="row">
         <input id="bootref-note" type="text" placeholder="note (cale, firmware, remarque)" size="40">
-        <button id="btn-bootref-capture" class="btn">Capturer la référence</button>
+        <button id="btn-bootref-capture" class="btn">💾 Capture zero reference</button>
       </div>
     </details>
   </section>

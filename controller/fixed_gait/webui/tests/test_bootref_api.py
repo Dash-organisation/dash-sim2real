@@ -91,7 +91,7 @@ def test_restore_refused_when_a_motor_moved(client, ref_files):
 def test_restore_without_reference_is_refused(client, ref_files):
     c, _d = client
     r = c.post("/api/bootref/restore")
-    assert r.status_code == 409 and "no boot reference" in r.get_json()["error"]
+    assert r.status_code == 409 and "no zero reference" in r.get_json()["error"]
 
 
 def test_bootref_refused_when_not_limp(client, ref_files):

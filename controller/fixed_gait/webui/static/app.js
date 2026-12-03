@@ -468,7 +468,7 @@ async function bootrefPreview() {
   const d = await bootrefPost("/api/bootref/preview");
   if (!d.ok) { box.innerHTML = bootrefRefused(null, d.error); return; }
   const plan = d.plan;
-  box.innerHTML = `<b>Set ref — référence ${plan.ref_id || "?"}</b>` + bootrefTable(plan) +
+  box.innerHTML = `<b>Set ref — zero reference du ${plan.ref_id || "?"}</b>` + bootrefTable(plan) +
     (plan.ok
       ? `<div class="row"><button id="btn-bootref-apply" class="btn primary">Appliquer</button>` +
         `<button id="btn-bootref-cancel" class="btn">Annuler</button></div>`
@@ -486,7 +486,7 @@ async function bootrefApply() {
     return;
   }
   const stage = d.calibration && d.calibration.stage;
-  box.innerHTML = `<b class="ok">✓ zéro restauré depuis la référence ${d.plan.ref_id}</b>` +
+  box.innerHTML = `<b class="ok">✓ zéro restauré depuis la zero reference du ${d.plan.ref_id}</b>` +
     bootrefTable(d.plan) +
     (stage === "complete" ? "" : `<div class="hint">Confirmer maintenant chaque direction ` +
       `(étape 2 du wizard). Un signe différent de la référence annule Set ref.</div>`) +
@@ -499,7 +499,7 @@ async function bootrefRefresh() {
     const d = await (await fetch("/api/bootref")).json();
     const r = d.reference;
     $("bootref-ref-text").textContent = !d.ok ? ("⚠ " + d.error)
-      : r ? `référence du ${r.created}${r.note ? " — " + r.note : ""}` : "aucune référence";
+      : r ? `zero reference du ${r.created}${r.note ? " — " + r.note : ""}` : "aucune zero reference : la capturer une fois";
     $("btn-set-ref").disabled = $("btn-set-ref-2").disabled = !(d.ok && r);
   } catch (_) { /* polling shows the connection state */ }
 }
@@ -507,11 +507,11 @@ async function bootrefRefresh() {
 $("btn-set-ref").onclick = bootrefPreview;
 $("btn-set-ref-2").onclick = bootrefPreview;
 $("btn-bootref-capture").onclick = async () => {
-  if (!confirm("Robot sur la cale ? Calibration complète faite sur la cale ?\n\n" +
-               "La référence remplace la précédente (archivée).")) return;
+  if (!confirm("Capture zero reference (une fois) :\nrobot sur la cale ? wizard complet fait sur la cale ?\n\n" +
+               "Elle remplace la précédente (archivée).")) return;
   const d = await bootrefPost("/api/bootref/capture", { note: $("bootref-note").value });
   if (!d.ok) { setBanner(d.error, "error", 8000); return; }
-  setBanner("référence capturée" + (d.archived ? ` (ancienne archivée : ${d.archived})` : ""), "", 5000);
+  setBanner("zero reference capturée" + (d.archived ? ` (ancienne archivée : ${d.archived})` : ""), "", 5000);
   bootrefRefresh();
 };
 bootrefRefresh();

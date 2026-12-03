@@ -116,7 +116,7 @@ def _round_half_up(x):
 def check_reference(ref):
     """List of reasons the reference file itself is unusable ([] = fine)."""
     if not isinstance(ref, dict):
-        return ["no boot reference: capture one first (robot on the jig, complete calibration)"]
+        return ["no zero reference: capture it once first (robot on the jig, complete wizard, then Capture zero reference)"]
     if ref.get("version") != BOOTREF_VERSION:
         return [f"unknown boot reference version {ref.get('version')!r} "
                 f"(this code reads version {BOOTREF_VERSION})"]

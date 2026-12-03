@@ -735,8 +735,8 @@ def _bootref_plan(d):
     except bootref.BootRefError as e:
         return {"ok": False, "reasons": [str(e)], "ref_id": None, "motors": {}}, None
     if ref is None:
-        return {"ok": False, "reasons": ["no boot reference: capture one first (robot on the jig, "
-                                         "after a complete wizard on the jig)"],
+        return {"ok": False, "reasons": ["no zero reference: capture it once first (robot on the jig, "
+                                         "complete wizard on the jig, then Capture zero reference)"],
                 "ref_id": None, "motors": {}}, None
     pre = bootref.check_reference(ref)
     if pre:
