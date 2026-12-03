@@ -241,8 +241,30 @@ python -m pytest controller/deploy/tests -q
 
 ### 2. Zero + direction calibration (robot, existing web UI)
 
-The drives re-randomise their raw encoder origin on **every power cycle**, so this is not optional
-and it is not durable. Finish the wizard; do not trust a calibration restored from disk.
+A calibration is not durable across a 48 V power cycle, so this is not optional. Finish the wizard,
+or use **🎯 Set ref** (below); do not trust a calibration simply restored from disk.
+
+**Deliberate exception since 2026-12-03: Set ref.** The rule above used to say the drives
+"re-randomise" their origin. Measured on 2026-12-02 (`docs/sim2real/DASH01_journal_2026-12-02.md`
+§8), they do not: an AKE90-8 (cam, thigh) has one single-turn absolute encoder on the rotor, so at
+power-up its output angle is exact *within a 45° sector* (one rotor turn) and only the sector can be
+wrong. Untouched joints came back off by exact multiples of 45° (within 0.2°). So a calibration can
+be restored from a **reference taken on a jig**, under these conditions only:
+
+- the reference was captured from a complete wizard done **on the jig** (web UI, *Calibration de
+  référence*), with the same motors, boards, firmware and jig;
+- the robot is **on the jig** when Set ref is pressed, motors limp and still;
+- every check passes for every motor (`webui/bootref.py`): residual after removing the whole 45°
+  sectors ≤ 7° (cam, thigh); abd not sector-corrected, ≤ 3° (AK60-39); all six answering, no drive
+  error, stillness (std < 0.2°), same bus/ID as the reference, restored pose inside the hard range;
+- in v1 the directions are still confirmed one by one in the wizard
+  (`BOOTREF_REQUIRE_DIRECTION_CHECK = True`), and a sign that differs from the reference cancels
+  the restored calibration.
+
+If any check fails nothing is written and the answer is the wizard. Set ref writes the same
+`session_calibration.json` as the wizard (`source: "bootref"`), bumps `zero_epoch` and clears the
+FK map's *verified* flags, like a re-zero; the pre-move guard is unchanged. A wrong reference
+shifts every pose by the same error, forever and without alarm: capture it carefully.
 
 ### 3. Verify the joint map (robot, **limp**, moved by hand)
 

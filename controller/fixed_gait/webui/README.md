@@ -29,11 +29,15 @@ What it does (one page):
 
 ## Why the calibration wizard exists
 
-The CubeMars encoders report a **random angle (and possibly inverted direction) after every power
-cycle**. The app therefore refuses any motion until you:
+After a 48 V power cycle the CubeMars drives cannot be trusted where they say they are: the
+AKE90-8 (cam, thigh) come back exact only **modulo 45°** (one rotor turn; measured 2026-12-02,
+`docs/sim2real/DASH01_journal_2026-12-02.md` §8), and the direction is re-checked by hand. The app
+therefore refuses any motion until you either do the wizard:
 
 1. put the robot **standing in its calibration setup** and press *Set zero* (motors are limp), then
-2. backdrive each joint in its positive direction and *Confirm* (or *Flip*) its sign.
+2. backdrive each joint in its positive direction and *Confirm* (or *Flip*) its sign;
+
+or, robot on the jig, press **🎯 Set ref** (below) and then confirm the directions.
 
 Everything the app stores (workspaces, gaits, zero) is in this **normalized frame**
 (`norm = sign · (raw − offset)`), so recordings survive reboots.
@@ -53,8 +57,36 @@ app would read every joint ~25–55° off and Home would drive the robot there. 
 (`z` key) — files without a stored zero cannot be normalized and are refused.
 
 After a **server** restart the calibration is restored from disk with a warning banner: it is only
-valid if the motors were NOT power-cycled in between. Re-zero when unsure — it never invalidates
-saved data.
+valid if the motors were NOT power-cycled in between. Re-zero (or Set ref) when unsure — it never
+invalidates saved data.
+
+### 🎯 Set ref: restore the zero from the jig (`bootref.py`, 2026-12-03)
+
+Since the drives only lose whole 45° sectors, a jig that holds the robot within ±5° (at the motor)
+of a reference pose is enough to find the exact zero again.
+
+**Reference, once** (redo it after a motor, board, firmware or jig change):
+1. Robot on the jig (set with the protractor to `STAND_POSE_DEG`), full wizard on the jig: *Set
+   zero*, then every direction confirmed, *Finish calibration*.
+2. Open *Calibration de référence (Set ref)* under the wizard, type a note (jig, firmware…) and press
+   *Capturer la référence* (motors limp, robot still). It writes `data/boot_reference.json`; the
+   previous reference is copied, dated, to `data/boot_reference/`.
+
+**At every power-up**: robot back on the jig, motors limp, press **🎯 Set ref (robot on the jig)**
+(step 1 of the wizard, or next to *Re-zero* when a calibration was restored from disk). It reads
+the motors for 1 s and shows, per motor, `k` (45° sectors lost), `r` (the residual, the jig's own
+error) and the restored pose. *Appliquer* restores the calibration. Then confirm each direction in
+step 2 as usual (v1, `BOOTREF_REQUIRE_DIRECTION_CHECK = True`); flipping a sign away from the
+reference cancels Set ref (redo the wizard). Once complete, the jig can be removed: the drives count
+turns while powered.
+
+Refused (nothing written, do the wizard) when: no reference; not LIMP; a motor silent, moving
+(std ≥ 0.2°) or reporting a drive error; a different bus/ID than the reference; cam/thigh residual
+`|r|` > 7°; abd deviation > 3° (the AK60-39 is not sector-corrected); a restored pose outside the
+joint's hard range. Per-joint 📍 Zero is refused on a Set ref calibration. Every capture, restore
+and refusal is in the black box (`bootref.capture`, `calib.bootref_restore`, `bootref.refused`).
+API: `GET /api/bootref`, `POST /api/bootref/capture {note}`, `/api/bootref/preview` (writes
+nothing), `/api/bootref/restore` (409 + reasons when refused).
 
 ## The digital twin (2026-09-21)
 
