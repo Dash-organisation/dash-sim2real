@@ -1,8 +1,12 @@
 """Session calibration: per-motor encoder offset + sign, and the normalized<->raw conversion.
 
-The motors report a RANDOM raw angle (and possibly inverted direction) after every power cycle, so
-nothing recorded in raw degrees survives a reboot. The web UI therefore works in a NORMALIZED
-frame anchored to the URDF/CAD zero pose:
+After a 48 V power cycle the drives' raw angle is NOT random but it is not trustworthy either:
+measured on 2026-12-02 (docs/sim2real/DASH01_journal_2026-12-02.md, section 8), an AKE90-8 (cam,
+thigh) comes back exact MODULO 45 deg (one rotor turn) and may have lost a whole number of 45 deg
+sectors. A raw value recorded before the power cycle therefore cannot be used as is. Two ways back:
+the full wizard below, or "Set ref" (bootref.py), which finds the lost sectors with the robot on a
+jig and restores the calibration from a reference (restore_from_reference). The web UI works in a
+NORMALIZED frame anchored to the URDF/CAD zero pose:
 
     norm_deg = sign * (raw_deg - offset_deg)        raw_deg = offset_deg + sign * norm_deg
 
@@ -75,6 +79,9 @@ class Calibration:
         self.zero_epoch = 0
         # normalized pose the robot was held in when zero_raw was captured (see module docstring)
         self.zero_pose = dict(ZERO_POSE_DEG)
+        # how the current zero was obtained: "wizard" (set_zero) or "bootref" (Set ref)
+        self.source = None
+        self.bootref_id = None
 
     # ------------------------------------------------------------------ persistence
     @classmethod
@@ -100,6 +107,8 @@ class Calibration:
                     c.zero_pose = dict(LEGACY_ZERO_POSE_DEG)   # captured kneeling, before 2026-11-17
                 elif zp is not None:
                     c.zero_pose = {n: float(zp.get(n, 0.0)) for n in paths.MOTOR_NAMES}
+                c.source = d.get("source") or ("wizard" if c.stage != "none" else None)
+                c.bootref_id = d.get("bootref_id")
                 if not c.zero_raw and c.stage != "none":
                     # a file written before the fingerprint existed: it was a kneeling capture, so
                     # offsets ARE that raw pose
@@ -109,10 +118,12 @@ class Calibration:
         blackbox.log_event("calib.load", stage=c.stage, created=c.created,
                            zero_epoch=c.zero_epoch, zero_raw=c.zero_raw,
                            zero_pose_deg=c.zero_pose, offsets=c.offsets, signs=c.signs,
-                           restored_from_disk=c.restored_from_disk,
-                           note="restored from disk: the drives re-randomise their raw origin on "
-                                "every power cycle, so this zero is only valid if the boards have "
-                                "not been power-cycled since it was captured")
+                           restored_from_disk=c.restored_from_disk, source=c.source,
+                           note="restored from disk: after a 48 V power cycle the AKE90-8 drives "
+                                "come back exact modulo 45 deg but may have lost whole 45 deg "
+                                "sectors, so this zero is only valid if the boards have not been "
+                                "power-cycled since it was captured (otherwise: Set ref on the "
+                                "jig, or the wizard)")
         return c
 
     def save(self, path=paths.CALIB_FILE):
@@ -123,6 +134,8 @@ class Calibration:
                 "zero_epoch": self.zero_epoch,
                 "zero_raw": dict(self.zero_raw),
                 "zero_pose_deg": dict(self.zero_pose),
+                "source": self.source,
+                "bootref_id": self.bootref_id,
                 "motors": {n: {"offset_deg": self.offsets[n], "sign": int(self.signs[n]),
                                "confirmed": self.confirmed[n]} for n in paths.MOTOR_NAMES},
             }
@@ -180,6 +193,8 @@ class Calibration:
             self.stage = "zero_set"
             self.created = time.strftime("%Y-%m-%dT%H:%M:%S")
             self.restored_from_disk = False
+            self.source = "wizard"
+            self.bootref_id = None
         self.save()
         blackbox.log_event(
             "calib.set_zero", zero_epoch=self.zero_epoch, created=self.created,
@@ -210,6 +225,10 @@ class Calibration:
         if self.stage == "none":
             return False, ("capture the full zero pose first — per-joint re-zero adjusts one "
                            "joint of an existing zero")
+        if self.source == "bootref":
+            return False, ("this zero comes from Set ref (the jig reference): re-zeroing one "
+                           "joint would break it. Put the robot back on the jig and press Set ref "
+                           "again, or redo the full wizard")
         if not self.zero_pose_is_standing:
             return False, ("this calibration was captured KNEELING (before 2026-11-17); a joint "
                            "re-zeroed standing would not match the other five — redo the full zero "
@@ -243,6 +262,15 @@ class Calibration:
             if name in self.zero_raw:
                 self.offsets[name] = self._offset_for(name, self.zero_raw[name])
             off_after = self.offsets[name]
+            cancel = self.source == "bootref" and after != before
+        if cancel:
+            # the reference was taken with the other sign: its offsets mean nothing for this
+            # wiring. Do not guess; drop the restored calibration and send the operator to the wizard.
+            blackbox.log_event("calib.bootref_cancelled", motor=name, sign_before=before,
+                               sign_after=after, bootref_id=self.bootref_id)
+            self.reset()
+            return False, (f"{name}: sign different from the reference — the Set ref calibration "
+                           f"was cancelled: redo the wizard")
         self.save()
         blackbox.log_event("calib.set_sign", motor=name, before=before, after=after,
                            offset_before=off_before, offset_after=off_after)
@@ -277,6 +305,49 @@ class Calibration:
                            raw_at_last_zero=self.raw_at_rest(), signs=dict(self.signs))
         return True, ""
 
+    def restore_from_reference(self, plan, require_direction_check=None):
+        """Apply an ACCEPTED bootref.plan_restore() result ("Set ref"). See bootref.py.
+
+        offsets = offset_now, signs = the reference's, zero_raw = the raw reading on the jig,
+        zero_pose = norm_now (the pose the jig holds right now, not exactly ZERO_POSE_DEG).
+        With bootref.BOOTREF_REQUIRE_DIRECTION_CHECK (v1) the calibration stops at zero_set and the
+        operator confirms each direction in the wizard; otherwise it is complete at once."""
+        import bootref                      # local: bootref imports nothing from here, keep it so
+        if require_direction_check is None:
+            require_direction_check = bootref.BOOTREF_REQUIRE_DIRECTION_CHECK
+        if not plan or not plan.get("ok"):
+            return False, "the Set ref plan was refused; nothing restored"
+        rows = plan.get("motors", {})
+        missing = [n for n in paths.MOTOR_NAMES if not (rows.get(n) or {}).get("ok")]
+        if missing:
+            return False, f"no accepted restore for {', '.join(missing)}"
+        before = dict(self.offsets)
+        with self._lock:
+            for n in paths.MOTOR_NAMES:
+                r = rows[n]
+                self.offsets[n] = float(r["offset_now"])
+                self.signs[n] = 1.0 if float(r["sign"]) >= 0 else -1.0
+                self.confirmed[n] = not require_direction_check
+            self.zero_raw = {n: float(rows[n]["raw_now"]) for n in paths.MOTOR_NAMES}
+            self.zero_pose = {n: float(rows[n]["norm_now"]) for n in paths.MOTOR_NAMES}
+            self.zero_epoch += 1
+            self.stage = "zero_set" if require_direction_check else "complete"
+            self.created = time.strftime("%Y-%m-%dT%H:%M:%S")
+            self.restored_from_disk = False
+            self.source = "bootref"
+            self.bootref_id = plan.get("ref_id")
+        self.save()
+        blackbox.log_event(
+            "calib.bootref_restore", ref_id=self.bootref_id, zero_epoch=self.zero_epoch,
+            stage=self.stage, created=self.created, offsets_before=before,
+            offsets_after=dict(self.offsets), raw_captured=dict(self.zero_raw),
+            zero_pose_deg=dict(self.zero_pose),
+            motors={n: {"k": rows[n]["k"], "r": round(float(rows[n]["r"]), 3)}
+                    for n in paths.MOTOR_NAMES},
+            note="zero restored from the jig reference (lost 45 deg sectors corrected)")
+        blackbox.trigger_dump("calibration_bootref_restore")
+        return True, ""
+
     def reset(self):
         before = dict(self.offsets)
         with self._lock:
@@ -288,6 +359,8 @@ class Calibration:
             self.zero_raw = {}
             self.zero_pose = dict(ZERO_POSE_DEG)
             self.zero_epoch += 1
+            self.source = None
+            self.bootref_id = None
         self.save()
         blackbox.log_event("calib.reset", offsets_before=before, zero_epoch=self.zero_epoch)
 
@@ -315,17 +388,24 @@ class Calibration:
                       "delta": round(float(b) - float(a), 3)}
         return out
 
-    def snapshot(self):
+    def snapshot(self, precise=False):
+        """precise=True: offsets unrounded (bootref.capture builds the reference from them)."""
         with self._lock:
             return {
                 "stage": self.stage,
                 "created": self.created,
                 "restored_from_disk": self.restored_from_disk,
+                "source": self.source,
+                "bootref_id": self.bootref_id,
                 "zero_epoch": self.zero_epoch,
                 "raw_at_last_zero": {n: round(v, 3) for n, v in self.zero_raw.items()},
                 "zero_pose_deg": {n: round(v, 3) for n, v in self.zero_pose.items()},
-                "zero_pose": "standing" if self.zero_pose_is_standing else "kneeling (legacy)",
-                "motors": {n: {"offset_deg": round(self.offsets[n], 2),
+                # a Set ref zero is the jig pose (standing, within the jig tolerance), not exactly
+                # ZERO_POSE_DEG; zero_pose_deg holds the exact values
+                "zero_pose": ("standing" if self.zero_pose_is_standing or self.source == "bootref"
+                              else "kneeling (legacy)"),
+                "motors": {n: {"offset_deg": (self.offsets[n] if precise
+                                              else round(self.offsets[n], 2)),
                                "sign": int(self.signs[n]),
                                "confirmed": self.confirmed[n]} for n in paths.MOTOR_NAMES},
             }
