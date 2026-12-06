@@ -216,6 +216,46 @@ Critère d'export : tenir 10 s depuis chacun **dans le jumeau corrigé**. Les lo
 - Vérifier la garde de dégagement du workspace pour la pose de repos (actuellement − 8,56°).
 - `verify_export`, répétition `--mock`, et le préflight de la porte 2 consigné dans le STATUS.
 
+## 5bis. Quelle pose la politique doit-elle viser : la consigne ou la pose réelle ?
+
+Il y a **plusieurs « poses debout »** et il faut en choisir une explicitement. Toutes en degrés
+normalisés de la web UI (gauche / droite, abd = − 25° partout) puis en repère modèle (degrés, ordre
+`hip_roll_L, cam_L, thigh_L, hip_roll_R, cam_R, thigh_R`, 0 = `STAND_POSE_DEG`).
+
+| # | Pose | came G / D | cuisse G / D | repère modèle (cam_L, thigh_L, cam_R, thigh_R) | Repère de zéro |
+|---|---|---|---|---|---|
+| P0 | `STAND_POSE_DEG` (qpos0 du modèle, 0 mm) | 55,47 / 55,25 | 17,11 / 16,84 | 0, 0, 0, 0 | — |
+| P1 | STAND-06 : pose de référence entraînée = mesure du 30/11 (`default_motor_pos`) | 49,94 / 49,74 | 8,62 / 8,38 | − 5,53, + 8,49, + 5,51, − 8,46 | **ancien zéro (main)** |
+| P2 | STAND-06 : consigne à action nulle (`nominal_ctrl`) | 54,17 / 53,90 | 7,12 / 6,92 | − 1,30, + 9,99, + 1,35, − 9,92 | ancien zéro |
+| P3 | Home du 30/11 (consignes, + 78 mm) | 50,90 / 50,68 | 8,71 / 8,45 | − 4,57, + 8,40, + 4,57, − 8,39 | ancien zéro |
+| **P4** | **Home du 06/12 : consignes envoyées (+ 70 mm)** = `HOME_POSE_DEG` | **51,47 / 51,25** | **9,55 / 9,28** | − 4,00, + 7,56, + 4,00, − 7,56 | **zero reference** ✅ |
+| **P5** | **Home du 06/12 : pose réelle mesurée** (MIT kp 300 / kd 1, robot debout immobile) | **51,27 / 51,25** | **9,11 / 8,34** | − 4,20, + 8,00, + 4,00, − 8,50 | **zero reference** ✅ |
+
+Signes normalisé → modèle (déduits de `deploy_map` et vérifiés sur la pose de départ affichée par
+`policy_cli` : came G 49,9) : `cam_L = +(n − P0)`, `thigh_L = −(n − P0)`, `cam_R = −(n − P0)`,
+`thigh_R = +(n − P0)`, hanches 0 à abd − 25°.
+
+Lecture du tableau :
+- **P2 − P1 est l'affaissement que le jumeau prévoit** entre la consigne et la pose sous charge :
+  cames + 4,2° (consigne au-dessus de la pose), cuisses − 1,5°. **Sur le robot, P4 − P5 vaut
+  cames 0,0–0,2°, cuisses + 0,4 / + 0,9°** : le robot s'affaisse surtout aux cuisses, le jumeau
+  surtout aux cames. C'est l'écart E2 (répartition de la charge) vu sous un autre angle.
+- P1 et P3 sont dans l'**ancien** repère de zéro ; P4 et P5 dans le **nouveau**. Les deux repères
+  diffèrent de < 1° (§1), mais il faut désormais utiliser P4 / P5.
+- Le robot tient aussi à + 78 mm : l'équilibre est une plage, P4/P5 en est un point mesuré.
+
+**Décision proposée (à valider par Tim et Léo-Paul) :**
+1. **La référence de la tâche (ce que la politique doit tenir) = P5, la pose réelle mesurée.**
+   C'est ce que les codeurs lisent quand le robot tient debout ; c'est ce que la politique observe.
+2. **La consigne nominale (action nulle) n'est pas imposée** : elle se déduit du jumeau corrigé comme
+   la consigne qui, sous charge simulée, s'affaisse jusqu'à P5 (comme pour STAND-06). Critère de
+   jumeau : cette consigne doit tomber à ≤ 0,5° de **P4** (la consigne qui donne P5 sur le robot,
+   avec kp 300 drive en MIT). Si elle tombe à 4° comme aujourd'hui aux cames, le jumeau est faux.
+3. **La pose de départ des runs** (`policy_cli pose`) = P5 elle-même (le bundle l'exporte dans
+   `default_motor_pos`), pour que le départ réel et le départ simulé coïncident.
+
+---
+
 ## 6. Ce que Tim fait côté robot
 
 - T1 : inclinomètre par segment, à Home, debout puis suspendu (cause de E1).
@@ -241,3 +281,53 @@ Critère d'export : tenir 10 s depuis chacun **dans le jumeau corrigé**. Les lo
 - Configuration : `BalanceRL/config.py` (presets `stand_xshape_measured_fwd`, `quiet_xshape_measured_fwd`)
 - Entraînement : `docs/experiments/stand06_20261201_v1/STATUS.md`
 - Contexte : `docs/sim2real/DASH01_dossier_sim2real_debout_2026-12-02.md`, journal du 06/12
+
+---
+
+## 9. Mode d'emploi pour un agent (Claude) : « here you have, do it »
+
+Si tu confies ce fichier à un agent, voici le travail attendu, dans l'ordre. **Il s'arrête et demande
+à chaque point marqué ⛔.**
+
+**Règles :** suivre `CLAUDE.md` du dépôt (graphify d'abord, branche `train/<sujet>`, pas de push sans
+accord, fichiers > 1 MiB jamais commités). **Aucune commande robot** (pas de `policy_cli`, pas d'API
+`:8081`, pas de `deploy_to_pi.sh` sans `--check`). Ne jamais modifier `archive/`, les checkpoints
+existants ni `stand_xshape_measured.xml` en place : créer de nouveaux fichiers.
+
+**Étape A — diagnostic en sim (avant toute modification).**
+1. Charger `controller/deploy/bundles/stand06_xshape_measured_fwd_best.npz` dans le plant
+   `BalanceRL/model/stand_xshape_measured.xml` (mêmes outils que la « Full CAD replay » du STATUS
+   STAND-06) et le faire tourner 10 s depuis :
+   a. sa pose de référence (P1, torse − 2,9°) ;
+   b. les **états initiaux des 5 runs réels** : `Logs/DASH01_runs_2026-12-06/policyrun_*.npz`,
+      première ligne de `data` (colonnes dans `meta_json["columns"]` : pos6 en rad repère modèle,
+      grav3, gyro3).
+2. Tracer kp par joint et l'écart mesure − consigne. **Livrable :** un tableau « en sim, la cuisse
+   gauche part-elle au plancher kp 20 ? oui / non, depuis quels départs », et « le jumeau tombe-t-il
+   comme le robot (avant-gauche depuis − 2°, arrière depuis − 6°) ? ».
+3. ⛔ Rapporter ces résultats à Tim et Léo-Paul avant l'étape B.
+
+**Étape B — jumeau (porte 2).** Ne pas commencer sans le résultat de T1 (inclinomètre, côté Tim).
+Corriger le jumeau pour que, aux angles P5, le torse soit à plat (± 0,5°), les deux semelles à plat,
+et que la consigne qui donne P5 sous charge tombe à ≤ 0,5° de P4 (§5bis). Livrable : un nouveau
+modèle `stand_xshape_<suffixe>.xml` et un STATUS de validation. ⛔ Validation humaine.
+
+**Étape C — configuration d'entraînement.** Nouveau preset (ne pas modifier les anciens), à partir de
+`quiet_xshape_measured_fwd`, avec :
+- référence de pose = **P5** (§5bis), départs = états réels de l'étape A1b inclus dans la banque de
+  resets, fenêtre de tangage ± 4° ;
+- `kp_lo` ≥ 100 N·m/rad sur cames et cuisses (hanches inchangées), `w_gain` = 0, `w_sym` = 0.5,
+  `dr_kp` = 0.15, `dr_kv` = 0.20 ;
+- `ctrl_jitter_ms` ≈ 3, `ctrl_drop_prob` ≈ 0.05 ; petites poussées (niveau bas du preset `recover_*`) ;
+- `dr_imu_pitch_bias_deg` = (0, 1) **seulement si** Tim confirme E3 corrigé, sinon garder (− 3.6, 4).
+Ajouter les tests unitaires du preset (comme ceux de STAND-06). ⛔ Revue de Léo-Paul avant Izar.
+
+**Étape D — critères avant export** (tous obligatoires) :
+- en sim, depuis chacun des 5 départs réels : tient 10 s sans chute ;
+- kp moyen de chaque came / cuisse ≥ 100 sur un run ; écart mesure − consigne ≤ 5° ;
+- garde de dégagement du workspace ≥ + 1° à la pose de repos exportée (voir STATUS STAND-06) ;
+- `verify_export` (parité) et répétition `--mock` ;
+- un STATUS dans `docs/experiments/<série>/` et une entrée dans `docs/rl/EXPERIMENTS.md`.
+
+**Ce que l'agent ne décide pas seul :** le choix P5 vs P4 (§5bis, à valider), la cause de E1 (T1),
+le lancement d'un entraînement long, tout run sur le robot.
