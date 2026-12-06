@@ -222,7 +222,7 @@ function updatePelvis(p, st) {
   for (const id of ["pel-slider", "pel-minus", "pel-plus", "btn-pel-capture"]) $(id).disabled = !usable;
   $("btn-pel-home").disabled = !(usable && p.active);
   $("btn-pel-capture").disabled = !(usable && p.active) || p.capturing;
-  // inactive: the slider sits where the robot stands on the table (start_mm: ~+78 mm after 🏠 Home),
+  // inactive: the slider sits where the robot stands on the table (start_mm: +70 mm after 🏠 Home),
   // so the first move starts from there instead of yanking the pelvis back to 0
   const here = p.active ? p.cur_mm : (p.start_mm ?? 0);
   if (!PEL.dragging && !PEL.pending && document.activeElement !== sl) sl.value = p.active ? p.req_mm : here;

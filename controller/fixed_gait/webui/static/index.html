@@ -376,9 +376,9 @@ the other way round">⇄ flip left/right</button>
     <div class="row">
       <button id="btn-hold" class="btn primary">Hold pose (enter manual)</button>
       <button id="btn-home" class="btn" title="Slow guided move to the standing pose, in the hold law below
-(SET_POS or MIT): the equilibrium found on the robot on 2026-11-30 with the pelvis slider (HOME_POSE_DEG,
-controller/deploy/stand_pose.py): abd −25°, cam +50.90° / +50.68°, thigh +8.71° / +8.45°, left / right,
-soles flat, torso level, pelvis ~+78 mm on the slider's table. Not the pose the drives are zeroed in:
+(SET_POS or MIT): the equilibrium found on the robot on 2026-12-06 with the pelvis slider (HOME_POSE_DEG,
+controller/deploy/stand_pose.py), in the zero-reference frame: abd −25°, cam +51.47° / +51.25°,
+thigh +9.55° / +9.28°, left / right, pelvis +70 mm on the slider's table. Not the pose the drives are zeroed in:
 that is the model's standing pose (cam +55.5° / +55.3°, thigh +17.1° / +16.8°), the slider's 0 mm.">🏠 Home (slow → standing pose)</button>
       <button id="btn-center" class="btn" title="Slew both legs to the centre of the largest safe
 box in the workspace — the pose with the most room in every direction. Same slow guided move as
@@ -474,8 +474,8 @@ If it oscillates: lower Kp first, then Kd (the servo lags ~0.1 s, so too much D 
       <span class="hint" title="Slide the pelvis fore/aft over flat feet (+ = pelvis forward), soles
 parallel to the torso, both legs together, hip rolls untouched. The cam / thigh offsets come from a
 table solved on the MuJoCo plant (tools/twin/pelvis_lut.py); 0 is the (trimmed) MODEL standing
-pose, and 🏠 Home stands the robot at ~+78 mm, where the slider picks up: press 🏠 Home first.
-Back to 0 goes to the model pose, ~78 mm further back than Home, CoM ~48 mm behind mid-sole (table). MANUAL only, in the hold law above (SET_POS or MIT). The daemon ramps it at
+pose, and 🏠 Home stands the robot at +70 mm, where the slider picks up: press 🏠 Home first.
+Back to 0 goes to the model pose, 70 mm further back than Home, CoM ~48 mm behind mid-sole (table). MANUAL only, in the hold law above (SET_POS or MIT). The daemon ramps it at
 5 mm/s and FREEZES it (holds, never limp) on |IMU pitch| &gt; 15°, a cam / thigh current &gt; 15 A,
 a stale IMU or a refused target. Back to 0 lifts a freeze and is not frozen on the way back.
 A jog, Home, Centre, Balance or leaving MANUAL lets the slider go.">pelvis fore/aft:</span>
