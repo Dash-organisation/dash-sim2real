@@ -1291,7 +1291,7 @@ class RobotDaemon(threading.Thread):
         `pose` when no full command is given), within the feasible range, and the MEASURED pose's
         largest error from that table pose -- what the start tolerance is checked on. Matching the
         command rather than the measurement keeps the sag under load (~1 deg on the cams) from
-        moving the start: Home's HOME_POSE_DEG is 0.11 deg from the +78 mm entry."""
+        moving the start: Home's HOME_POSE_DEG is the +70 mm entry."""
         lut = self._pelvis_lut
         names = list(paths.MOTOR_NAMES)
         ref = cmd if cmd and all(n in cmd for n in names) else pose
@@ -1322,7 +1322,7 @@ class RobotDaemon(threading.Thread):
 
         Refused outside MANUAL, without a valid table, outside the table's feasible range, during
         ⚖ Balance, without a live IMU (the pitch guard needs it), and -- on the first request -- unless
-        the robot stands on one of the table's poses (_pelvis_start; 🏠 Home puts it at ~+78 mm).
+        the robot stands on one of the table's poses (_pelvis_start; 🏠 Home puts it at +70 mm).
         The offset is always added to the trimmed MODEL standing pose (_model_stand_targets), the
         pose the table was built around, so it always means the same thing; the ramp starts from
         the offset the robot is found at, not from 0. The whole path from the current
@@ -1582,7 +1582,7 @@ class RobotDaemon(threading.Thread):
             out["imu_pitch_deg"] = round(float(imu[0]), 2)
         if lut is not None:
             out.update(lut.info())
-            # inactive: where the robot stands on the table now (Home = ~+78 mm), so the UI puts
+            # inactive: where the robot stands on the table now (Home = +70 mm), so the UI puts
             # the slider there and the first move starts from it; None off the table
             out["start_mm"] = None if p["active"] else self._pelvis_start_now()
             at = p["cur_mm"] if p["active"] else (out["start_mm"] or 0.0)
