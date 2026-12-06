@@ -1557,8 +1557,7 @@ class RobotDaemon(threading.Thread):
         name = "pelvis_{}_{:+.0f}mm.json".format(time.strftime("%Y%m%d_%H%M%S"), mm)
         path = os.path.join(paths.MEASURE_DIR, name)
         os.makedirs(paths.MEASURE_DIR, exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(doc, f, indent=1)
+        paths.write_json_durable(path, doc, indent=1)
         summary = {"file": name, "offset_mm": mm, "n_samples": len(sm),
                    "pitch_deg": (st.get("imu.pitch") or {}).get("mean"),
                    "amps": {n: (st.get("cur." + n) or {}).get("mean") for n in pelvismod.JOINTS},
@@ -1664,10 +1663,7 @@ class RobotDaemon(threading.Thread):
                  "hold": {"mit": self._hold_mit,
                           "gains": {r: dict(g) for r, g in self._hold_gains.items()}}}
         try:
-            tmp = self._bal_file + ".tmp"
-            with open(tmp, "w", encoding="utf-8") as f:
-                json.dump(d, f, indent=2)
-            os.replace(tmp, self._bal_file)
+            paths.write_json_durable(self._bal_file, d)
         except OSError as e:
             print(f"!! could not save {self._bal_file}: {e}")
 

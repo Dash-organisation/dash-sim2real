@@ -139,10 +139,7 @@ class Calibration:
                 "motors": {n: {"offset_deg": self.offsets[n], "sign": int(self.signs[n]),
                                "confirmed": self.confirmed[n]} for n in paths.MOTOR_NAMES},
             }
-        tmp = path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(d, f, indent=2)
-        os.replace(tmp, path)
+        paths.write_json_durable(path, d)
         blackbox.log_event("calib.save", stage=d["stage"], created=d["created"],
                            zero_epoch=d["zero_epoch"], path=os.path.basename(path))
         blackbox.note_config_change("calibration")

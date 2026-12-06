@@ -241,8 +241,5 @@ def save(ref, path, archive_dir):
             archived = os.path.join(archive_dir, f"{base}_{i}.json")
             i += 1
         shutil.copy2(path, archived)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(ref, f, indent=2)
-    os.replace(tmp, path)
+    paths.write_json_durable(path, ref)
     return archived

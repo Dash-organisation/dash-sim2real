@@ -355,10 +355,7 @@ class MountCal:
                  "updated": self.updated,
                  # written for humans reading the file, never read back
                  "_R_chip_to_body": [[float(v) for v in row] for row in self._R]}
-        tmp = path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(d, f, indent=2)
-        os.replace(tmp, path)
+        paths.write_json_durable(path, d)
 
     def snapshot(self):
         with self._lock:

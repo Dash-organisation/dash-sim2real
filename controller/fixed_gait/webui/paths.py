@@ -4,6 +4,7 @@ Importing this module makes the flat fixed_gait/ scripts importable (a sys.path 
 and guarantees the runtime data directories exist. Every webui module
 imports paths FIRST, before any fixed_gait import.
 """
+import json
 import os
 import sys
 
@@ -119,3 +120,29 @@ def motor_index(name):
 def split_name(name):
     side, role = name.split(".")
     return side, role
+
+
+def write_json_durable(path, obj, indent=2):
+    """Write `obj` as JSON so that a power cut leaves the old file or the new one, never an empty one.
+
+    Writes a temporary file, forces it onto the SD card (fsync), swaps it in (os.replace), then
+    forces the directory entry too. Without the fsync, Linux keeps the data in memory for a few
+    seconds: on 2026-12-06 a pelvis capture survived as a 0-byte file although the UI had said
+    "captured". Costs a few to tens of ms on the Pi's SD card: never call it from the control loop.
+    """
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, indent=indent)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+    try:
+        fd = os.open(os.path.dirname(os.path.abspath(path)), os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
