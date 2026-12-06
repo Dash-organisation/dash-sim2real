@@ -78,7 +78,7 @@ def test_restore_refused_when_a_motor_moved(client, ref_files):
     assert c.post("/api/bootref/capture", json={}).status_code == 200
     cal = server.STATE["calib"]
     before = dict(cal.offsets)
-    _shift(d, "left.thigh", 10.0)                             # not a sector: the leg is off the jig
+    _shift(d, "left.thigh", 18.0)                             # not a sector: the leg is off the jig
     import time
     time.sleep(0.15)
     r = c.post("/api/bootref/restore")

@@ -82,7 +82,7 @@ turns while powered.
 
 Refused (nothing written, do the wizard) when: no reference; not LIMP; a motor silent, moving
 (std ≥ 0.2°) or reporting a drive error; a different bus/ID than the reference; cam/thigh residual
-`|r|` > 7°; abd deviation > 3° (the AK60-39 is not sector-corrected); a restored pose outside the
+`|r|` > 15°; abd deviation > 4° (the AK60-39 is not sector-corrected); a restored pose outside the
 joint's hard range. Per-joint 📍 Zero is refused on a Set ref calibration. Every capture, restore
 and refusal is in the black box (`bootref.capture`, `calib.bootref_restore`, `bootref.refused`).
 API: `GET /api/bootref`, `POST /api/bootref/capture {note}`, `/api/bootref/preview` (writes

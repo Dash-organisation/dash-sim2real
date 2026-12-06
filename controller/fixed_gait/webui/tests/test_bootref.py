@@ -84,7 +84,7 @@ def test_sector_jumps_restore_the_exact_offset(ref, k, jig):
 
 
 def test_residual_beyond_the_jig_tolerance_is_refused(ref):
-    raw = dict(RAW_REF, **{"left.thigh": RAW_REF["left.thigh"] + 90.0 + 8.0})
+    raw = dict(RAW_REF, **{"left.thigh": RAW_REF["left.thigh"] + 90.0 + 18.0})
     p = bootref.plan_restore(ref, raw, STILL, WIDE)
     assert not p["ok"]
     assert not p["motors"]["left.thigh"]["ok"]
@@ -92,7 +92,7 @@ def test_residual_beyond_the_jig_tolerance_is_refused(ref):
     assert p["motors"]["right.cam"]["ok"]
 
 
-@pytest.mark.parametrize("d", [4.0, -4.0, 45.0])
+@pytest.mark.parametrize("d", [4.5, -4.5, 45.0])
 def test_abd_is_not_sector_corrected(ref, d):
     raw = dict(RAW_REF, **{"right.abd": RAW_REF["right.abd"] + d})
     p = bootref.plan_restore(ref, raw, STILL, WIDE)

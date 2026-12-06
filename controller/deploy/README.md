@@ -255,7 +255,7 @@ be restored from a **reference taken on a jig**, under these conditions only:
   référence*), with the same motors, boards, firmware and jig;
 - the robot is **on the jig** when Set ref is pressed, motors limp and still;
 - every check passes for every motor (`webui/bootref.py`): residual after removing the whole 45°
-  sectors ≤ 7° (cam, thigh); abd not sector-corrected, ≤ 3° (AK60-39); all six answering, no drive
+  sectors ≤ 15° (cam, thigh); abd not sector-corrected, ≤ 4° (AK60-39); all six answering, no drive
   error, stillness (std < 0.2°), same bus/ID as the reference, restored pose inside the hard range;
 - in v1 the directions are still confirmed one by one in the wizard
   (`BOOTREF_REQUIRE_DIRECTION_CHECK = True`), and a sign that differs from the reference cancels

@@ -40,8 +40,12 @@ MOTOR_MODEL = {"abd": "AK60-39", "cam": "AKE90-8", "thigh": "AKE90-8"}
 # output degrees per rotor turn: the sector a drive can lose at power-up. None = not corrected.
 SECTOR_DEG = {"cam": 45.0, "thigh": 45.0, "abd": None}
 
-BOOTREF_JIG_TOL_DEG = 7.0      # |r| above this: the robot is not on the jig (jig +-5 at the motor + 2)
-BOOTREF_ABD_TOL_DEG = 3.0      # abd: no sector correction, |d| above this is refused
+# |r| above this: the robot is not on the jig. Must stay well under half a sector (22.5 deg): a robot
+# off the jig by 45 - T .. 45 + T deg would be accepted one sector off. 15 deg: Tim, 2026-12-06.
+BOOTREF_JIG_TOL_DEG = 15.0
+# abd: no sector correction, |d| above this is refused. If an AK60-39 ever lost a sector it would be
+# 360/39 = 9.23 deg; tolerance + jig error (5 deg) must stay under that: 4 deg is the maximum.
+BOOTREF_ABD_TOL_DEG = 4.0
 # v1: after "Set ref" the operator still confirms each direction in the wizard (stage zero_set).
 # Set to False only after the on-robot validation (plan, increment 7): "Set ref" then gives complete.
 BOOTREF_REQUIRE_DIRECTION_CHECK = True
