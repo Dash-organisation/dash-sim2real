@@ -46,9 +46,10 @@ BOOTREF_JIG_TOL_DEG = 15.0
 # abd: no sector correction, |d| above this is refused. If an AK60-39 ever lost a sector it would be
 # 360/39 = 9.23 deg; tolerance + jig error (5 deg) must stay under that: 4 deg is the maximum.
 BOOTREF_ABD_TOL_DEG = 4.0
-# v1: after "Set ref" the operator still confirms each direction in the wizard (stage zero_set).
-# Set to False only after the on-robot validation (plan, increment 7): "Set ref" then gives complete.
-BOOTREF_REQUIRE_DIRECTION_CHECK = True
+# True: after "Set ref" the operator still confirms each direction in the wizard (stage zero_set).
+# False (Tim, 2026-12-06): "Set ref" gives a complete calibration at once; the signs are the
+# reference's, checked once when the zero reference was captured.
+BOOTREF_REQUIRE_DIRECTION_CHECK = False
 STILL_STD_DEG = 0.2            # std of the ~1 s reading above this: the robot is moving, refuse
 
 

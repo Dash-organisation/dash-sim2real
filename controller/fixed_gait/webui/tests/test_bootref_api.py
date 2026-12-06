@@ -31,7 +31,7 @@ def test_get_without_reference(client, ref_files):
     c, _d = client
     j = c.get("/api/bootref").get_json()
     assert j["ok"] and j["reference"] is None
-    assert j["require_direction_check"] is True
+    assert j["require_direction_check"] is bootref.BOOTREF_REQUIRE_DIRECTION_CHECK
 
 
 def test_capture_refused_without_complete_calibration(client, ref_files):
@@ -67,7 +67,8 @@ def test_capture_shift_preview_restore(client, ref_files):
 
     r = c.post("/api/bootref/restore")
     assert r.status_code == 200, r.get_json()
-    assert cal.source == "bootref" and cal.stage == "zero_set"
+    assert cal.source == "bootref" and cal.stage == ("zero_set" if bootref.BOOTREF_REQUIRE_DIRECTION_CHECK
+                                                     else "complete")
     assert cal.offsets["left.cam"] == pytest.approx(wiz["left.cam"][0] + 135.0, abs=0.5)
     assert cal.offsets["right.thigh"] == pytest.approx(wiz["right.thigh"][0] - 45.0, abs=0.5)
     assert cal.offsets["right.abd"] == pytest.approx(wiz["right.abd"][0], abs=0.5)

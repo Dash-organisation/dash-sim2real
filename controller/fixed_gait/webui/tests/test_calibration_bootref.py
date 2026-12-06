@@ -56,10 +56,10 @@ def test_restore_reads_the_real_pose_and_the_guard_passes(robot):
     for n in paths.MOTOR_NAMES:
         assert plan["motors"][n]["k"] == K[n], n
     epoch = cal.zero_epoch
-    ok, why = cal.restore_from_reference(plan)
+    ok, why = cal.restore_from_reference(plan, require_direction_check=True)
     assert ok, why
     assert cal.source == "bootref" and cal.zero_epoch == epoch + 1
-    assert cal.stage == "zero_set", "v1: the directions are re-confirmed in the wizard"
+    assert cal.stage == "zero_set", "with the direction check, the directions are re-confirmed"
     assert not any(cal.confirmed.values())
     for n in paths.MOTOR_NAMES:
         assert cal.norm(n, raw_now[n]) == pytest.approx(truth(n, raw_now[n]), abs=1e-6), n

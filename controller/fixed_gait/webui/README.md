@@ -37,7 +37,7 @@ therefore refuses any motion until you either do the wizard:
 1. put the robot **standing in its calibration setup** and press *Set zero* (motors are limp), then
 2. backdrive each joint in its positive direction and *Confirm* (or *Flip*) its sign;
 
-or, robot on the jig, press **🎯 Set ref** (below) and then confirm the directions.
+or, robot on the jig, press **🎯 Set ref** (below).
 
 Everything the app stores (workspaces, gaits, zero) is in this **normalized frame**
 (`norm = sign · (raw − offset)`), so recordings survive reboots.
@@ -75,9 +75,9 @@ of a reference pose is enough to find the exact zero again.
 **At every power-up**: robot back on the jig, motors limp, press **🎯 Set ref — every power-up (robot on the jig)**
 (step 1 of the wizard, or next to *Re-zero* when a calibration was restored from disk). It reads
 the motors for 1 s and shows, per motor, `k` (45° sectors lost), `r` (the residual, the jig's own
-error) and the restored pose. *Apply* restores the calibration. Then confirm each direction in
-step 2 as usual (v1, `BOOTREF_REQUIRE_DIRECTION_CHECK = True`); flipping a sign away from the
-reference cancels Set ref (redo the wizard). Once complete, the jig can be removed: the drives count
+error) and the restored pose. *Apply* restores the calibration, complete at once
+(`BOOTREF_REQUIRE_DIRECTION_CHECK = False` since 2026-12-06; with `True` you confirm each direction
+in step 2, and flipping a sign away from the reference cancels Set ref). Once complete, the jig can be removed: the drives count
 turns while powered.
 
 Refused (nothing written, do the wizard) when: no reference; not LIMP; a motor silent, moving

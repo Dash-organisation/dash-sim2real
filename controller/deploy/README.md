@@ -257,9 +257,9 @@ be restored from a **reference taken on a jig**, under these conditions only:
 - every check passes for every motor (`webui/bootref.py`): residual after removing the whole 45°
   sectors ≤ 15° (cam, thigh); abd not sector-corrected, ≤ 4° (AK60-39); all six answering, no drive
   error, stillness (std < 0.2°), same bus/ID as the reference, restored pose inside the hard range;
-- in v1 the directions are still confirmed one by one in the wizard
-  (`BOOTREF_REQUIRE_DIRECTION_CHECK = True`), and a sign that differs from the reference cancels
-  the restored calibration.
+- since 2026-12-06 Set ref gives a complete calibration at once
+  (`BOOTREF_REQUIRE_DIRECTION_CHECK = False`): the signs are the reference's, checked once when it
+  was captured. Set it back to `True` to confirm the directions after every Set ref.
 
 If any check fails nothing is written and the answer is the wizard. Set ref writes the same
 `session_calibration.json` as the wizard (`source: "bootref"`), bumps `zero_epoch` and clears the
