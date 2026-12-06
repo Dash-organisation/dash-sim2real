@@ -2,8 +2,9 @@
 
 Branche `feat/boot-zero-restore`. Code : commits `718746f` → `9a194f1` (détail §1–2). Robot : Set ref,
 capture bassin et 6 runs de STAND-06 lancés par Tim depuis le terminal (`policy_cli`), web UI fermée.
-Données : `Logs/DASH01_bassin_2026-12-06/` (capture Home) et `Logs/DASH01_runs_2026-12-06/` (runs,
-vidéos, planches d'images, figure).
+Données : `Logs/DASH01_bassin_2026-12-06/` (captures + 70 mm et + 74 mm), `Logs/DASH01_setref_2026-12-06/`
+(captures d'écran de la web UI : Set ref refusé à l'ancienne tolérance abd de 3°, wizard, vérification
+des directions après Set ref) et `Logs/DASH01_runs_2026-12-06/` (runs, vidéos, planches d'images, figure).
 
 **En une phrase :** la calibration est maintenant fiable et reproductible (zero reference au rapporteur
 + Set ref à chaque allumage), mais STAND-06 tombe toujours, dans un sens qui dépend de l'inclinaison
