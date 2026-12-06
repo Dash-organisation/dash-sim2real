@@ -70,6 +70,12 @@ Record the six drives' configuration and firmware with the CubeMars tool, then r
 - STAND-06 (logs and videos in `Logs/DASH01_runs_2026-12-06/`, Pi clock + 7 h 12 min 32 s = CET): the policy floors the left-thigh kp to 20 within 0.2 s in every run, then collapses forward-left when the torso starts near −2° or falls backward when it starts near −6°. Feet never slip. Identical joint angles give a 4.7° spread of start pitch: the handover is not reproducible (proposed test T6).
 - One capture file was written empty (0 bytes) although the UI said "captured": writes need fsync.
 
+**[`DASH01_rapport_STAND06_pour_LeoPaul_2026-12-06.md`](DASH01_rapport_STAND06_pour_LeoPaul_2026-12-06.md): why STAND-06 does not stand on DASH-01 and what to change before the next training (for Léo-Paul).**
+- In every run the policy floors the left-thigh kp to 20 N·m/rad within 0.2 s while the right thigh stays at 200–230; on the robot the thighs carry 2.8–4.6 A, so the leg folds (a 5–8.5 N·m load at kp 20 is 14–24° of sag).
+- The config encourages it: `w_gain` and `w_torque` reward low gains, `w_sym = 0` in every standing preset, and in the twin the thighs carry almost nothing (cams do).
+- The domain is too narrow: start pitch ±2° (robot spread 4.7°), no pushes, no loop jitter (robot 93–95 Hz), IMU bias −3.6 ± 4° that hides the true start pitch during the 1–2.5 s a fall takes.
+- Proposed: per-joint kp floor ≥ 100 on cams and thighs, `w_gain` 0, `w_sym` 0.5, gain randomisation back on, start pitch ±4°, loop jitter, small pushes, an evaluation set built from the five real starts, and the twin fixed first (gate 2 of the 2026-12-02 dossier).
+
 ## Plans and reports
 
 **[`DASH01_plan_jumeau_build_2026-11-30.md`](DASH01_plan_jumeau_build_2026-11-30.md): build the measured plant (done 2026-11-30).**

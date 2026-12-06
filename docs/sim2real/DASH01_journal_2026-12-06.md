@@ -189,6 +189,9 @@ Conséquences :
 
 ## 6. Suite proposée
 
+Analyse de la politique et recommandations d'entraînement détaillées pour Léo-Paul :
+[`DASH01_rapport_STAND06_pour_LeoPaul_2026-12-06.md`](DASH01_rapport_STAND06_pour_LeoPaul_2026-12-06.md).
+
 Dans l'ordre, en restant dans les portes du dossier du 02/12 :
 
 1. **Porte 1, compléments à faire au robot (Tim)** :
