@@ -64,6 +64,12 @@ A one-time reference calibration on the jig (redoable), then one button per boot
 **[`DASH01_tuto_retest_CubeMars.md`](DASH01_tuto_retest_CubeMars.md): step-by-step procedure for the next session.**
 Record the six drives' configuration and firmware with the CubeMars tool, then run a reference "press test" (suspended, MIT hold). Change one setting on one board at a time and retest after each change. Once the press test passes, validate standing (SET_POS, MIT hold, frozen runs D and B) and analyse the logs. Includes the safety rules and the sheets to fill in.
 
+**[`DASH01_journal_2026-12-06.md`](DASH01_journal_2026-12-06.md): Set ref in service, new Home at +70 mm, STAND-06 replayed six times with four videos.**
+- Set ref: protractor zero reference, cam/thigh residual ≤ 15°, abd ≤ 4°, no direction re-check after Set ref (5-cycle validation not done).
+- New Home = pelvis table +70 mm in the zero-reference frame. Changing the zero moved the level-torso stance by < 1°, so joint zeros alone do not explain gap E1. Holding currents moved from the cams to the thighs for < 1° of pose change: in double support they are dominated by internal forces.
+- STAND-06 (logs and videos in `Logs/DASH01_runs_2026-12-06/`, Pi clock + 7 h 12 min 32 s = CET): the policy floors the left-thigh kp to 20 within 0.2 s in every run, then collapses forward-left when the torso starts near −2° or falls backward when it starts near −6°. Feet never slip. Identical joint angles give a 4.7° spread of start pitch: the handover is not reproducible (proposed test T6).
+- One capture file was written empty (0 bytes) although the UI said "captured": writes need fsync.
+
 ## Plans and reports
 
 **[`DASH01_plan_jumeau_build_2026-11-30.md`](DASH01_plan_jumeau_build_2026-11-30.md): build the measured plant (done 2026-11-30).**
