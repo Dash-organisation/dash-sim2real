@@ -3,8 +3,36 @@
 The 6 December hardware report records five STAND-06 failures and a left-thigh
 command that reaches the 20 N·m/rad floor in each run. The report, hardware
 logs, and +70 mm Home capture are in commit `a6b6e11862029ddd0f978d1d3fec240fa6263c94`
-on `origin/feat/boot-zero-restore`. STAND-08 is a proposal awaiting review and
-twin validation. No training has been submitted.
+on `origin/feat/boot-zero-restore`. On 7 December Léo-Paul authorized full
+quiet-standing training on the provisional rigid twin while he and Tim
+validate it against hardware.
+
+## Izar submission
+
+Slurm accepted job `3278706` at 11:29 Zurich time on 7 December. The initial
+state was pending on priority. The run requests one GPU and 12 hours for
+100 million steps, from fresh weights with seed 2 and 96 evaluation
+environments. The preset is `stand08_quiet_provisional`.
+The job started on node `i28`, detected one CUDA device, and logged its first
+PPO update at 18,432 steps with KL 0.0002 and mean commanded Kp of 179 N·m/rad.
+
+The [provisional model](../../../BalanceRL/model/stand_xshape_measured_home_dec06.xml)
+projects P5 onto the current rigid twin's loaded equilibrium. The largest
+change to an encoder angle is 0.167° and the fitted torso pitch is +0.768°.
+The reset bank contains 320 training and 80 each promotion and evaluation
+starts. The ±4° pitch window is centered on the projected P5 because T6 is
+pending. This phase uses no pushes, and preserves the STAND-06 IMU bias range
+pending E3. The five hardware reconstructions remain separate acceptance
+cases for the validated twin.
+
+The isolated job directory on Izar is
+`/home/rizkalla/running_robot_experiments/stand08_20261207_v1/`. The job log
+is `stand08-quiet-3278706.out`. The source commit is
+`eb6e8162289e0b16721e79a29b0063307af5ae95` and the archive SHA-256 is
+`ed809f1f5863fd340527b89d1103d9974dba729647aed230682b40c2a22ae0d9`.
+All source checksums matched on Izar. A local CPU smoke update completed
+eight steps with finite PPO metrics, and 18 focused tests passed. Two other
+tests require the legacy V2 CAD meshes absent from this checkout.
 
 ## STAND-06 replay on 7 December
 
@@ -104,5 +132,5 @@ python BalanceRL/tools/replay_stand06.py --output results/stand06_replay_2026120
   active workspace profile. Pass export parity and a mock rehearsal.
 
 The twin correction depends on T1 and review of the proposed P5/P4 references.
-T6 and E3 determine the final handover and IMU settings. The Izar submission
-requires validation of the corrected twin and approval of the training plan.
+T6 and E3 determine the final handover and IMU settings. Hardware validation
+and the export checks apply to any candidate from the provisional run.
