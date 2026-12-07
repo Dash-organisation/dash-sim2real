@@ -66,6 +66,8 @@ def evaluate(agent,params=None,stats=None,seed=1234,probe=False,retention=False)
     protocol='quiet-pose-v2: 12 s, zero initial velocity, no pushes; timely five-second hold completion latched; survive full episode; no whole-foot lift >5 mm for >100 ms or drift >50 mm'
     if retention:
         protocol=f'quiet-pose-v2-retention: {agent.cfg.quiet_pose_retention_s:g} s; timely initial five-second hold AND independent final five-second quiet window; no original return deadline applied to final window'
+        if agent.cfg.upright_success:
+            protocol=f'quiet-pose-upright-retention: {agent.cfg.quiet_pose_retention_s:g} s without falling; timely initial and final five-second pose holds are diagnostics'
     out=dict(step=agent.step,protocol=protocol,
         trials=len(passed),seed=seed,split='probe' if probe else 'test',level=level,
         rates=rates,survival=rates,quiet_rate=quiet_rate,quiet_falls=int(fallen[:group].sum()),

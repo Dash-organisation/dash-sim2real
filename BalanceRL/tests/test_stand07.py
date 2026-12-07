@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 
@@ -15,6 +16,7 @@ from drive import live_command
 from config import get_config
 from env import BalanceEnv, EnvParams
 from plant import Override, resolve
+import recovery_eval
 from stand07_eval import update
 
 
@@ -62,3 +64,27 @@ class Stand07Tests(unittest.TestCase):
             np.testing.assert_allclose(states.draw.com_shift[:, 0], bank['test_com_x'][:2], atol=1e-8)
             expected = env.nominal[None] + states.draw.joint_zero
             np.testing.assert_allclose(states.cmd_buf[:, 0, :6], expected, atol=1e-8)
+
+    def test_upright_evaluation_counts_completion_with_and_without_a_pose_hold(self):
+        cfg = get_config('stand07_handover_relaxed')
+        env = SimpleNamespace(n_envs=7, max_steps=3000)
+        fallen = np.array([False, False, False, True, False, False, False])
+        outside = np.array([False, False, False, False, True, False, False])
+        completed = ~(fallen | outside)
+        ended = np.where(completed, env.max_steps, 1200)
+        returned = np.array([False, False, True, False, False, False, False])
+        final_quiet = np.array([True, False, True, False, False, True, False])
+        zeros = np.zeros(env.n_envs)
+        values = (zeros.astype(bool), returned, final_quiet, ended, fallen, outside, *([zeros] * 11))
+        stats = SimpleNamespace(mean=0., var=1., count=1.)
+        with TemporaryDirectory() as folder:
+            agent = SimpleNamespace(cfg=cfg, eval_env=env, params=None, stats=stats,
+                                    step=0, run=Path(folder), cur={'push_level': .10})
+            agent._recovery_eval_run = (lambda *args: values, None)
+            result = recovery_eval.evaluate(agent)
+
+        self.assertEqual(result['per_trial']['passed'], completed.tolist())
+        self.assertEqual(result['pushed_completion_rate'], 4/6)
+        self.assertEqual(result['push_recovery_rate'], 1/6)
+        self.assertEqual(result['strict_push_hold_rate'], 1/6)
+        self.assertEqual(result['final_push_hold_rate'], 2/6)

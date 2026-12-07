@@ -53,7 +53,7 @@ def finish(env,state,data,action,params,pf,started,target,tvel,kp,kd,cmd_buf,
     succeeded=track['pose_succeeded']|quiet_ok
     settling=jnp.where(new_success,t-quiet_s,track['settling_s'])
     timeout=(t>c.quiet_pose_max_start_s+c.quiet_pose_hold_s+.05)&~succeeded
-    violation=step_bad|timeout
+    violation=jnp.asarray(False) if c.upright_success else step_bad|timeout
     distance=support_distance(data.subtree_com[0,:2],foot['points'],foot['active_points'],jnp)
     support=jnp.where(foot['active_points'].any(),jnp.exp(-(distance/.02)**2),0.)
     q=data.qpos[p.act_qadr]; half=(env.q_hi-env.q_lo)/2; middle=(env.q_hi+env.q_lo)/2

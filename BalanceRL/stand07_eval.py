@@ -17,7 +17,8 @@ def quiet_check(trainer, stress=False):
     if not hasattr(trainer, attr):
         noise = dict(dr_joint_zero_deg=.8, drive_delay_range_ms=(6., 22.)) if stress else {}
         cfg = get_config('quiet_xshape_measured_fwd', episode_s=30.,
-                         quiet_pose_retention_eval=True, **noise)
+                         quiet_pose_retention_eval=True,
+                         upright_success=trainer.cfg.upright_success, **noise)
         run = trainer.run / name
         run.mkdir(exist_ok=True)
         env = BalanceEnv(cfg, 96)
@@ -42,13 +43,14 @@ def evaluate(trainer, stress=False):
     quiet = quiet_check(trainer)
     parent = trainer.cur.setdefault('stand07_parent_quiet', quiet)
     result = recovery_eval.evaluate(trainer)
-    result.update(no_push=quiet, score=result['push_recovery_rate'],
-                  qualified=quiet_preserved(quiet, parent))
+    score_metric = 'pushed_completion_rate' if trainer.cfg.upright_success else 'push_recovery_rate'
+    result.update(no_push=quiet, score=result[score_metric], qualified=quiet_preserved(quiet, parent))
     if stress:
         result['noise_only'] = quiet_check(trainer, stress=True)
-    print(f"[stand07] quiet {quiet['completion']:.1%}, exact {quiet['exact_completion']:.1%}; "
+    final_hold = result.get('final_push_hold_rate', result['strict_push_hold_rate'])
+    print(f"[stand07] no push {quiet['completion']:.1%}, reference starts {quiet['exact_completion']:.1%}; "
           f"pushed completion {result['pushed_completion_rate']:.1%}, "
-          f"return {result['push_recovery_rate']:.1%}, final hold {result['strict_push_hold_rate']:.1%}",
+          f"timed return {result['push_recovery_rate']:.1%}, final hold {final_hold:.1%}",
           flush=True)
     return result
 

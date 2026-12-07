@@ -44,14 +44,15 @@ def _runner(agent, env, quiet_n, probing):
             state, obs, alive, recovered, quiet, ended, fell, violated, steps, path, settle, peak_torque = carry[:12]
             action = agent._greedy(weights, normalization.normalize(obs))
             state, obs, _, done, info = env.step(state, jnp.clip(action, -1., 1.), prm)
-            recovered = recovered | (alive & info['push_ok'])
+            returned = info['pose_returned'] if pose_mode else info['push_ok']
+            recovered = recovered | (alive & returned)
             quiet = jnp.where(alive, info['quiet_ok'], quiet)
             ended = jnp.where(alive & done, info['ep_len'], ended)
             fell = fell | (alive & info['fallen'])
             violated = violated | (alive & info['task_violation'])
             steps = steps+jnp.where(alive, info['step_event'], 0)
             path = path+jnp.where(alive, info['path_increment'], 0.)
-            settle = jnp.where(alive & info['push_ok'], info['settling_time'], settle)
+            settle = jnp.where(alive & returned, info['settling_time'], settle)
             peak_torque = jnp.maximum(peak_torque, jnp.where(alive, info['torque_util'], 0.))
             next_carry = (state, obs, alive & ~done, recovered, quiet, ended, fell, violated,
                           steps, path, settle, peak_torque)
@@ -59,7 +60,7 @@ def _runner(agent, env, quiet_n, probing):
                 balanced, balance_time, return_time, joint_error, foot_error, tilt_error, height_error = carry[12:]
                 balanced = balanced | (alive & info['balance_recovered'])
                 balance_time = jnp.where(alive & info['balance_recovered'],info['balance_time'],balance_time)
-                return_time = jnp.where(alive & info['push_ok'],info['pose_return_time'],return_time)
+                return_time = jnp.where(alive & returned,info['pose_return_time'],return_time)
                 joint_error = jnp.where(alive,info['pose_joint_rms'],joint_error)
                 foot_error = jnp.where(alive,info['pose_foot_error'],foot_error)
                 tilt_error = jnp.where(alive,info['pose_tilt_error'],tilt_error)
@@ -103,9 +104,10 @@ def evaluate(agent, params=None, stats=None, seed=1234, probe=False):
     values = jax.device_get(runner(p, s.mean, s.var, s.count, jax.random.PRNGKey(seed), level, stage, noise_stage))
     alive, recovered, quiet, ended, fell, violated, steps, path, settle, torque = values[:10]
     no_push = np.arange(env.n_envs) < quiet_n
-    # Both quiet and pushed trials require a quiet final five seconds and no late wandering.
     completed = (~fell & ~violated & (ended == env.max_steps)) if robust else alive
-    passed = completed & quiet & (no_push | recovered)
+    final_hold = completed & quiet
+    strict_pass = final_hold & (no_push | recovered)
+    passed = completed if agent.cfg.upright_success else strict_pass
     quiet_rate = float(passed[no_push].mean())
     out = dict(step=agent.step, protocol='recovery-v1: full 20 s + final 5 s quiet; pushed trials also settle within 3 s + 5 s after actual pulse end',
         score=float(passed.mean()), quiet_falls=int(fell[no_push].sum()), quiet_rate=quiet_rate,
@@ -126,11 +128,15 @@ def evaluate(agent, params=None, stats=None, seed=1234, probe=False):
         return_completed = completed & recovered
         out['push_recovery_rate'] = float(return_completed[~no_push].mean())
         out['pushed_completion_rate'] = float(completed[~no_push].mean())
-        out['strict_push_hold_rate'] = float(passed[~no_push].mean())
+        out['strict_push_hold_rate'] = float(strict_pass[~no_push].mean())
         out['unpushed_completion_rate'] = float(completed[no_push].mean())
         out['per_trial'].update(horizon_completed=completed.tolist(), pose_returned=recovered.tolist())
+        if agent.cfg.upright_success:
+            out['protocol'] = 'stand07-upright: 30 s, one torso pulse; complete without falling or leaving workspace; pose hold and timed return are diagnostics'
+            out['final_push_hold_rate'] = float(final_hold[~no_push].mean())
+            out['per_trial']['final_quiet_hold'] = final_hold.tolist()
     if probe:
-        verdict = return_completed if robust else passed
+        verdict = return_completed if robust and not agent.cfg.upright_success else passed
         out.update(hard_trials=int((~no_push).sum()), hard_rate=float(verdict[~no_push].mean()),
                    sector_rates=[float(verdict[(sectors == i) & ~no_push].mean()) for i in range(8)])
         name = 'recovery_curriculum_probes.jsonl'

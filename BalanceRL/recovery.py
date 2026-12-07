@@ -33,7 +33,11 @@ def finish(env, state, data, action, params, pf, started, target, tvel, kp, kd, 
     track, m = advance(state.standing, xy, base[:2], foot['normal_force'], foot['height'],
         kinematic_quiet, started, pf['push_duration'], pf['push_sector'], state.t+dt,
         dt, c, env._R(data)[:2, 1], jnp, **phase_args)
-    ok = m['success'] & ~fallen
+    count = state.step_n+1
+    truncated = (count >= env.max_steps) & ~fallen & ~m['task_bad']
+    done = fallen | m['task_bad'] | truncated
+    pose_returned = m['success'] & ~fallen
+    ok = (pf['push_pending'] & truncated) if c.upright_success else pose_returned
     fail = pf['push_pending'] & (fallen | m['task_bad'])
     pending = pf['push_pending'] & ~ok & ~fail
     calm_t = jnp.where(pf['push_left'] > 0, 0., state.calm_t+dt)
@@ -41,7 +45,8 @@ def finish(env, state, data, action, params, pf, started, target, tvel, kp, kd, 
     q = data.qpos[p.act_qadr]
     half, middle = (env.q_hi-env.q_lo)/2, (env.q_hi+env.q_lo)/2
     # Displacement is permitted during recovery; ground sliding is still penalized.
-    drift_cost = jnp.where(m['recovering'], .05*jnp.mean(jnp.clip(m['drift']**2/.25**2, 0., 4.)),
+    drift_cost = jnp.where(c.upright_success | m['recovering'],
+                          .05*jnp.mean(jnp.clip(m['drift']**2/.25**2, 0., 4.)),
                           jnp.mean(jnp.clip(m['drift']**2/.020**2, 0., 4.)))
     terms = dict(alive=jnp.where(fallen, 0., 1.), upright=jnp.exp(-(tilt/.20)**2),
         height=.5*jnp.exp(-((base[2]-p.height_stand)/.04)**2), support=1.5*support,
@@ -56,17 +61,14 @@ def finish(env, state, data, action, params, pf, started, target, tvel, kp, kd, 
         foot_travel=-c.recovery_foot_travel_weight*m['path'],
         contact_events=-c.recovery_event_cost*(m['liftoff'].sum()+m['landing'].sum()),
         contact_chatter=-c.recovery_switch_cost*m['switches'],
-        extra_steps=-c.recovery_extra_step_cost*m['excess_cost'], recovered=2.*ok)
+        extra_steps=-c.recovery_extra_step_cost*m['excess_cost'], recovered=2.*pose_returned)
     if c.recovery_pose_return:
-        # Regain support first; ramp the posture objective after that milestone.
-        return_gate = jnp.where(m['recovering'], m['returning']*jnp.clip(
-            (state.t+dt-track['balanced_at'])/.5, 0., 1.), 1.)
-        terms['pose'] = c.return_pose_weight*return_gate*posture['score']
+        # Ramp posture attraction after the pulse in upright mode, even if support is still shifting.
+        pose_gate = calm if c.upright_success else jnp.where(
+            m['recovering'], m['returning']*jnp.clip((state.t+dt-track['balanced_at'])/.5, 0., 1.), 1.)
+        terms['pose'] = c.return_pose_weight*pose_gate*posture['score']
     reward = sum(terms.values())*dt/.01 - 20.*fallen - 5.*(m['task_bad'] & ~fallen)
     reward = jnp.where(finite, reward, -20.)
-    count = state.step_n+1
-    truncated = (count >= env.max_steps) & ~fallen & ~m['task_bad']
-    done = fallen | m['task_bad'] | truncated
     frame, ns, _, measurements = env._frame(data, tau_last, action, state, k_frame)
     history = jnp.concatenate([state.hist[1:], frame[None]], axis=0)
     new_state = state.replace(data=data, key=key, step_n=count, t=state.t+dt,
@@ -88,7 +90,8 @@ def finish(env, state, data, action, params, pf, started, target, tvel, kp, kd, 
         com_err=distance, airborne=jnp.mean((~foot['grounded']).astype(jnp.float32)),
         held=jnp.zeros(()), com_shift=state.draw.com_shift, obs_final=jnp.nan_to_num(obs),
         meas=measurements, target=target, kp=kp, kd=kd, action=action,
-        quiet_trial=done & quiet_episode, quiet_success=truncated & quiet_episode & m['quiet_ok'],
+        quiet_trial=done & quiet_episode,
+        quiet_success=truncated & quiet_episode & (c.upright_success | m['quiet_ok']),
         quiet_ok=m['quiet_ok'], quiet_s=track['quiet_s'], foot_drift=m['drift'],
         foot_loaded=foot['grounded'], normal_force=foot['normal_force'],
         contact_slip=jnp.sqrt(foot['slip2']), foot_clearance=foot['height'],
@@ -96,7 +99,8 @@ def finish(env, state, data, action, params, pf, started, target, tvel, kp, kd, 
         path_increment=m['path'], settling_time=m['settling_time'],
         sector=m['sector'], recovery_timeout=m['expired'])
     if c.recovery_pose_return:
-        info.update(balance_recovered=m['balance_recovered'], pose_return_time=m['pose_return_time'],
+        info.update(pose_returned=pose_returned,
+            balance_recovered=m['balance_recovered'], pose_return_time=m['pose_return_time'],
             balance_time=m['balance_time'], returning=m['returning'], pose_ok=posture['ok'],
             pose_joint_rms=posture['joint_rms'], pose_joint_max=posture['joint_max'],
             pose_tilt_error=posture['tilt'], pose_foot_error=posture['feet_max'],

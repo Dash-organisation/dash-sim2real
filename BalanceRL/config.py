@@ -47,6 +47,7 @@ class Config:
     recovery_probe_trials: int = 240        # 40 quiet + 200 pushes, 25 per sector
     recovery_pose_return: bool = False
     robust_pose_recovery: bool = False
+    upright_success: bool = False          # full episode within the workspace; pose hold is diagnostic
     recovery_no_push_fraction: float = .20
     handover_bank: str = ''                 # precomputed free-base starts after the fixed MIT frame
     quiet_reference_path: str = ''
@@ -368,6 +369,7 @@ PRESETS['stand07_handover'] = dict(
     dr_inertia=0., dr_com_offset=0., dr_gravity_tilt_deg=0., dr_joint_damping=0.,
     dr_friction_range=(1., 1.), dr_effective_gain_range=(1., 1.), dr_torque=0.,
 )
+PRESETS['stand07_handover_relaxed'] = dict(PRESETS['stand07_handover'], upright_success=True)
 
 
 def get_config(name="balance", **over) -> Config:
