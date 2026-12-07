@@ -38,3 +38,18 @@ Izar accepted job `3273516`. The staged source archive SHA-256 is
 The job log is `stand07-v3-3273516.out`. All 25 targeted tests passed.
 The local smoke run loaded the parent, completed a finite PPO update
 with pushes, and exercised the held-out handover evaluation.
+
+## Result
+
+Izar job `3273516` completed 8,017,920 steps on 2 December at 17:46 Zurich
+time with exit code 0. Training stayed at the opening 5–15 N stage, and
+the checkpoint keeper retained the STAND-06 parent.
+
+| Matched evaluation | Parent | v3 final |
+| --- | ---: | ---: |
+| 30 s no-push completion on the original STAND-06 resets | 87/96 | 25/96 |
+| 30 s no-push completion with randomized handover | 13/16 | 12/16 |
+| Push recovery and full episode completion after randomized handover | 47/96 | 2/96 |
+| Strict final hold after a push | 40/96 | 0/96 |
+| Recorded falls in pushed trials | 1/96 | 1/96 |
+| Pushed trials stopped by task rules while upright | 48/96 | 93/96 |

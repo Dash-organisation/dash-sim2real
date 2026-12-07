@@ -8,7 +8,7 @@ Artifact rule (from `docs/experiments/README.md`): code and small metrics are ve
 
 | Series | Dates | Question | Known result | Tested on the robot |
 | --- | --- | --- | --- | --- |
-| STAND-07 | 02/12 | Warm-start the STAND-06 best and learn to recover from random pushes without losing quiet standing | v1 and v2 kept the STAND-06 parent. v2 recovery fell from 65/96 to 17/96. v3 adds the randomized handover (`3273516`). | no |
+| STAND-07 | 02/12 | Warm-start the STAND-06 best and learn to recover from random pushes without losing quiet standing | All three runs kept the STAND-06 parent. Push recovery fell from 65/96 to 17/96 in v2 and from 47/96 to 2/96 with randomized handover in v3. | no |
 | STAND-06 | 01/12 | Retrain quiet-pose tracking for the measured forward stance on the measured-CoM X-shape plant | Completed 100M steps. Best at 44.2M scored 86/96 on the 12 s test and 70/96 on 30 s retention. | no |
 | QUIET-PUSH-01 | 23/11 | push-only evaluation of the best QUIET-01v2 checkpoints (66 trials per plant, torso pulses 0–60 N for 100 ms) | V2 returns reliably under moderate pushes; X-shape survives 60 N lateral pulses but does not regain the quiet posture; exploratory (two repeats) | no |
 | QUIET-01 v1, v2 | 22–23/11 | return to and hold the quiet posture, 3 plants (`BalanceRL/quiet_tracking*.py`) | v1 superseded by v2 after an acceptance fix; v2 best test passes out of 96: V1 71, V2 85, X 89; all-96 retention 62/78/78 (one seed) | no |
