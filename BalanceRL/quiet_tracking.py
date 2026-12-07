@@ -66,7 +66,7 @@ def finish(env,state,data,action,params,pf,started,target,tvel,kp,kd,cmd_buf,
         quiet=2.*pose['ok']*foot['grounded'].all()*jnp.exp(-jnp.sum(v*v)/.05**2-jnp.sum(w*w)/.25**2-js**2/.30**2),
         torque=-.5*jnp.mean(tau_sq/p.decimation/(jnp.asarray(p.tau_peak)*state.draw.torque_scale)**2),
         action_rate=-.02*jnp.sum((action-state.prev_action)**2),
-        slip=-.5*jnp.mean(jnp.clip(foot['slip2']/.1**2,0.,4.)), gain=-.02*jnp.mean(kp/c.kp_hi),
+        slip=-.5*jnp.mean(jnp.clip(foot['slip2']/.1**2,0.,4.)), gain=-c.w_gain*jnp.mean(kp/c.kp_hi),
         joint_limit=-jnp.mean(jnp.clip((jnp.abs(q-middle)/half-.95)/.05,0.,1.)),
         foot_drift=-.1*jnp.mean(jnp.clip(drift**2/.03**2,0.,4.)),
         flat_missing=-.1*pose['ok']*jnp.mean((~foot['flat']).astype(jnp.float32)))

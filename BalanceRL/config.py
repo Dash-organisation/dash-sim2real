@@ -96,7 +96,7 @@ class Config:
     q_scale: tuple = (0.25, 0.50, 0.50, 0.25, 0.50, 0.50)
     drive_kp: tuple = (120.0, 200.0, 200.0, 120.0, 200.0, 200.0)   # a_kp = 0
     drive_kd: tuple = (4.0, 5.0, 5.0, 4.0, 5.0, 5.0)               # a_kd = 0
-    kp_lo: float = 20.0
+    kp_lo: float | tuple[float, ...] = 20.0  # scalar or one floor per actuator
     kp_hi: float = 500.0                    # joint-space stiffness limit (N*m/rad)
     kd_lo: float = 0.2
     kd_hi: float = 5.0                      # joint-space damping limit (N*m*s/rad)
@@ -349,6 +349,14 @@ for _name in ('v1', 'v2', 'xshape', 'xshape_measured_fwd'):
 PRESETS['quiet_xshape_measured_fwd']['quiet_pose_retention_s'] = 30.
 
 _quiet_forward = PRESETS['quiet_xshape_measured_fwd']
+PRESETS['stand08_quiet_provisional'] = dict(
+    _quiet_forward, model_path='model/stand_xshape_measured_home_dec06.xml',
+    quiet_reference_path='model/quiet_xshape_measured_home_dec06.json',
+    quiet_pose_bank='model/quiet_resets_xshape_measured_home_dec06.npz',
+    kp_lo=(20., 125., 125., 20., 125., 125.), w_gain=0., w_sym=.5,
+    dr_kp=.15, dr_kv=.20, dr_joint_zero_deg=1., ctrl_jitter_ms=3., ctrl_drop_prob=.05,
+)
+
 PRESETS['stand07_pilot'] = dict(
     _quiet_forward, quiet_pose_tracking=False, recovery_steps=True,
     recovery_pose_return=True, robust_pose_recovery=True, return_pose_weight=3.,
@@ -394,5 +402,5 @@ def config_from_dict(d: dict) -> Config:
         if k in names:
             dflt = getattr(Config(), k)
             kw[k] = tuple(tuple(x) if isinstance(x, list) else x for x in v) \
-                if isinstance(dflt, tuple) and isinstance(v, list) else v
+                if (isinstance(dflt, tuple) or k == 'kp_lo') and isinstance(v, list) else v
     return Config(**kw)

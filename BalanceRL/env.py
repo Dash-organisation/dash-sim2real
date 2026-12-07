@@ -136,7 +136,7 @@ def mirror_actor(obs, n_hist, xp=jnp):
 def gain_map(a, k0, k_lo, k_hi, xp=jnp):
     """a in [-1, 1] -> gain. a = 0 is k0 exactly; +1 is k_hi, -1 is k_lo, log-linear on each side."""
     up = k0 * (k_hi / k0) ** xp.clip(a, 0.0, 1.0)
-    dn = k0 * (k0 / k_lo) ** xp.clip(a, -1.0, 0.0)
+    dn = k0 * (k0 / xp.asarray(k_lo)) ** xp.clip(a, -1.0, 0.0)
     return xp.where(a >= 0.0, up, dn)
 
 
