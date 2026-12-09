@@ -70,6 +70,12 @@ Record the six drives' configuration and firmware with the CubeMars tool, then r
 - STAND-06 (logs and videos in `Logs/DASH01_runs_2026-12-06/`, Pi clock + 7 h 12 min 32 s = CET): the policy floors the left-thigh kp to 20 within 0.2 s in every run, then collapses forward-left when the torso starts near −2° or falls backward when it starts near −6°. Feet never slip. Identical joint angles give a 4.7° spread of start pitch: the handover is not reproducible (proposed test T6).
 - One capture file was written empty (0 bytes) although the UI said "captured": writes need fsync.
 
+**[`DASH01_journal_2026-12-09.md`](DASH01_journal_2026-12-09.md): STAND-08 runs 10 s on the ground, three times in a row.**
+- Per-joint kp floors (125 on cams and thighs) and a level-torso start. One run settles into a static equilibrium (pitch −1.0 to −0.5° over the last 5 s); the other two drift backward to −3.2° and −5.1°. Harness slack and hands off: to be confirmed.
+- `policy_cli run` requires `--standing` or `--hung`: near Home the cam torque can take a standing robot for a hung one.
+- The loop still averages 93 Hz; a ~70 ms stall at the start cut three short runs.
+- Logs, figure and the Pi's active workspace profile: `Logs/DASH01_runs_2026-12-09/`.
+
 **[`DASH01_rapport_STAND06_pour_LeoPaul_2026-12-06.md`](DASH01_rapport_STAND06_pour_LeoPaul_2026-12-06.md): why STAND-06 does not stand on DASH-01 and what to change before the next training (for Léo-Paul).**
 - In every run the policy floors the left-thigh kp to 20 N·m/rad within 0.2 s while the right thigh stays at 200–230; on the robot the thighs carry 2.8–4.6 A, so the leg folds (a 5–8.5 N·m load at kp 20 is 14–24° of sag).
 - The config encourages it: `w_gain` and `w_torque` reward low gains, `w_sym = 0` in every standing preset, and in the twin the thighs carry almost nothing (cams do).
