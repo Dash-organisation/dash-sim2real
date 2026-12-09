@@ -240,7 +240,7 @@ class Runner:
                       float(tr.get("push_level_mps") or 0.0),
                       int(round(1000 * max(tr.get("com_shift_m") or [0.0])))))
             print("         The policy sets its own Kp / Kd every tick (up to {:.0f} / {:.1f}); no torque "
-                  "feed-forward.".format(float(m["gains"]["kp_hi"]), float(m["gains"]["kd_hi"])))
+                  "feed-forward.".format(np.max(m["gains"]["kp_hi"]), np.max(m["gains"]["kd_hi"])))
         elif self.joystick:
             print("COMMAND: SPEED (task[0] = v_cmd / {:.2f}). Range {:+.2f} to {:+.2f} m/s, slewed "
                   "at {:.2f} m/s^2.".format(self.ctrl.v_max, self.ctrl.v_min, self.ctrl.v_max,

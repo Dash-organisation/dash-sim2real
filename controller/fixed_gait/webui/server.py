@@ -1839,8 +1839,8 @@ def api_policy_info():
             "the policy sets its OWN Kp and Kd every tick, anywhere in {:.0f}-{:.0f} N*m/rad and "
             "{:.1f}-{:.1f} N*m*s/rad (the stance command is {:.0f}/{:.1f}). Expect the gains to "
             "move while it is standing still; the governor's torque cap still bounds kp * error."
-            .format(float(m["gains"]["kp_lo"]), float(m["gains"]["kp_hi"]),
-                    float(m["gains"]["kd_lo"]), float(m["gains"]["kd_hi"]),
+            .format(np.min(m["gains"]["kp_lo"]), np.max(m["gains"]["kp_hi"]),
+                    np.min(m["gains"]["kd_lo"]), np.max(m["gains"]["kd_hi"]),
                     float(np.max(bd["drive_kp"])), float(np.max(bd["drive_kd"]))))
     elif bd.version == 2:
         warnings.append(

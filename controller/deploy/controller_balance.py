@@ -99,8 +99,8 @@ class PolicyControllerBalance:
         self.kp0 = np.asarray(a["drive_kp"], float)
         self.kd0 = np.asarray(a["drive_kd"], float)
         g = m["gains"]
-        self.kp_lo, self.kp_hi = float(g["kp_lo"]), float(g["kp_hi"])
-        self.kd_lo, self.kd_hi = float(g["kd_lo"]), float(g["kd_hi"])
+        self.kp_lo, self.kp_hi = np.asarray(g["kp_lo"], float), np.asarray(g["kp_hi"], float)
+        self.kd_lo, self.kd_hi = np.asarray(g["kd_lo"], float), np.asarray(g["kd_hi"], float)
         vl = np.asarray(a["motor_vel_limit"], float)
         self.vel_limit = np.where(vl > 0.0, vl, np.inf)
         self.accel_limit = float(m["motor_accel_limit"])
