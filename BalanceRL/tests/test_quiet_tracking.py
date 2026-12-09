@@ -87,6 +87,56 @@ class QuietHoldTests(unittest.TestCase):
 
 
 class QuietEvaluationTests(unittest.TestCase):
+    def test_planted_evaluation_scores_tolerant_and_strict_holds_separately(self):
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        from typing import NamedTuple
+        import jax.numpy as jnp
+        from quiet_tracking_eval import evaluate
+
+        class TestEnv:
+            n_envs = 6
+            max_steps = 510
+            control_dt = .01
+
+            def reset(self, key, params, override):
+                return jnp.int32(0), jnp.zeros((6, 1))
+
+            def step(self, state, action, params):
+                tick = state + 1
+                trial = jnp.arange(6)
+                gap = ((trial == 0) & (tick >= 474) & (tick < 479)
+                       | (trial == 1) & (tick >= 20) & (tick < 41)
+                       | (trial == 2) & (tick >= 200) & (tick < 252) & (tick % 2 == 0)
+                       | (trial == 5) & (((tick >= 20) & (tick < 40))
+                                         | ((tick >= 476) & (tick <= 484) & (tick % 2 == 0))))
+                violation = (tick == 505) & (trial == 3)
+                horizon = (tick == self.max_steps) & (trial != 3)
+                zero = jnp.zeros(6)
+                load = jnp.broadcast_to(jnp.where(gap, 0., 3.)[:, None], (6, 2))
+                info = dict(quiet_success=horizon & (trial == 1), truncated=horizon,
+                            fallen=zero.astype(bool), task_violation=violation, ep_len=tick,
+                            settling_s=zero, pose_joint_rms=zero, pose_foot_error=zero,
+                            pose_tilt_error=zero, pose_height_error=zero, quiet_s=jnp.ones(6),
+                            normal_force=load, pose_timeout=(tick == 15) & (trial == 4))
+                return tick, action, None, violation | horizon, info
+
+        class IdentityStats(NamedTuple):
+            def normalize(self, observation):
+                return observation
+
+        with TemporaryDirectory() as folder:
+            agent = SimpleNamespace(params=None, stats=IdentityStats(), step=0, cur={},
+                                    run=Path(folder), cfg=get_config('stand08_planted_hold'),
+                                    eval_env=TestEnv(), _greedy=lambda _, obs: obs)
+            result = evaluate(agent)
+
+        self.assertEqual(result['score'], 5/6)
+        self.assertEqual(result['missed_pose_deadline_count'], 1)
+        self.assertEqual(result['per_trial']['tolerant_hold'], [True, False, False, False, True, True])
+        self.assertEqual(result['per_trial']['strict_hold'], [False, True, False, False, False, False])
+        np.testing.assert_allclose(result['per_trial']['final_longest_gap_s'], [.05, .21, .01, 0., 0., .20])
+
     def test_retention_reports_upright_completion_separately_from_pose_hold(self):
         from tempfile import TemporaryDirectory
         from types import SimpleNamespace

@@ -72,8 +72,11 @@ class Config:
     quiet_pose_probe_every: int = 200
     quiet_pose_weight: float = 3.
     quiet_pose_max_foot_drift_m: float = .05
-    quiet_pose_retention_eval: bool = False  # separate longer diagnostic; never used for PPO
+    quiet_pose_retention_eval: bool = False  # strict pose score also requires a final hold
     quiet_pose_retention_s: float = 20.
+    quiet_pose_planted_hold: bool = False
+    quiet_pose_min_quiet_fraction: float = .95
+    quiet_pose_max_quiet_gap_s: float = .20
 
     # ----- the operator hold (how this robot is really started) -----------------------------------
     # The base is supported for the first hold_s of the episode, then let go -- the bring-up the
@@ -355,6 +358,11 @@ PRESETS['stand08_quiet_provisional'] = dict(
     quiet_pose_bank='model/quiet_resets_xshape_measured_home_dec06.npz',
     kp_lo=(20., 125., 125., 20., 125., 125.), w_gain=0., w_sym=.5,
     dr_kp=.15, dr_kv=.20, dr_joint_zero_deg=1., ctrl_jitter_ms=3., ctrl_drop_prob=.05,
+)
+PRESETS['stand08_planted_hold'] = dict(
+    PRESETS['stand08_quiet_provisional'], episode_s=30., total_steps=50_000_000,
+    quiet_pose_planted_hold=True, quiet_pose_retention_eval=True,
+    quiet_pose_level_start=1, eval_every=200, ckpt_every=100,
 )
 
 PRESETS['stand07_pilot'] = dict(

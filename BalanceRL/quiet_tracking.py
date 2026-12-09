@@ -52,8 +52,13 @@ def finish(env,state,data,action,params,pf,started,target,tvel,kp,kd,cmd_buf,
     new_success=quiet_ok&~track['pose_succeeded']
     succeeded=track['pose_succeeded']|quiet_ok
     settling=jnp.where(new_success,t-quiet_s,track['settling_s'])
-    timeout=(t>c.quiet_pose_max_start_s+c.quiet_pose_hold_s+.05)&~succeeded
-    violation=jnp.asarray(False) if c.upright_success else step_bad|timeout
+    deadline=c.quiet_pose_max_start_s+c.quiet_pose_hold_s+.05
+    timeout=(t>deadline)&~succeeded
+    if c.quiet_pose_planted_hold:
+        violation=step_bad
+        timeout=timeout&(state.t<=deadline)
+    else:
+        violation=jnp.asarray(False) if c.upright_success else step_bad|timeout
     distance=support_distance(data.subtree_com[0,:2],foot['points'],foot['active_points'],jnp)
     support=jnp.where(foot['active_points'].any(),jnp.exp(-(distance/.02)**2),0.)
     q=data.qpos[p.act_qadr]; half=(env.q_hi-env.q_lo)/2; middle=(env.q_hi+env.q_lo)/2
@@ -70,7 +75,8 @@ def finish(env,state,data,action,params,pf,started,target,tvel,kp,kd,cmd_buf,
         joint_limit=-jnp.mean(jnp.clip((jnp.abs(q-middle)/half-.95)/.05,0.,1.)),
         foot_drift=-.1*jnp.mean(jnp.clip(drift**2/.03**2,0.,4.)),
         flat_missing=-.1*pose['ok']*jnp.mean((~foot['flat']).astype(jnp.float32)))
-    reward=jnp.where(finite,sum(terms.values())*dt/.01+2.*new_success-20.*fallen-5.*(violation&~fallen),-20.)
+    hold_bonus=0. if c.quiet_pose_planted_hold else 2.*new_success
+    reward=jnp.where(finite,sum(terms.values())*dt/.01+hold_bonus-20.*fallen-5.*(violation&~fallen),-20.)
     count=state.step_n+1
     truncated=(count>=env.max_steps)&~fallen&~violation
     done=fallen|violation|truncated
