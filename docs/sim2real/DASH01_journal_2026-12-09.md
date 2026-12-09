@@ -3,7 +3,8 @@
 Branche `hw/stand08-per-joint-gains` (locale, part de `feat/boot-zero-restore` `a6b6e11`). Robot : Tim,
 depuis le terminal (`policy_cli`). Code et analyse : Claude. Politique : Léo-Paul.
 Données : [`Logs/DASH01_runs_2026-12-09/`](Logs/DASH01_runs_2026-12-09/) (runs S1–S14, boîte noire de S15, profil workspace du Pi,
-figures). Vidéos de S8 à S15 : IMG_4903 à IMG_4910, sur le Mac de Tim (`~/Desktop/video_robot_debout`).
+figures). Vidéos de S8 à S15, dans l'ordre : IMG_4903 à IMG_4910, dans le même dossier sous le nom `video_S*`
+(non versionnées, sur le Mac de Tim seulement).
 
 **En une phrase :** avec des planchers de raideur par moteur et un départ torse droit, STAND-08 **tient debout
 20 s, cordes du harnais détendues et sans être touché** (S8, vidéo et log). Sur les huit essais de 20 s, deux
