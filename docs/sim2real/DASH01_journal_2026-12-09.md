@@ -128,6 +128,15 @@ D'après les résumés de `policy_cli` ; tangage et couples à ajouter quand les
 - **Précédent :** run A du 24/11, robot éteint à 0,87 s, cause jamais trouvée (journal du 24/11, §4.1).
 - **Cause inconnue.** À vérifier : batterie basse ou protection du BMS (huitième essai de 20 s de suite, tension
   non notée), connecteur ou câble, alimentation 5 V du Pi.
+- **Observation et hypothèse de Tim :** le robot tombait dans les derniers essais (lesquels : à préciser). La
+  batterie n'avait sans doute plus beaucoup de charge, donc les moteurs moins de force, et c'est probablement
+  pour ça qu'il tombait.
+- **Ce qu'on peut en dire :** une batterie basse expliquerait bien l'extinction. Pour les chutes, c'est moins sûr :
+  les drives règlent le courant, donc le couple à basse vitesse devrait peu baisser tant que la tension suffit ;
+  c'est surtout la vitesse maximale qui diminue. Tension non relevée, **rien n'est prouvé**.
+- **Pour trancher :** comparer dans les logs le couple demandé, kp·(consigne − position) − kd·vitesse, au couple
+  mesuré, entre S8 (début) et S14 (fin). Si l'écart grandit, les moteurs ont bien perdu de la force.
+- **Désormais :** noter tension et % avant chaque série et les surveiller entre les runs.
 - **À relever :** tension, %, cellule la plus basse et alarmes dans l'app DALY ; tout éteint ou seulement le
   Pi ; `blackbox_read.py --postmortem` ; dernier segment `A_*.bbseg` (courants à 20 Hz avant la coupure).
 - **Pas de nouveau run debout avant d'avoir une cause** : à la coupure, plus aucune sécurité logicielle n'agit
@@ -217,7 +226,8 @@ for a hung one near Home. The loop still averages 93 Hz, and a single ~70 ms sta
 runs; the garbage-collector fix (`6e09f29`) is not confirmed.
 
 Eight 20 s attempts followed (S8–S15, logs still on the Pi): four completed, the robot lost power during the
-last one (S15, after at least 13 s, cause unknown, to be found before any new standing run), one stopped after 1.9 s on motor
+last one (S15, after at least 13 s, cause unknown, to be found before any new standing run; Tim suspects a low
+battery, which may also have weakened the motors and caused the falls seen in the last attempts, not verified), one stopped after 1.9 s on motor
 telemetry 53 ms old, and two were cut at 13 s because the loop fell to 89.1 and 89.7 Hz, just under the 90 Hz
 limit. **Two hardware limits for the report:** (1) the Raspberry Pi 3B is too slow (median tick 7.5–7.8 ms of a
 10 ms budget, 35–41 % late ticks), so a faster Pi is proposed; (2) the cams move mechanically, which makes
