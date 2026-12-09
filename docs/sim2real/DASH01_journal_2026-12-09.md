@@ -8,7 +8,7 @@ S8–S15 (12 h) sont encore sur le Pi.
 **En une phrase :** avec des planchers de raideur par moteur et un départ torse droit, STAND-08 fait
 trois runs complets de 10 s au sol, dont un (S6) **immobile à ± 0,2° pendant les 5 dernières
 secondes** ; puis **quatre runs complets de 20 s** sur huit essais. Trois autres sont coupés par une
-sécurité, dont deux parce que le Pi passe sous 90 Hz ; la fin du dernier n'est pas encore connue.
+sécurité, dont deux parce que le Pi passe sous 90 Hz ; pendant le dernier, **le robot s'est éteint** (§4.4).
 
 **À retenir pour le rapport :** deux limites matérielles, le Raspberry Pi 3B trop lent et les cames qui
 bougent : [§6](#6-deux-limites-matérielles-à-mettre-dans-le-rapport).
@@ -114,12 +114,24 @@ D'après les résumés de `policy_cli` ; tangage et couples à ajouter quand les
 | S12 12:05 | 12,99 s | 490 / 1200 (41 %) | **garde de rythme, 89,7 Hz**, pose tenue |
 | **S13 12:11** | **20 s** | 677 / 1874 (36 %) | durée max, pose tenue |
 | **S14 12:12** | **20 s** | 674 / 1872 (36 %) | durée max, pose tenue |
-| S15 | ≥ 13 s | — | **fin inconnue** : la sortie copiée s'arrête à 13,06 s (92,1 Hz) |
+| S15 | ≥ 13 s | — | **le robot s'est éteint** pendant le run ; dernière ligne reçue à 13,06 s (92,1 Hz) |
 
 - S8, S9 et S11 à S14 finissent en tenue de pose (`MANUAL`), donc torse à moins de 10° à la fin. S11 et S12
   ont été arrêtés par le rythme, pas par une chute.
 - S10 : les trames d'au moins un moteur ont manqué pendant 53 ms. Même type d'arrêt que R2 le 06/12. Cause
   inconnue (bus CAN, ou Pi qui ne lit pas à temps).
+
+### 4.4 S15 : le robot s'éteint pendant le run
+
+- **Fait :** le robot s'est éteint au milieu de S15 (constat de Tim). Dernière ligne du terminal à 13,06 s,
+  sans message de fin ni fichier annoncé : ce n'est pas la fin normale d'un run ni un arrêt par une garde.
+- **Précédent :** run A du 24/11, robot éteint à 0,87 s, cause jamais trouvée (journal du 24/11, §4.1).
+- **Cause inconnue.** À vérifier : batterie basse ou protection du BMS (huitième essai de 20 s de suite, tension
+  non notée), connecteur ou câble, alimentation 5 V du Pi.
+- **À relever :** tension, %, cellule la plus basse et alarmes dans l'app DALY ; tout éteint ou seulement le
+  Pi ; `blackbox_read.py --postmortem` ; dernier segment `A_*.bbseg` (courants à 20 Hz avant la coupure).
+- **Pas de nouveau run debout avant d'avoir une cause** : à la coupure, plus aucune sécurité logicielle n'agit
+  et les moteurs lâchent le robot.
 
 ## 5. Rythme de la boucle (E5) : toujours ouvert
 
@@ -173,13 +185,13 @@ Constats de Tim pendant la séance.
 2. Deux changements coïncident avec ce résultat : **plancher de kp à 125** et **départ torse droit, IMU
    recalibrée**. Les runs du jour ne permettent pas de dire lequel compte le plus.
 3. **Quatre runs complets de 20 s** (S8, S9, S13, S14) sur huit essais ; deux coupés à 13 s par la lenteur du
-   Pi, un par la télémétrie, un de fin inconnue (S15).
+   Pi, un par la télémétrie, un par l'extinction du robot (S15).
 4. Il reste une dérive en arrière dans S5 et S7, variable d'un run à l'autre, et un rythme de 93 Hz.
 5. Les deux priorités sont matérielles : **un Pi plus rapide et des cames fixées** (§6).
 
 ## 8. Suite proposée
 
-1. Tim : copier les logs S8–S15, donner la fin de S15, répondre aux trois points du début, ajouter les vidéos s'il y en a.
+1. Tim : **trouver pourquoi le robot s'est éteint (§4.4) avant tout nouveau run** ; copier les logs S8–S14, répondre aux trois points du début, ajouter les vidéos s'il y en a.
 2. **Cames : mesurer le jeu, les fixer, refaire le zéro** (§6.2).
 3. **Raspberry Pi : choisir le modèle, vérifier les cartes, comparer avant / après** (§6.1).
 4. Répéter ensuite : 5 runs de 20 s, harnais détendu, filmés, tangage de départ noté (entre − 2 et + 3°, roulis
@@ -204,8 +216,8 @@ and was falling backward when the rate guard cut it; the IMU had been moved and 
 for a hung one near Home. The loop still averages 93 Hz, and a single ~70 ms stall at the start cut three
 runs; the garbage-collector fix (`6e09f29`) is not confirmed.
 
-Eight 20 s attempts followed (S8–S15, logs still on the Pi): four completed, the end of the last one (S15, at
-least 13 s) is not known yet, one stopped after 1.9 s on motor
+Eight 20 s attempts followed (S8–S15, logs still on the Pi): four completed, the robot lost power during the
+last one (S15, after at least 13 s, cause unknown, to be found before any new standing run), one stopped after 1.9 s on motor
 telemetry 53 ms old, and two were cut at 13 s because the loop fell to 89.1 and 89.7 Hz, just under the 90 Hz
 limit. **Two hardware limits for the report:** (1) the Raspberry Pi 3B is too slow (median tick 7.5–7.8 ms of a
 10 ms budget, 35–41 % late ticks), so a faster Pi is proposed; (2) the cams move mechanically, which makes
