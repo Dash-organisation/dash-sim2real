@@ -1,16 +1,21 @@
-# DASH-01 — Journal du 09/12/2026 : STAND-08 tourne 10 s au sol, trois fois de suite
+# DASH-01 — Journal du 09/12/2026 : STAND-08 tourne 10 s, puis 20 s au sol
 
 Branche `hw/stand08-per-joint-gains` (locale, part de `feat/boot-zero-restore` `a6b6e11`). Robot : Tim,
 depuis le terminal (`policy_cli`). Code et analyse : Claude. Politique : Léo-Paul.
-Données : [`Logs/DASH01_runs_2026-12-09/`](Logs/DASH01_runs_2026-12-09/) (7 runs, profil workspace du Pi, figure).
+Données : [`Logs/DASH01_runs_2026-12-09/`](Logs/DASH01_runs_2026-12-09/) (runs S1–S7, profil workspace du Pi, figure). Les logs de
+S8–S12 (12 h) sont encore sur le Pi.
 
 **En une phrase :** avec des planchers de raideur par moteur et un départ torse droit, STAND-08 fait
 trois runs complets de 10 s au sol, dont un (S6) **immobile à ± 0,2° pendant les 5 dernières
-secondes** ; les deux autres dérivent en arrière, et la boucle reste à 93 Hz.
+secondes** ; puis **deux runs complets de 20 s** sur cinq essais. Les trois autres sont coupés par une
+sécurité, dont deux parce que le Pi passe sous 90 Hz.
 
-**À confirmer par Tim** (pas visible dans les logs) : harnais détendu et robot non touché pendant S5–S7 ?
+**À retenir pour le rapport :** deux limites matérielles, le Raspberry Pi 3B trop lent et les cames qui
+bougent : [§6](#6-deux-limites-matérielles-à-mettre-dans-le-rapport).
+
+**À confirmer par Tim** (pas visible dans les logs) : harnais détendu et robot non touché pendant S5–S12 ?
 calibration IMU complète, ou sans la séquence d'inclinaisons ? correctif `6e09f29` déployé avant S4 ?
-Tant que le premier point n'est pas confirmé, on écrit « 10 s au sol », pas « tient seul ».
+Tant que le premier point n'est pas confirmé, on écrit « 10 s / 20 s au sol », pas « tient seul ».
 
 ---
 
@@ -36,6 +41,7 @@ point à 22 118 400 pas). Sur le jeu de test : 94/96 tenues de 30 s en simulatio
 | `6280774` | le bundle STAND-08 |
 | `7021cb0` | `policy_cli run` exige **`--standing`** ou **`--hung`** (§3) |
 | `6e09f29` | pas de ramasse-miettes Python pendant un run, `keepalive` léger (§5) |
+| `7226215` | `policy_cli run` : jusqu'à 20 s (`--seconds`), toujours 10 s par défaut |
 
 Tests hors ligne : 729 réussis, 7 échecs, tous déjà présents avant ces changements. Répétition `--mock` de
 STAND-08 et STAND-06 faite avec `a4bf5fa`.
@@ -95,6 +101,23 @@ donc douteux**, pas leur évolution.
 - Le point d'arrivée varie (− 0,8, − 3,2, − 5,1°) pour des départs à 1,7° les uns des autres.
 - Pas de poussée à l'entraînement : **ne pas pousser le robot, garder le harnais.**
 
+### 4.3 Runs de 20 s (12 h)
+
+D'après les résumés de `policy_cli` ; tangage et couples à ajouter quand les logs seront copiés.
+
+| Run | Durée | Ticks en retard | Fin |
+|---|---|---|---|
+| **S8 12:01** | **20 s** | 656 / 1877 (35 %) | durée max, pose tenue |
+| **S9 12:02** | **20 s** | 652 / 1872 (35 %) | durée max, pose tenue |
+| S10 12:03 | 1,9 s | 64 / 178 (36 %) | télémétrie moteur vieille de 53 ms (limite 50) |
+| S11 12:04 | 12,95 s | 444 / 1200 (37 %) | **garde de rythme, 89,1 Hz**, pose tenue |
+| S12 12:05 | 12,99 s | 490 / 1200 (41 %) | **garde de rythme, 89,7 Hz**, pose tenue |
+
+- S8, S9, S11 et S12 finissent en tenue de pose (`MANUAL`), donc torse à moins de 10° à la fin. S11 et S12
+  ont été arrêtés par le rythme, pas par une chute.
+- S10 : les trames d'au moins un moteur ont manqué pendant 53 ms. Même type d'arrêt que R2 le 06/12. Cause
+  inconnue (bus CAN, ou Pi qui ne lit pas à temps).
+
 ## 5. Rythme de la boucle (E5) : toujours ouvert
 
 - S5–S7 : **93,4–93,5 Hz** en moyenne, ≈ 670 ms perdues en 10 s, aux trois quarts par de petits
@@ -104,25 +127,63 @@ donc douteux**, pas leur évolution.
 - Hypothèse : le ramasse-miettes. `6e09f29` le déplace avant le run, mais **S4 a encore le blocage** : soit le
   correctif n'était pas déployé, soit l'hypothèse est fausse. À lire sur le Pi :
   `cat ~/deploy_backups/history.log`, et `gc_ms` dans les événements `policy.done` de `events.jsonl`.
-- La garde à 90 % n'a pas été touchée.
+- S8–S12 : pas de coupure à la première seconde ; le déploiement de `6e09f29` reste à confirmer.
+- La garde à 90 % n'a pas été touchée. Elle juge chaque fenêtre de 100 ticks : **une seule seconde lente
+  suffit à couper**, et à 91–95 Hz de rythme normal la marge n'est que de quelques Hz.
 
-## 6. Synthèse
+## 6. Deux limites matérielles à mettre dans le rapport
+
+Constats de Tim pendant la séance.
+
+### 6.1 Le Raspberry Pi 3B est trop lent → changer de Raspberry Pi
+
+- **Fait :** la loi de commande suppose 100 Hz ; le robot tourne à 91–95 Hz, avec 35–41 % de ticks en retard
+  dans S8–S12. **S11 et S12 ont été coupés à 89,1 et 89,7 Hz, juste sous la limite de 90 Hz**, après 13 s.
+- **Où part le temps :** un tick prend 7,5–7,8 ms en médiane sur 10 (p90 : 9,0–9,5 ; max : 14–20), dont ≈ 4 ms
+  pour la politique, 1,3–1,4 pour le gouverneur de sécurité et 1,1–1,2 pour l'envoi CAN. Il ne reste presque
+  rien pour absorber un retard.
+- **Décision proposée :** passer à un Pi plus rapide. Le journal du 20/11 (§3.7) le gardait en dernier recours
+  et estimait un Pi 4 ou 5 à 2–3 fois plus rapide, **non mesuré**. Depuis, le worker et le plan C ont été faits
+  et le rythme reste insuffisant.
+- **À vérifier avant :** compatibilité de la carte CAN et du Sense HAT, alimentation, puis le même run avant /
+  après. Critère : ≥ 99 Hz et p90 < 10 ms.
+- Un Pi plus rapide ne règle pas forcément l'arrêt de S10 (télémétrie), dont la cause n'est pas connue.
+
+### 6.2 Les cames bougent → les fixer
+
+- **Constat :** les cames bougent mécaniquement, ce qui rend la position de départ du robot incertaine.
+  Amplitude **non mesurée**.
+- **Pourquoi c'est important :** `pose` annonce chaque articulation à ≤ 0,1° de sa cible, mais c'est l'angle
+  **du codeur**. Si la came bouge après le codeur, la jambe réelle est ailleurs et le logiciel ne le voit pas.
+- **Ce que ça pourrait expliquer** (hypothèse, pas démontré) : le tangage de départ qui varie à angles codeur
+  identiques (4,7° le 06/12 ; − 0,1 à + 2,1° dans S4–S7), une partie de l'écart E1 entre robot et simulation
+  (H1 et H2 du [dossier du 02/12](DASH01_dossier_sim2real_debout_2026-12-02.md)), et la dispersion entre runs.
+- **Décision proposée :** fixer les cames (colle, adhésif ou fixation mécanique, à choisir).
+- **Pour avoir un chiffre dans le rapport :** mesurer le jeu de chaque came **avant** et après, moteur tenu en
+  position, et le tangage de 3 à 5 déposes à la même pose `pose`.
+- **Après fixation : refaire la référence du zéro**, puis Home ; les anciennes valeurs ne seront plus sûres.
+
+## 7. Synthèse
 
 1. **Premiers runs complets de 10 s au sol avec un équilibre immobile** (S6). STAND-06 n'en avait aucun : son
    seul run de 10 s du 06/12 était retenu à la main.
 2. Deux changements coïncident avec ce résultat : **plancher de kp à 125** et **départ torse droit, IMU
    recalibrée**. Les runs du jour ne permettent pas de dire lequel compte le plus.
-3. Il reste une dérive en arrière, variable d'un run à l'autre, et un rythme de 93 Hz.
+3. **Deux runs complets de 20 s** (S8, S9) ; deux autres coupés à 13 s par la lenteur du Pi.
+4. Il reste une dérive en arrière dans S5 et S7, variable d'un run à l'autre, et un rythme de 93 Hz.
+5. Les deux priorités sont matérielles : **un Pi plus rapide et des cames fixées** (§6).
 
-## 7. Suite proposée
+## 8. Suite proposée
 
-1. Tim : répondre aux trois points du début, ajouter les vidéos s'il y en a.
-2. Répéter : 5 runs de 10 s, harnais détendu, filmés, tangage de départ noté (entre − 2 et + 3°, roulis
-   ≤ 2°). Compter ceux qui finissent à moins de 2° du départ. Ne pas allonger les runs avant.
-3. Rythme : vérifier le déploiement de `6e09f29`, puis chercher le blocage du départ et les petits dépassements.
-4. Léo-Paul : rejouer S5–S7 dans le jumeau depuis leurs départs mesurés (la dérive en arrière y est-elle ?),
+1. Tim : copier les logs S8–S12, répondre aux trois points du début, ajouter les vidéos s'il y en a.
+2. **Cames : mesurer le jeu, les fixer, refaire le zéro** (§6.2).
+3. **Raspberry Pi : choisir le modèle, vérifier les cartes, comparer avant / après** (§6.1).
+4. Répéter ensuite : 5 runs de 20 s, harnais détendu, filmés, tangage de départ noté (entre − 2 et + 3°, roulis
+   ≤ 2°). Compter ceux qui finissent à moins de 2° du départ.
+5. Vérifier le déploiement de `6e09f29` et chercher la cause de l'arrêt télémétrie de S10.
+6. Léo-Paul : rejouer S5–S7 dans le jumeau depuis leurs départs mesurés (la dérive en arrière y est-elle ?),
    puis seulement les poussées légères prévues pour la suite de STAND-08.
-5. Avant `main` : checklist du `README.md` §8 ; la branche n'est pas poussée, le commit déployé pas tagué.
+7. Avant `main` : checklist du `README.md` §8 ; la branche n'est pas poussée, le commit déployé pas tagué.
 
 ---
 
@@ -137,5 +198,12 @@ STAND-06 is gone, but the policy sits on its stiffness floors after 2 s. An earl
 and was falling backward when the rate guard cut it; the IMU had been moved and was recalibrated afterwards.
 `policy_cli run` now requires `--standing` or `--hung`, because the cam-torque test can take a standing robot
 for a hung one near Home. The loop still averages 93 Hz, and a single ~70 ms stall at the start cut three
-runs; the garbage-collector fix (`6e09f29`) is not confirmed. Next: five filmed repeats, the stall, and a
-replay of S5–S7 in the twin.
+runs; the garbage-collector fix (`6e09f29`) is not confirmed.
+
+Five 20 s attempts followed (S8–S12, logs still on the Pi): two completed, one stopped after 1.9 s on motor
+telemetry 53 ms old, and two were cut at 13 s because the loop fell to 89.1 and 89.7 Hz, just under the 90 Hz
+limit. **Two hardware limits for the report:** (1) the Raspberry Pi 3B is too slow (median tick 7.5–7.8 ms of a
+10 ms budget, 35–41 % late ticks), so a faster Pi is proposed; (2) the cams move mechanically, which makes
+the real start pose uncertain even when the encoders read within 0.1° of the target. The play is not measured
+yet: measure it, fix the cams, then redo the zero reference. Next: those two changes, five filmed 20 s
+repeats, and a replay of S5–S7 in the twin.
