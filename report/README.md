@@ -1,5 +1,13 @@
 # DASH-01 report workspace
 
+**Semester report, 9 December 2026.** The [figure library](figures/semester-2026/README.md)
+covers the inherited platform, mechanical and control changes, locomotion,
+standing, and the December hardware trials. The LaTeX report working copy
+uses the same assets under `Figures/Project/`. The [follow-up evaluation snapshot](tables/semester-stand08-followup-20261209.csv)
+records the matched standing results through 18.43 million additional steps.
+The [experiment catalogue](../docs/rl/EXPERIMENTS.md) and [project timeline](../HISTORY.md)
+link to the run records.
+
 **Push-only evaluation, 23 November:** [videos](quiet-push01-videos.html),
 [results and response graphs](quiet-push01-results.md). Best quiet-pose policies,
 198 simulations, 100 ms pulses up to 60 N in four directions; no training.

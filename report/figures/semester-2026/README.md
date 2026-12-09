@@ -1,0 +1,27 @@
+# DASH-01 semester figure library
+
+Evidence snapshot for 9 December 2026. The LaTeX copy uses `Figures/Project/` with the same relative paths. Vector plots use PDF. The camera frames and interface captures retain their original image formats.
+
+| Figure | Content | Report use | Source |
+| --- | --- | --- | --- |
+| [platform/inherited-robot.jpg](platform/inherited-robot.jpg) | Photograph of inherited DASH-01 | Context | Report template Figures/dash01-realife.jpg |
+| [platform/standing-plants.pdf](platform/standing-plants.pdf) | Contact layout of V1, V2 and X-shape plants | Mechanics and model | report/figures/standing03_contact_layout.pdf |
+| [platform/v2-mass-audit.pdf](platform/v2-mass-audit.pdf) | V2 mass-property audit | Model | report/figures/cad_v2_mass_audit.pdf |
+| [method/control-architecture.pdf](method/control-architecture.pdf) | Locomotion architecture with Fourier gait and joint residuals | Learning background | report/figures/control_architecture.pdf |
+| [locomotion/stop03-outcomes.pdf](locomotion/stop03-outcomes.pdf) | STOP-03 hold and survival outcomes | Locomotion appendix | report/figures/stop03_outcomes.pdf |
+| [locomotion/cad-policy-transfer.png](locomotion/cad-policy-transfer.png) | Direct policy transfer between original and V2 plants | Locomotion appendix | report/figures/policy_transfer01.png |
+| [locomotion/walking-learning.pdf](locomotion/walking-learning.pdf) | WALK-01, flat-feet and CLEARANCE-01 training curves | Locomotion appendix | report/figures/learning_curves_overview.pdf |
+| [locomotion/clearance-comparison.png](locomotion/clearance-comparison.png) | Clearance comparison under the nominal 1.50 m/s command | Locomotion appendix | report/figures/clearance01_comparison.png |
+| [standing/stand04-convergence.pdf](standing/stand04-convergence.pdf) | STAND-04 training across three plants | Simulation results | report/figures/standing04_convergence_comparison.pdf |
+| [standing/quiet01v2-convergence.pdf](standing/quiet01v2-convergence.pdf) | QUIET-01v2 training and evaluation | Simulation results | report/figures/quiet01v2_convergence.pdf |
+| [standing/push-screen.pdf](standing/push-screen.pdf) | QUIET-PUSH-01 exploratory push screen | Simulation results | report/figures/quiet_push01_outcomes.pdf |
+| [standing/stand08-training.png](standing/stand08-training.png) | STAND-08 job 3278706 original evaluation and training logs | Simulation results | results/stand08_job_3278706/plots/training-and-retention.png |
+| [standing/stand08-retention.png](standing/stand08-retention.png) | STAND-08 original held-out verdicts per starting group | Simulation results | results/stand08_job_3278706/plots/retention-by-start.png |
+| [standing/stand08-trial00.png](standing/stand08-trial00.png) | Matched seed-1234 Trial 0 telemetry from GPU replay 3284636 | Discussion | results/stand08_job_3278706/plots/trial-00-telemetry.png |
+| [hardware/mit-bench-spectra.png](hardware/mit-bench-spectra.png) | Bench spectra for different current-loop gain settings | Diagnosis | docs/sim2real/Logs/DASH01_banc_courant_2026-11-30/fig_spectres_gains.png |
+| [hardware/stand06-r3-frames.jpg](hardware/stand06-r3-frames.jpg) | Camera frames from the forward-left R3 fall | Hardware results | `a6b6e11` `docs/sim2real/Logs/DASH01_runs_2026-12-06/frames_R3_chute.jpg` |
+| [hardware/set-ref-interface.png](hardware/set-ref-interface.png) | Set ref interface after reference restoration | Deployment appendix | `a6b6e11` `docs/sim2real/Logs/DASH01_setref_2026-12-06/ui_apres_setref_verif_directions.png` |
+| [method/development-timeline.pdf](method/development-timeline.pdf) | Dated experiment and hardware milestones, 2 October to 9 December | Methodology | `report/scripts/build_semester_figures.py` |
+| [hardware/stand06-hardware-runs.pdf](hardware/stand06-hardware-runs.pdf) | Five recorded December standing attempts with pitch, left-thigh Kp and tracking error | Hardware results | `report/scripts/build_semester_figures.py` |
+
+Run `python report/scripts/build_semester_figures.py` from the project repository to rebuild the timeline and December hardware plot. The latter reads the recorded policy logs from the frozen Git revision. STAND-08 plots are copied from the local review of Izar job 3278706. The trial plot uses replay job 3284636 and matches the archived trial outcome for both checkpoints.
