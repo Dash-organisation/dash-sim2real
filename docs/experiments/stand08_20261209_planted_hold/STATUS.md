@@ -42,3 +42,21 @@ Nineteen focused tests passed. A local CPU smoke run loaded the parent,
 recorded a baseline, completed a PPO update, and evaluated and saved the
 eight-step result. Two legacy tests were deselected because their V2 CAD
 meshes are absent from this checkout.
+
+## Results and hardware test candidate
+
+Job `3284663` completed 50,006,016 additional steps. On the matched 96-start
+bank, the saved best at 22,118,400 steps recorded 94 planted completions,
+70 tolerant holds and 59 strict holds. The final checkpoint recorded 88,
+67 and 51. The final checkpoint's eight planted misses all ended on a foot
+guard within 2.01 seconds, and all eight replays crossed the 50 mm sole drift
+limit.
+
+The [v3 deployment bundle](../../../controller/deploy/bundles/stand08_planted_hold_s2_best_3284663.npz)
+contains the saved best. It passed 600 ticks of simulation-to-runtime parity
+and a five-second mock run with zero late ticks and no clamping. The controller
+and policy panel support its per-joint stiffness floors.
+
+The exported Home pose was 8.9° outside the more permissive of the two checked-in
+workspace profiles, using the checked-in joint map. Confirm at least 1° of Home
+clearance against the Pi's active workspace and joint map before arming.
