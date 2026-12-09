@@ -107,6 +107,12 @@ class TestBundle:
         with pytest.raises(ValueError):
             Bundle(a, m)
 
+    def test_wrong_number_of_joint_gain_limits_refused(self):
+        a, m = arrays_and_meta()
+        m["gains"]["kp_lo"] = [20.0, 125.0]
+        with pytest.raises(ValueError, match="kp_lo"):
+            Bundle(a, m)
+
 
 class TestControlLaw:
     def test_zero_action_is_the_stance_command(self):
@@ -160,6 +166,18 @@ class TestControlLaw:
         a = np.linspace(-1, 1, 41)
         g = gain_map(a, 200.0, 20.0, 500.0)
         assert np.all(np.diff(g) > 0)
+
+    def test_per_joint_stiffness_floor(self):
+        a, m = arrays_and_meta()
+        floors = [20.0, 125.0, 125.0, 20.0, 125.0, 125.0]
+        m["gains"]["kp_lo"] = floors
+        c = PolicyControllerBalance(Bundle(a, m))
+        c.start(STANCE, np.zeros(NU), np.zeros(NU), UP, np.zeros(3))
+        action = np.zeros(AD)
+        action[NU:2 * NU] = -1.0
+        cmd = c.step(STANCE, np.zeros(NU), np.zeros(NU), UP, np.zeros(3), override_action=action)
+        np.testing.assert_allclose(cmd.kp, floors)
+        np.testing.assert_allclose(cmd.kd, KD0)
 
     def test_override_action_maps_and_slews(self):
         c = PolicyControllerBalance(bundle())
