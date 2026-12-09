@@ -117,10 +117,11 @@ Use `controller/tools/policy_cli.py` on the Pi. All safety checks stay in the da
 ssh nemo@192.168.4.1 && cd ~/running_robot/robot
 python3 tools/policy_cli.py status
 python3 tools/policy_cli.py pose standing04_xshape_best.npz       # MANUAL + start pose
-python3 tools/policy_cli.py run  standing04_xshape_best.npz --allow-uncalibrated-thermal
+python3 tools/policy_cli.py run  standing04_xshape_best.npz --standing --allow-uncalibrated-thermal
 python3 tools/policy_cli.py limp                                  # releases every motor
 ```
 
+- **`--standing` or `--hung` (required):** on its soles, or feet off the ground. Never `--hung` on its feet: the legs go to kp 40 and the robot drops.
 - **Ctrl+C once:** soft stop. **Twice:** hard stop.
 - **E-STOP from a second terminal:** `curl -X POST http://192.168.4.1:8081/api/estop`.
 

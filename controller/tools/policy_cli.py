@@ -8,7 +8,8 @@ workspace, governor, rate guard, dead-man, black box. This script only sends the
 panel's buttons send.
 
     python3 policy_cli.py pose standing04_xshape_best.npz     # MANUAL, slow move to the start pose
-    python3 policy_cli.py run  standing04_xshape_best.npz --allow-uncalibrated-thermal
+    python3 policy_cli.py run  standing04_xshape_best.npz --standing --allow-uncalibrated-thermal
+                                        # --standing: on its feet | --hung: feet off the ground
     python3 policy_cli.py stop          # soft stop of a running policy (--hard: gains to zero NOW)
     python3 policy_cli.py limp          # release every motor (0 A), after a run
     python3 policy_cli.py estop         # E-STOP
@@ -213,8 +214,13 @@ def cmd_run(api, a):
     # may start from LIMP, as in the panel
     if s.get("mode") != "MANUAL" and not (a.hung and s.get("mode") == "LIMP"):
         die("the robot is in {}, not MANUAL: run `pose` first".format(s.get("mode")))
+    if a.standing and "standing" not in (s.get("policy_start") or []):
+        die("this daemon does not know --standing (old code still running): it could drop the robot "
+            "on the kp-40 approach. Support the robot, then restart runningrobot-webui")
     if not a.yes:
-        ans = input("Robot in the harness, E-STOP within reach, web UI closed? [y/N] ")
+        ans = input("Robot {}, E-STOP within reach, web UI closed? [y/N] ".format(
+            "STANDING on its soles, harness attached" if a.standing
+            else "HUNG in the harness, feet unloaded"))
         if ans.strip().lower() not in ("y", "yes", "o", "oui"):
             die("not armed", 2)
     spec = {"file": a.file, "supported": True, "max_seconds": float(a.seconds),
@@ -225,6 +231,8 @@ def cmd_run(api, a):
         spec["skip_jointmap_check"] = True
     if a.hung:
         spec["hung"] = True
+    if a.standing:
+        spec["standing"] = True
     if a.no_worker:
         spec["worker"] = False
     pin_off_daemon_cores()
@@ -363,7 +371,11 @@ def main(argv=None):
                    help="the panel's 'run with PLACEHOLDER thermal parameters' box")
     r.add_argument("--skip-jointmap-check", action="store_true",
                    help="the panel's 'run with an UNVERIFIED joint map' box")
-    r.add_argument("--hung", action="store_true", help="the robot is hung, not standing")
+    how = r.add_mutually_exclusive_group(required=True)
+    how.add_argument("--standing", action="store_true",
+                     help="the robot stands on its soles: straight from the pose to the policy")
+    how.add_argument("--hung", action="store_true",
+                     help="the robot hangs, feet unloaded: kp-40 approach first")
     r.add_argument("--no-worker", action="store_true", help='"worker": false (control law in the daemon)')
     r.add_argument("--yes", action="store_true", help="do not ask for the harness confirmation")
     r.add_argument("--takeover", action="store_true")

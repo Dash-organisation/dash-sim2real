@@ -4022,7 +4022,12 @@ class RobotDaemon(threading.Thread):
         # changes the control law without moving. `hung` is the operator saying the robot hangs in
         # the harness: the old kp-40 crawl, which is only safe with the feet unloaded (the hold
         # re-checks that from the cam torque and aborts if they are not).
+        # `standing` is the opposite statement: the robot is on its feet, so the hold's cam torque
+        # does not get to send it to the kp-40 approach (_policy_choose_branch).
         hung = spec.get("hung") is True
+        standing = spec.get("standing") is True
+        if hung and standing:
+            return False, "a run is declared either standing or hung, not both", info
         trims = {n: v for n, v in self._joint_trim.items() if abs(float(v)) > 1e-9}
         if trims:
             return False, ("joint trim is non-zero on {} -- a trim says the calibration is off, and "
@@ -4168,7 +4173,7 @@ class RobotDaemon(threading.Thread):
             "has_brake": b.version == 2 and ctrl.brake is not None,
             "brake_window_s": (float(ctrl.brake.window_s) if getattr(ctrl, "brake", None) else 0.0),
             "never_stopped": never_stopped,
-            "hung": hung, "arm_pose_err_deg": pose_err,
+            "hung": hung, "standing": standing, "arm_pose_err_deg": pose_err,
             "drive_kp": drive_kp, "drive_kd": drive_kd,
         }
         info_pose = {k: info[k] for k in ("pose_err_deg", "warnings")}
@@ -4190,7 +4195,7 @@ class RobotDaemon(threading.Thread):
                 "has_brake": req["has_brake"], "brake_window_s": req["brake_window_s"],
                 "tick_budget_ms": round(budget_ms, 2), "max_step_ms": round(max_step_ms, 2),
                 "worker": worker is not None, **worker_info,
-                "hung": hung, **info_pose}
+                "hung": hung, "standing": standing, **info_pose}
         info.update(ws_info)        # the workspace clearances, for the panel and the log
         self._pol_deadman = time.monotonic()          # arm the dead-man before the mode change
         with self.lock:
@@ -4610,10 +4615,15 @@ class RobotDaemon(threading.Thread):
 
     def _policy_choose_branch(self, p, now, pos):
         """End of the hold: standing (-> handover) or hung (-> the kp-40 approach), from the cam
-        torque the SET_POS hold has been producing, averaged over the hold."""
+        torque the SET_POS hold has been producing, averaged over the hold.
+
+        A run DECLARED standing takes the handover whatever the cams carry. Near Home a
+        robot on its feet can have almost unloaded cams (2026-12-06: under 0.6 A, threshold ~2.7 A),
+        so the torque alone can call it hung and drop it on the kp-40 approach. The pose check below
+        still applies."""
         tau_meas = p["tau_sum"] / max(1, p["tau_n"])
         cam_tau = float(max(abs(tau_meas[1]), abs(tau_meas[4])))
-        standing = cam_tau > POLICY_STAND_TAU_NM
+        standing = bool(p.get("standing")) or cam_tau > POLICY_STAND_TAU_NM
         pose_err = np.degrees(np.abs(pos - p["rest"]))
         branch = "handover" if standing else "approach"
         p["tau_meas"] = tau_meas
@@ -4634,6 +4644,7 @@ class RobotDaemon(threading.Thread):
         kd = p["drive_kd"] if standing and p.get("drive_kd") is not None else np.full(6, POLICY_APPROACH_KD)
         self._bb_event("policy.handover", file=p["file"], branch=("refused" if refuse else branch),
                        standing=standing, declared_hung=bool(p["hung"]),
+                       declared_standing=bool(p.get("standing")),
                        tau_meas=np.round(tau_meas, 2).tolist(), cam_tau=round(cam_tau, 2),
                        pose_err_deg=np.round(pose_err, 2).tolist(),
                        arm_pose_err_deg=np.round(p["arm_pose_err_deg"], 2).tolist(),
@@ -4764,7 +4775,9 @@ class RobotDaemon(threading.Thread):
         p["exit_reason"] = reason
         p["resend"] = None                 # nothing to re-stream once we are limp
         hold, tilt = False, None
-        if p.get("branch") is None and p.get("tau_n"):
+        if p.get("branch") is None and p.get("standing"):
+            p["branch"] = "stand"          # declared: holds even if it ends on the hold's first tick
+        elif p.get("branch") is None and p.get("tau_n"):
             tm = p["tau_sum"] / p["tau_n"]
             p["branch"] = ("stand" if max(abs(tm[1]), abs(tm[4])) > POLICY_STAND_TAU_NM
                            else "hung")

@@ -1385,6 +1385,52 @@ def test_declared_hung_but_loaded_is_refused_and_held(staged_v2):
 
 
 @needs_v2
+def test_declared_standing_with_light_cams_hands_over_and_is_held_at_the_end(staged_v2):
+    """2026-12-09: at the STAND-08 pose the cams read 1.5 / 0.1 A, under the threshold.
+    Declared standing, the run must never touch the kp-40 approach, and a soft end must hold."""
+    d, _cal, name = staged_v2
+    _to_policy_pose(d, name)
+    mp = pytest.MonkeyPatch()
+    phases = []
+    real_send = d._policy_send
+
+    def send(p, target, kp, kd):
+        phases.append(p["phase"])
+        return real_send(p, target, kp, kd)
+    try:
+        mp.setattr(d, "_policy_send", send)
+        ok, why, info = d.policy_arm(v2_spec(hung=False, standing=True))
+        assert ok, why
+        assert info["standing"] is True
+        p = keep_alive_until(d, lambda p: p["phase"] in ("run", "done"), timeout=10.0)
+        assert p["phase"] == "run", p.get("exit_reason")
+        assert p["branch"] == "stand"
+        assert max(abs(p["tau_meas"][1]), abs(p["tau_meas"][4])) < daemon_mod.POLICY_STAND_TAU_NM
+        assert phases[0] == "handover" and "approach" not in phases
+        d.policy_stop(hard=False)
+        keep_alive_until(d, lambda p: p["phase"] == "done", timeout=5.0)
+        assert wait_mode(d, "MANUAL"), "a standing robot must be held, not dropped"
+    finally:
+        mp.undo()
+
+
+@needs_v2
+def test_declared_standing_still_needs_the_policy_pose(staged_v2):
+    d, _cal, _name = staged_v2
+    d.request_mode("MANUAL")
+    assert wait_mode(d, "MANUAL")
+    ok, why, _ = d.policy_arm(v2_spec(hung=False, standing=True))
+    assert not ok and "default_motor_pos" in why, why
+
+
+@needs_v2
+def test_standing_and_hung_together_are_refused(staged_v2):
+    d, _cal, _name = staged_v2
+    ok, why, _ = d.policy_arm(v2_spec(hung=True, standing=True))
+    assert not ok and "not both" in why
+
+
+@needs_v2
 def test_an_unloaded_start_from_the_pose_takes_the_approach(staged_v2):
     d, _cal, name = staged_v2
     _to_policy_pose(d, name)

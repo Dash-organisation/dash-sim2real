@@ -38,7 +38,7 @@ each change to the CAN path.
     ssh nemo@192.168.4.1
     cd ~/running_robot/robot
     python3 tools/policy_cli.py pose standing04_xshape_best.npz        # MANUAL + slow move to the start pose
-    python3 tools/policy_cli.py run  standing04_xshape_best.npz --allow-uncalibrated-thermal
+    python3 tools/policy_cli.py run  standing04_xshape_best.npz --standing --allow-uncalibrated-thermal
     python3 tools/policy_cli.py stop      # soft stop (--hard: gains to zero now)
     python3 tools/policy_cli.py limp      # release every motor (0 A), after a run
     python3 tools/policy_cli.py estop     # E-STOP
@@ -51,8 +51,15 @@ soft-stops within 1.5 s. At the end it saves the run log and prints the timing s
 
 Close the web UI tab first: an open panel makes the daemon re-read its cold state from the SD
 card (35-68 ms each time) and holds the control token for 15 s after each click (run 5,
-2026-11-20). Other options: `--seconds N` (N <= 10), `--no-worker`, `--hung`, `--takeover`,
+2026-11-20). Other options: `--seconds N` (N <= 10), `--no-worker`, `--takeover`,
 `--url` (from the Mac: http://192.168.4.1:8081).
+
+`run` needs one of two options (2026-12-09):
+- `--standing`: the robot is on its soles. The policy starts straight from the held pose, whatever
+  the cams carry. The pose must still be within 1 deg of the policy's.
+- `--hung`: the feet are unloaded. The legs first crawl to the stance at kp 40, which cannot carry
+  the robot. The daemon refuses if the cams carry more than 5 N*m, but near Home a standing robot
+  can be below that: never use it with the robot on its feet.
 
 ## boot_probe.py -- raw positions after a power cycle (READ-ONLY, SET_CURRENT 0 only)
 

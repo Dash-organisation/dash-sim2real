@@ -178,6 +178,8 @@ def api_state():
         fk.try_reload()                 # hot-load a LUT scp'd in after server start
     snap = d.get_snapshot()
     snap["calibration"] = STATE["calib"].snapshot()
+    # what /api/policy/arm understands: policy_cli refuses `--standing` on a daemon that would ignore it
+    snap["policy_start"] = ["standing", "hung"]
     snap["workspace"] = {"legs": sorted(STATE["wstore"].legs.keys()),
                          "source": STATE["wstore"].source,
                          "files": STATE["wstore"].list_files()}

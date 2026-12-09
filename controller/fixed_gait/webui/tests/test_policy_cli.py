@@ -29,6 +29,8 @@ class Fake:
         self.cam_pos = 53.05            # within POSE_TOL_DEG of the pose target below
         self.exit_reason = "max run time 10 s reached"
 
+    policy_start = ["standing", "hung"]
+
     def snapshot(self):
         pol = None
         if self.armed:
@@ -38,6 +40,7 @@ class Fake:
         # like the real daemon: `homing` stays up for as long as the pose is HELD
         return {"mode": self.mode, "manual": {"homing": True, "homing_kind": "policy"},
                 "motors": {"right.cam": {"pos_norm": self.cam_pos}}, "policy": pol,
+                "policy_start": self.policy_start,
                 "estop": {"latched": False}, "loop": {}, "can_errors": {}}
 
     def handle(self, method, path, body):
@@ -112,7 +115,7 @@ def daemon(tmp_path, monkeypatch):
 
 def test_a_full_run_arms_holds_the_dead_man_and_saves(daemon, capsys):
     fake, url = daemon(run_polls=6)
-    rc = C.main(["--url", url, "run", "b.npz", "--allow-uncalibrated-thermal", "--yes"])
+    rc = C.main(["--url", url, "run", "b.npz", "--standing", "--allow-uncalibrated-thermal", "--yes"])
     assert rc == 0
     arm = [b for m, p, b in fake.calls if p == "/api/policy/arm"][0]
     assert arm["file"] == "b.npz" and arm["supported"] is True
@@ -127,22 +130,47 @@ def test_a_full_run_arms_holds_the_dead_man_and_saves(daemon, capsys):
 def test_never_more_than_ten_seconds(daemon):
     fake, url = daemon()
     with pytest.raises(SystemExit):
-        C.main(["--url", url, "run", "b.npz", "--seconds", "10.5", "--yes"])
+        C.main(["--url", url, "run", "b.npz", "--standing", "--seconds", "10.5", "--yes"])
     assert not any(p == "/api/policy/arm" for _, p, _ in fake.calls)
     assert C.MAX_SECONDS == 10.0
 
 
 def test_a_shorter_run_and_no_worker_are_passed_through(daemon):
     fake, url = daemon(run_polls=2)
-    C.main(["--url", url, "run", "b.npz", "--seconds", "3", "--no-worker", "--yes"])
+    C.main(["--url", url, "run", "b.npz", "--standing", "--seconds", "3", "--no-worker", "--yes"])
     arm = [b for m, p, b in fake.calls if p == "/api/policy/arm"][0]
     assert arm["max_seconds"] == 3.0 and arm["worker"] is False
+
+
+@pytest.mark.parametrize("flags", [[], ["--standing", "--hung"]])
+def test_run_must_say_standing_or_hung(daemon, flags):
+    fake, url = daemon()
+    with pytest.raises(SystemExit):
+        C.main(["--url", url, "run", "b.npz", "--yes"] + flags)
+    assert not any(p == "/api/policy/arm" for _, p, _ in fake.calls)
+
+
+@pytest.mark.parametrize("flag,other", [("standing", "hung"), ("hung", "standing")])
+def test_the_start_is_passed_to_the_daemon(daemon, flag, other):
+    fake, url = daemon(run_polls=1)
+    C.main(["--url", url, "run", "b.npz", "--yes", "--" + flag])
+    arm = [b for m, p, b in fake.calls if p == "/api/policy/arm"][0]
+    assert arm[flag] is True and other not in arm
+
+
+def test_standing_is_refused_on_a_daemon_that_would_ignore_it(daemon, capsys):
+    fake, url = daemon()
+    fake.policy_start = None
+    with pytest.raises(SystemExit):
+        C.main(["--url", url, "run", "b.npz", "--yes", "--standing"])
+    assert not any(p == "/api/policy/arm" for _, p, _ in fake.calls)
+    assert "restart runningrobot-webui" in capsys.readouterr().out
 
 
 def test_refuses_to_arm_outside_manual(daemon):
     fake, url = daemon(mode="LIMP")
     with pytest.raises(SystemExit):
-        C.main(["--url", url, "run", "b.npz", "--yes"])
+        C.main(["--url", url, "run", "b.npz", "--standing", "--yes"])
     assert not any(p == "/api/policy/arm" for _, p, _ in fake.calls)
 
 
@@ -150,14 +178,14 @@ def test_no_harness_confirmation_no_arm(daemon, monkeypatch):
     fake, url = daemon()
     monkeypatch.setattr("builtins.input", lambda prompt: "n")
     with pytest.raises(SystemExit):
-        C.main(["--url", url, "run", "b.npz"])
+        C.main(["--url", url, "run", "b.npz", "--standing"])
     assert not any(p == "/api/policy/arm" for _, p, _ in fake.calls)
 
 
 def test_the_daemon_refusal_is_shown(daemon, capsys):
     fake, url = daemon(arm_status=400, arm_body={"ok": False, "error": "thermal model uncalibrated"})
     with pytest.raises(SystemExit):
-        C.main(["--url", url, "run", "b.npz", "--yes"])
+        C.main(["--url", url, "run", "b.npz", "--standing", "--yes"])
     assert "thermal model uncalibrated" in capsys.readouterr().out
 
 
@@ -179,7 +207,7 @@ def test_ctrl_c_is_a_soft_stop_then_a_hard_one(daemon):
         return s
     fake.snapshot = snap
     threading.Thread(target=press_twice, daemon=True).start()
-    rc = C.main(["--url", url, "run", "b.npz", "--yes"])
+    rc = C.main(["--url", url, "run", "b.npz", "--standing", "--yes"])
     assert rc == 0
     assert fake.stopped[0] == {} and fake.stopped[1] == {"hard": True}
 
@@ -189,7 +217,7 @@ def test_pose_keeps_the_token_for_run(daemon):
     assert C.main(["--url", url, "pose", "b.npz"]) == 0
     pose = [b for m, p, b in fake.calls if p == "/api/manual/policy_pose"][0]
     assert pose["file"] == "b.npz" and pose["slew_dps"] == 20.0
-    C.main(["--url", url, "run", "b.npz", "--yes"])
+    C.main(["--url", url, "run", "b.npz", "--standing", "--yes"])
     arm = [b for m, p, b in fake.calls if p == "/api/policy/arm"][0]
     assert arm["token"] == "tok-pose"
 
@@ -267,7 +295,7 @@ def test_pose_still_far_is_not_arrived(daemon, monkeypatch):
 
 def test_run_does_not_wait_for_the_homing_flag(daemon):
     fake, url = daemon(run_polls=1)                       # homing True, as on the robot
-    assert C.main(["--url", url, "run", "b.npz", "--yes"]) == 0
+    assert C.main(["--url", url, "run", "b.npz", "--standing", "--yes"]) == 0
     assert any(p == "/api/policy/arm" for _, p, _ in fake.calls)
 
 
@@ -275,7 +303,7 @@ def test_a_run_stopped_early_is_not_called_a_success(daemon, capsys):
     """Run 9 (2026-11-20): 0.88 s, hard stop on stale telemetry -- and the summary said MET."""
     fake, url = daemon(run_polls=1)
     fake.exit_reason = "telemetry stale by 50 ms -- never command a joint we cannot see"
-    C.main(["--url", url, "run", "b.npz", "--yes"])
+    C.main(["--url", url, "run", "b.npz", "--standing", "--yes"])
     out = capsys.readouterr().out
     assert "NOT EVALUATED" in out and "MET" not in out.replace("NOT EVALUATED", "")
 
