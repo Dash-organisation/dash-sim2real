@@ -82,6 +82,9 @@ donc douteux**, pas leur évolution.
 
 ![Tangage, raideur et couple des cames](Logs/DASH01_runs_2026-12-09/fig_runs_stand08_sol.png)
 
+Positions articulaires de S5–S7, mesure et consigne : [figure](Logs/DASH01_runs_2026-12-09/fig_positions_S5-S7.png).
+Index de tous les fichiers : [README du dossier](Logs/DASH01_runs_2026-12-09/README.md).
+
 ### 4.1 Ce qui marche
 
 - **S6 est un vrai équilibre** : de 5 à 10 s, tangage entre − 1,0 et − 0,5°, roulis ≈ + 0,2°, vitesse du
