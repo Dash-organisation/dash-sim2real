@@ -17,6 +17,7 @@ Modes:
     ESTOPPED        latched; zero current streamed until cleared
 HTTP handlers never touch the buses — they only post requests into this object and read snapshots.
 """
+import gc
 import json
 import os
 import threading
@@ -2309,6 +2310,8 @@ class RobotDaemon(threading.Thread):
         and gets a Tier B dump of the full-rate window around it."""
         old = self.mode
         self.mode = mode
+        if old == "POLICY" and mode != "POLICY":
+            gc.enable()
         if old == "POLICY" and mode != "POLICY" and self._pol is not None:
             # whatever took the daemon out of POLICY, the run's worker does not outlive it
             self._policy_worker_release(self._pol, "mode {} -> {}: {}".format(old, mode, reason))
@@ -4197,6 +4200,16 @@ class RobotDaemon(threading.Thread):
                 "worker": worker is not None, **worker_info,
                 "hung": hung, "standing": standing, **info_pose}
         info.update(ws_info)        # the workspace clearances, for the panel and the log
+        # Python's garbage collector stops every thread while it walks the heap. Runs cut by the rate
+        # guard show one 70-115 ms stall outside the policy tick, in their first half second
+        # (2026-11-20 to 2026-12-09): the collector is the suspect. So pay for a full collection HERE,
+        # before the run is queued, set the survivors aside, and keep it off until the run ends
+        # (_start_policy / _policy_end). gc_ms in the log says what it cost.
+        t_gc = time.perf_counter()
+        gc.unfreeze()
+        gc.collect()
+        gc.freeze()
+        req["gc_ms"] = info["gc_ms"] = round((time.perf_counter() - t_gc) * 1e3, 1)
         self._pol_deadman = time.monotonic()          # arm the dead-man before the mode change
         with self.lock:
             old, self._pol_req = self._pol_req, req
@@ -4370,6 +4383,15 @@ class RobotDaemon(threading.Thread):
         and the deadlock lands in the thread that owns both CAN buses."""
         self._pol_deadman = time.monotonic()
 
+    def policy_brief(self):
+        """The four fields policy_cli prints during a run, without formatting the whole snapshot:
+        that cost the control loop ~6-10 ms at every keepalive."""
+        p = self._pol
+        if p is None:
+            return None
+        return {"phase": p["phase"], "running": p["phase"] != "done",
+                "elapsed_s": round(p["run_seconds"], 2), "rate_hz": round(float(p["rate_hz"]), 1)}
+
     def get_policy(self):
         """The finished run, for the HTTP layer to persist. None while one is still active."""
         p = self._pol
@@ -4409,6 +4431,7 @@ class RobotDaemon(threading.Thread):
         }
 
     def _start_policy(self, req, now):
+        gc.disable()                       # back on in _policy_end, or in _set_mode leaving POLICY
         p = dict(req)
         b = req["bundle"]
         p.update(phase="hold", t0=now, t_move=now + HOLD_BEFORE_MOVE_S, t_phase=now,
@@ -4801,6 +4824,7 @@ class RobotDaemon(threading.Thread):
             # worker is the last thing a run lets go of, and letting go never waits on the CAN
             # thread (the reaper joins it)
             self._policy_worker_release(p, reason)
+            gc.enable()
         g = p["gov"].status()
         self._bb_event("policy.done", file=p["file"], run=p["run_name"],
                        checkpoint=p["checkpoint"], reason=reason, reached_run=p["reached_run"],
@@ -4825,7 +4849,7 @@ class RobotDaemon(threading.Thread):
                        worker=p.get("worker") is not None,
                        worker_late_total=int(p.get("worker_late", 0)),
                        worker_late_max_run=int(p.get("worker_late_max_run", 0)),
-                       worker_failed=p.get("worker_failed"))
+                       worker_failed=p.get("worker_failed"), gc_ms=p.get("gc_ms"))
         self._bb_dump("policy_run", why=reason)
 
     def _policy_end_hold(self, now, reason, tilt):

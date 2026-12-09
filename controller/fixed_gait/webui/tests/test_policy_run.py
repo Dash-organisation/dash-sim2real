@@ -685,6 +685,14 @@ def test_the_keepalive_carries_the_daemon_state(client):
     assert j["state"]["mode"] in daemon_mod.MODES
 
 
+def test_the_brief_keepalive_feeds_the_dead_man_without_the_whole_state(client):
+    c, d = client
+    d._pol_deadman = -1e9
+    j = c.post("/api/policy/keepalive", json={"brief": True}).get_json()
+    assert j == {"ok": True, "state": {"policy": None}}
+    assert d._deadman_age() < 5.0
+
+
 def test_saving_with_nothing_to_save_is_a_404_not_a_crash(client):
     c, _d = client
     assert c.post("/api/policy/run/save", json={}).status_code == 404
@@ -1412,6 +1420,30 @@ def test_declared_standing_with_light_cams_hands_over_and_is_held_at_the_end(sta
         assert wait_mode(d, "MANUAL"), "a standing robot must be held, not dropped"
     finally:
         mp.undo()
+
+
+@needs_v2
+@pytest.mark.parametrize("hard", [False, True])
+def test_the_garbage_collector_is_off_during_a_run_and_back_on_after(staged_v2, hard):
+    import gc
+    d, _cal, name = staged_v2
+    _to_policy_pose(d, name)
+    assert gc.isenabled()
+    try:
+        ok, why, info = d.policy_arm(v2_spec(hung=False, standing=True))
+        assert ok, why
+        assert info["gc_ms"] >= 0.0
+        p = keep_alive_until(d, lambda p: p["phase"] in ("run", "done"), timeout=10.0)
+        assert p["phase"] == "run", p.get("exit_reason")
+        assert not gc.isenabled()
+        b = d.policy_brief()
+        assert b["running"] is True and b["phase"] == "run" and b["rate_hz"] > 0
+        d.policy_stop(hard=hard)
+        keep_alive_until(d, lambda p: p["phase"] == "done", timeout=5.0)
+        time.sleep(0.1)
+        assert gc.isenabled() and d.policy_brief()["running"] is False
+    finally:
+        gc.enable()
 
 
 @needs_v2

@@ -272,7 +272,7 @@ def cmd_run(api, a):
                 print("-> leaving; the dead-man stops whatever is left within 1.5 s")
                 return 3
             try:
-                st, d = api.call("/api/policy/keepalive", {}, timeout=1.0)
+                st, d = api.call("/api/policy/keepalive", {"brief": True}, timeout=1.0)
             except (urllib.error.URLError, OSError) as e:
                 print("   keepalive failed: {}".format(e))
                 d = {}

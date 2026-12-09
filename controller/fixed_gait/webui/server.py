@@ -2128,8 +2128,13 @@ def api_policy_keepalive():
     over 0.3 s with the target frozen, which puts the robot down under control.
 
     Deliberately its own endpoint rather than a side effect of the status poll: a poll proves a
-    browser is alive, not that a person is watching."""
+    browser is alive, not that a person is watching.
+
+    {"brief": true} (policy_cli) answers with the run's phase and rate only, not the whole state."""
     _dm().policy_keepalive()
+    b = request.get_json(force=True, silent=True) or {}
+    if b.get("brief") is True:
+        return jsonify({"ok": True, "state": {"policy": _dm().policy_brief()}})
     return _ok()
 
 
