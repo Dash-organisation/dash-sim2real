@@ -1,24 +1,14 @@
 # DASH-01 report workspace
 
-**Semester report, 9 December 2026.** The [figure library](figures/semester-2026/README.md)
-covers the inherited platform, mechanical and control changes, locomotion,
-standing, and the December hardware trials. The LaTeX report working copy
-uses the same assets under `Figures/Project/`. The [follow-up evaluation table](tables/semester-stand08-followup-20261209.csv)
-records all 15 matched evaluations through 50,006,016 additional steps.
-The [experiment catalogue](../docs/rl/EXPERIMENTS.md) and [project timeline](../HISTORY.md)
-link to the run records.
+The [project summary](semester-summary.md) covers the inherited platform,
+locomotion experiments, standing policies, robot trials and deployment checks
+through 9 December 2026. The [figure library](figures/semester-2026/README.md)
+has the curated files, captions and source records. The [project timeline](../HISTORY.md)
+and [experiment catalogue](../docs/rl/EXPERIMENTS.md) link to the underlying work.
 
-The STAND-08 follow-up selected the 22.12M checkpoint. It matched the parent's
-94/96 planted completions and increased tolerant holds from 57/96 to 70/96.
-The final checkpoint completed 88/96. Its eight misses ended on a foot guard
-within 2.01 seconds, and replay identified horizontal sole drift in all eight.
-The [failure map](figures/semester-2026/standing/stand08-planted-failures.png)
-shows which starts missed throughout training.
-
-The [exported bundle](../controller/deploy/bundles/stand08_planted_hold_s2_best_3284663.npz)
-passed parity and a mock run. The checked-in workspace profiles reject its
-Home pose, so the Pi's active workspace and joint map must be checked before
-arming. [Experiment record](../docs/experiments/stand08_20261209_planted_hold/STATUS.md)
+The [STAND-08 evaluation table](tables/semester-stand08-followup-20261209.csv)
+covers all 15 matched evaluations. The [failure map](figures/semester-2026/standing/stand08-planted-failures.png)
+shows which starts missed at each checkpoint.
 
 **Push-only evaluation, 23 November:** [videos](quiet-push01-videos.html),
 [results and response graphs](quiet-push01-results.md). Best quiet-pose policies,
