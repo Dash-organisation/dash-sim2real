@@ -109,7 +109,7 @@ The robot must be in LIMP. After every deployment, add a line to [`CHANGELOG.md`
 
 ## 6. Running a policy without the web UI
 
-Use `controller/tools/policy_cli.py` on the Pi. All safety checks stay in the daemon, and a run lasts 10 s at most. The detailed procedure is in [`docs/sim2real/DASH01_journal_2026-11-20.md`](docs/sim2real/DASH01_journal_2026-11-20.md), §6 (in French).
+Use `controller/tools/policy_cli.py` on the Pi. All safety checks stay in the daemon, and a run lasts 10 s by default, 20 s at most (`--seconds`). The detailed procedure is in [`docs/sim2real/DASH01_journal_2026-11-20.md`](docs/sim2real/DASH01_journal_2026-11-20.md), §6 (in French).
 
 **Before you start:** the robot is in the harness, the physical E-STOP is within reach, and the web UI tab is closed on every device.
 

@@ -127,12 +127,12 @@ def test_a_full_run_arms_holds_the_dead_man_and_saves(daemon, capsys):
     assert "policyrun_x.npz" in out and "criterion (>= 99 Hz and total p90 < 10 ms): MET" in out
 
 
-def test_never_more_than_ten_seconds(daemon):
+def test_never_more_than_twenty_seconds(daemon):
     fake, url = daemon()
     with pytest.raises(SystemExit):
-        C.main(["--url", url, "run", "b.npz", "--standing", "--seconds", "10.5", "--yes"])
+        C.main(["--url", url, "run", "b.npz", "--standing", "--seconds", "20.5", "--yes"])
     assert not any(p == "/api/policy/arm" for _, p, _ in fake.calls)
-    assert C.MAX_SECONDS == 10.0
+    assert C.MAX_SECONDS == 20.0
 
 
 def test_a_shorter_run_and_no_worker_are_passed_through(daemon):

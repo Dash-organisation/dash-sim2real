@@ -45,13 +45,13 @@ each change to the CAN path.
     python3 tools/policy_cli.py status
 
 It sends the requests the panel's buttons send. Every safety check stays in the daemon. Runs last
-at most 10 s. `run` asks for the harness confirmation, holds the dead-man at 2.5 Hz, and on the
+10 s by default, at most 20 s. `run` asks for the harness confirmation, holds the dead-man at 2.5 Hz, and on the
 first Ctrl+C sends a soft stop, on the second a hard stop. If the script dies, the daemon
 soft-stops within 1.5 s. At the end it saves the run log and prints the timing summary.
 
 Close the web UI tab first: an open panel makes the daemon re-read its cold state from the SD
 card (35-68 ms each time) and holds the control token for 15 s after each click (run 5,
-2026-11-20). Other options: `--seconds N` (N <= 10), `--no-worker`, `--takeover`,
+2026-11-20). Other options: `--seconds N` (N <= 20), `--no-worker`, `--takeover`,
 `--url` (from the Mac: http://192.168.4.1:8081).
 
 `run` needs one of two options (2026-12-09):

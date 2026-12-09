@@ -23,7 +23,7 @@ long as the run lasts:
   * the script dies / ssh drops / Wi-Fi drops -> no more keepalive -> the daemon soft-stops in 1.5 s
 At the end it saves the 200 Hz run log (data/policyruns/) and prints the timing summary.
 
-Runs last at most MAX_SECONDS (10 s, the operator's limit). Best run ON THE PI, so the dead-man
+Runs last at most MAX_SECONDS (20 s, the operator's limit; 10 s by default). Best run ON THE PI, so the dead-man
 does not depend on the Wi-Fi, and it pins itself to cores 2-3, away from the daemon:
     ssh nemo@192.168.4.1
     cd ~/running_robot/robot && python3 tools/policy_cli.py pose standing04_xshape_best.npz
@@ -43,7 +43,8 @@ import time
 import urllib.error
 import urllib.request
 
-MAX_SECONDS = 10.0             # the operator's cap for a run started from here
+MAX_SECONDS = 20.0             # the operator's cap for a run started from here (10 until 2026-12-09)
+DEFAULT_SECONDS = 10.0
 KEEPALIVE_S = 0.4              # 2.5 Hz; the daemon's dead-man is 1.5 s -> ~3 missed before a stop
 APPEAR_GRACE_S = 3.0           # like the panel: "no run in the state" right after arming = not yet
 POSE_TIMEOUT_S = 90.0
@@ -365,7 +366,7 @@ def main(argv=None):
     p.add_argument("--takeover", action="store_true")
     r = sub.add_parser("run", help="arm, hold the dead-man, save the log")
     r.add_argument("file")
-    r.add_argument("--seconds", type=float, default=MAX_SECONDS,
+    r.add_argument("--seconds", type=float, default=DEFAULT_SECONDS,
                    help="run length, at most {:.0f} (default %(default)s)".format(MAX_SECONDS))
     r.add_argument("--allow-uncalibrated-thermal", action="store_true",
                    help="the panel's 'run with PLACEHOLDER thermal parameters' box")
