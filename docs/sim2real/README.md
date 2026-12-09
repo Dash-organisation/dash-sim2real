@@ -74,7 +74,7 @@ Record the six drives' configuration and firmware with the CubeMars tool, then r
 - Per-joint kp floors (125 on cams and thighs) and a level-torso start. One run settles into a static equilibrium (pitch −1.0 to −0.5° over the last 5 s); the other two drift backward to −3.2° and −5.1°. Harness slack and hands off: to be confirmed.
 - `policy_cli run` requires `--standing` or `--hung`: near Home the cam torque can take a standing robot for a hung one.
 - The loop still averages 93 Hz; a ~70 ms stall at the start cut three short runs.
-- 20 s attempts: two of five completed; two were cut at 13 s with the loop at 89 Hz (limit 90), one on stale motor telemetry.
+- 20 s attempts: four of eight completed; two were cut at 13 s with the loop at 89 Hz (limit 90), one on stale motor telemetry, and the end of the last one is not known yet.
 - **For the report (§6):** the Raspberry Pi 3B is too slow and should be replaced; the cams move mechanically, so the real start pose is uncertain, and they must be fixed (play not measured yet).
 - Logs, figure and the Pi's active workspace profile: `Logs/DASH01_runs_2026-12-09/`.
 

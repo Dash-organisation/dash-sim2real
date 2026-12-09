@@ -3,17 +3,17 @@
 Branche `hw/stand08-per-joint-gains` (locale, part de `feat/boot-zero-restore` `a6b6e11`). Robot : Tim,
 depuis le terminal (`policy_cli`). Code et analyse : Claude. Politique : Léo-Paul.
 Données : [`Logs/DASH01_runs_2026-12-09/`](Logs/DASH01_runs_2026-12-09/) (runs S1–S7, profil workspace du Pi, figure). Les logs de
-S8–S12 (12 h) sont encore sur le Pi.
+S8–S15 (12 h) sont encore sur le Pi.
 
 **En une phrase :** avec des planchers de raideur par moteur et un départ torse droit, STAND-08 fait
 trois runs complets de 10 s au sol, dont un (S6) **immobile à ± 0,2° pendant les 5 dernières
-secondes** ; puis **deux runs complets de 20 s** sur cinq essais. Les trois autres sont coupés par une
-sécurité, dont deux parce que le Pi passe sous 90 Hz.
+secondes** ; puis **quatre runs complets de 20 s** sur huit essais. Trois autres sont coupés par une
+sécurité, dont deux parce que le Pi passe sous 90 Hz ; la fin du dernier n'est pas encore connue.
 
 **À retenir pour le rapport :** deux limites matérielles, le Raspberry Pi 3B trop lent et les cames qui
 bougent : [§6](#6-deux-limites-matérielles-à-mettre-dans-le-rapport).
 
-**À confirmer par Tim** (pas visible dans les logs) : harnais détendu et robot non touché pendant S5–S12 ?
+**À confirmer par Tim** (pas visible dans les logs) : harnais détendu et robot non touché pendant S5–S15 ?
 calibration IMU complète, ou sans la séquence d'inclinaisons ? correctif `6e09f29` déployé avant S4 ?
 Tant que le premier point n'est pas confirmé, on écrit « 10 s / 20 s au sol », pas « tient seul ».
 
@@ -112,8 +112,11 @@ D'après les résumés de `policy_cli` ; tangage et couples à ajouter quand les
 | S10 12:03 | 1,9 s | 64 / 178 (36 %) | télémétrie moteur vieille de 53 ms (limite 50) |
 | S11 12:04 | 12,95 s | 444 / 1200 (37 %) | **garde de rythme, 89,1 Hz**, pose tenue |
 | S12 12:05 | 12,99 s | 490 / 1200 (41 %) | **garde de rythme, 89,7 Hz**, pose tenue |
+| **S13 12:11** | **20 s** | 677 / 1874 (36 %) | durée max, pose tenue |
+| **S14 12:12** | **20 s** | 674 / 1872 (36 %) | durée max, pose tenue |
+| S15 | ≥ 13 s | — | **fin inconnue** : la sortie copiée s'arrête à 13,06 s (92,1 Hz) |
 
-- S8, S9, S11 et S12 finissent en tenue de pose (`MANUAL`), donc torse à moins de 10° à la fin. S11 et S12
+- S8, S9 et S11 à S14 finissent en tenue de pose (`MANUAL`), donc torse à moins de 10° à la fin. S11 et S12
   ont été arrêtés par le rythme, pas par une chute.
 - S10 : les trames d'au moins un moteur ont manqué pendant 53 ms. Même type d'arrêt que R2 le 06/12. Cause
   inconnue (bus CAN, ou Pi qui ne lit pas à temps).
@@ -127,7 +130,7 @@ D'après les résumés de `policy_cli` ; tangage et couples à ajouter quand les
 - Hypothèse : le ramasse-miettes. `6e09f29` le déplace avant le run, mais **S4 a encore le blocage** : soit le
   correctif n'était pas déployé, soit l'hypothèse est fausse. À lire sur le Pi :
   `cat ~/deploy_backups/history.log`, et `gc_ms` dans les événements `policy.done` de `events.jsonl`.
-- S8–S12 : pas de coupure à la première seconde ; le déploiement de `6e09f29` reste à confirmer.
+- S8–S15 : pas de coupure à la première seconde ; le déploiement de `6e09f29` reste à confirmer.
 - La garde à 90 % n'a pas été touchée. Elle juge chaque fenêtre de 100 ticks : **une seule seconde lente
   suffit à couper**, et à 91–95 Hz de rythme normal la marge n'est que de quelques Hz.
 
@@ -138,7 +141,7 @@ Constats de Tim pendant la séance.
 ### 6.1 Le Raspberry Pi 3B est trop lent → changer de Raspberry Pi
 
 - **Fait :** la loi de commande suppose 100 Hz ; le robot tourne à 91–95 Hz, avec 35–41 % de ticks en retard
-  dans S8–S12. **S11 et S12 ont été coupés à 89,1 et 89,7 Hz, juste sous la limite de 90 Hz**, après 13 s.
+  dans S8–S14. **S11 et S12 ont été coupés à 89,1 et 89,7 Hz, juste sous la limite de 90 Hz**, après 13 s.
 - **Où part le temps :** un tick prend 7,5–7,8 ms en médiane sur 10 (p90 : 9,0–9,5 ; max : 14–20), dont ≈ 4 ms
   pour la politique, 1,3–1,4 pour le gouverneur de sécurité et 1,1–1,2 pour l'envoi CAN. Il ne reste presque
   rien pour absorber un retard.
@@ -169,13 +172,14 @@ Constats de Tim pendant la séance.
    seul run de 10 s du 06/12 était retenu à la main.
 2. Deux changements coïncident avec ce résultat : **plancher de kp à 125** et **départ torse droit, IMU
    recalibrée**. Les runs du jour ne permettent pas de dire lequel compte le plus.
-3. **Deux runs complets de 20 s** (S8, S9) ; deux autres coupés à 13 s par la lenteur du Pi.
+3. **Quatre runs complets de 20 s** (S8, S9, S13, S14) sur huit essais ; deux coupés à 13 s par la lenteur du
+   Pi, un par la télémétrie, un de fin inconnue (S15).
 4. Il reste une dérive en arrière dans S5 et S7, variable d'un run à l'autre, et un rythme de 93 Hz.
 5. Les deux priorités sont matérielles : **un Pi plus rapide et des cames fixées** (§6).
 
 ## 8. Suite proposée
 
-1. Tim : copier les logs S8–S12, répondre aux trois points du début, ajouter les vidéos s'il y en a.
+1. Tim : copier les logs S8–S15, donner la fin de S15, répondre aux trois points du début, ajouter les vidéos s'il y en a.
 2. **Cames : mesurer le jeu, les fixer, refaire le zéro** (§6.2).
 3. **Raspberry Pi : choisir le modèle, vérifier les cartes, comparer avant / après** (§6.1).
 4. Répéter ensuite : 5 runs de 20 s, harnais détendu, filmés, tangage de départ noté (entre − 2 et + 3°, roulis
@@ -200,7 +204,8 @@ and was falling backward when the rate guard cut it; the IMU had been moved and 
 for a hung one near Home. The loop still averages 93 Hz, and a single ~70 ms stall at the start cut three
 runs; the garbage-collector fix (`6e09f29`) is not confirmed.
 
-Five 20 s attempts followed (S8–S12, logs still on the Pi): two completed, one stopped after 1.9 s on motor
+Eight 20 s attempts followed (S8–S15, logs still on the Pi): four completed, the end of the last one (S15, at
+least 13 s) is not known yet, one stopped after 1.9 s on motor
 telemetry 53 ms old, and two were cut at 13 s because the loop fell to 89.1 and 89.7 Hz, just under the 90 Hz
 limit. **Two hardware limits for the report:** (1) the Raspberry Pi 3B is too slow (median tick 7.5–7.8 ms of a
 10 ms budget, 35–41 % late ticks), so a faster Pi is proposed; (2) the cams move mechanically, which makes
