@@ -201,7 +201,7 @@ Constats de Tim pendant la séance.
 1. **Batterie et connecteurs d'abord (§4.4).** Tim : répondre aux points du début, archiver les vidéos.
 2. **Cames : mesurer le jeu, les fixer, refaire le zéro** (§6.2).
 3. **Raspberry Pi : choisir le modèle, vérifier les cartes, comparer avant / après** (§6.1).
-4. Répéter ensuite : 5 runs de 20 s, harnais détendu, filmés, tangage de départ noté (entre − 2 et + 3°, roulis
+4. Répéter ensuite : 5 runs de 20 s, harnais détendu, filmés, tangage de départ noté (entre − 1 et + 1°, roulis
    ≤ 2°). Compter seulement ceux où personne ne touche le robot.
 5. Chercher la cause de l'arrêt télémétrie de S10 et du blocage au départ.
 6. Léo-Paul : rejouer S8 à S14 dans le jumeau depuis leurs départs mesurés (tient-il à − 0,5°, part-il à + 3,5° ?),
