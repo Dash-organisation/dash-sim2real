@@ -615,8 +615,8 @@ def build(reference):
         "The starting point was not an empty software project: Nathann already had a working learning pipeline and a structured walking controller. But new geometry, feet and mass distribution change the dynamics. My part is to adapt the model, train useful behavior, diagnose what the policy actually does and validate it on the real robot. Tim and I therefore share the sim-to-real objective. The final goal remains startup, commanded walking and a controlled stop, rather than just a fast simulation clip.",
         [
             "README.md: original three-phase demonstration plan.",
-            "report/cad-v2-import.md: 14.594154 kg corrected simulation model.",
-            "report/architecture.md; RLframework/networks.py.",
+            "docs/report-archive/cad-v2-import.md: 14.594154 kg corrected simulation model.",
+            "docs/report-archive/architecture.md; RLframework/networks.py.",
         ],
     )
 
@@ -688,7 +688,7 @@ def build(reference):
         "This is a hybrid controller. A neural network uses a short history of joint measurements and the IMU, plus a learned velocity estimate. At one hundred hertz it outputs forty-seven values: forty-one parameters describing periodic joint motion and gains, and six immediate corrective joint offsets. Gait parameters are committed on the gait clock; corrections remain active every tick. PD control and motor limits then generate torque. During PPO training, a separate critic can see simulator ground truth, including contact. The actor cannot. That separation matters for transfer: simulation contact rewards are not additional hardware sensors.",
         [
             "RLframework/networks.py; RLframework/env.py; RLframework/gait.py; RLframework/drive.py.",
-            "report/architecture.md: 384 actor observations, 47 actions, estimator 128/64, actor 256/256, privileged critic 413.",
+            "docs/report-archive/architecture.md: 384 actor observations, 47 actions, estimator 128/64, actor 256/256, privileged critic 413.",
             "Current CAD-v2 policies disable STOP; START/STOP integration remains planned.",
         ],
     )
@@ -745,7 +745,7 @@ def build(reference):
         "There were several phases, and the early failures were useful. On the previous robot, simply asking a walking policy to stop did not teach balance. Standing demonstrations improved near-standing holding, but that was not a robust stop from motion. With the new CAD we then saw dragging, unilateral activity and micro-steps, so reward and diagnostic definitions became central. After reproducing sustained walking, we moved to actual heel and toe contact measurements. The latest experiments focus on foot lift. This progression is why I now separate staying upright, following a speed and having an acceptable gait.",
         [
             "docs/stop03-experiment-report.md; docs/stop05-experiment-report.md.",
-            "report/cad-v2-import.md; docs/gait11-experiment-report.md; docs/walk01-experiment-report.md.",
+            "docs/report-archive/cad-v2-import.md; docs/gait11-experiment-report.md; docs/walk01-experiment-report.md.",
             "docs/flatfeet-symmetry-v1.md; docs/clearance01-experiment-report.md; docs/clearance02-experiment-report.md.",
             "STOP-03: 0/32 to 21/32 strict 5 s holds after imitation; near-standing, previous model, not a moving-stop result.",
         ],
@@ -953,7 +953,7 @@ def build(reference):
         [
             "README.md: three-phase demo objective.",
             "docs/stop02-training-plan.md: braking and >=5 s hold; historical model.",
-            "report/architecture.md: homing reset versus startup; policy STOP versus safety kill.",
+            "docs/report-archive/architecture.md: homing reset versus startup; policy STOP versus safety kill.",
         ],
     )
 
@@ -1073,8 +1073,8 @@ def build(reference):
         55,
         "The main difficulty is not just more training time. We know some likely sources of mismatch: contact friction and compliance, inertia, motor response, delay and state estimation. There is also an observability difference: the simulator can use contact for the gait clock, while the robot does not have that same contact signal. And we have already seen evaluation protocols produce different startup outcomes. Beyond these known suspects are the unknown unknowns that only the first real tests reveal. That is why early, short and instrumented treadmill trials are more useful now than trying to perfect every detail in simulation before touching hardware.",
         [
-            "report/architecture.md: contact-based phase resynchronization versus free-running deployment.",
-            "report/policy-transfer01.md: original-policy direct swap falls in 0.71–0.75 s.",
+            "docs/report-archive/architecture.md: contact-based phase resynchronization versus free-running deployment.",
+            "docs/report-archive/policy-transfer01.md: original-policy direct swap falls in 0.71–0.75 s.",
             "docs/flatfeet-symmetry-v1.md: contact-chatter symmetry blind spot and slip.",
             "docs/clearance01-experiment-report.md: replay discrepancy. Hardware mismatch items are hypotheses, not measured findings.",
         ],

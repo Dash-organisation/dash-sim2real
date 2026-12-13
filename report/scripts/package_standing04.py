@@ -15,7 +15,7 @@ def main():
     for p in (ROOT/'BalanceRL').rglob('*.py'):
         if '__pycache__' not in p.parts:
             paths[p.relative_to(ROOT).as_posix()] = p
-    for name in ('BalanceRL/slurm/izar_recovery_standing.sbatch', 'report/standing04-plan.md'):
+    for name in ('BalanceRL/slurm/izar_recovery_standing.sbatch', 'docs/report-archive/standing04-plan.md'):
         paths[name] = ROOT/name
     parents = {}
     for m in ('v1', 'v2', 'xshape'):

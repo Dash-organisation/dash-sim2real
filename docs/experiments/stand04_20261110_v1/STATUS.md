@@ -6,7 +6,7 @@ Scheduler durations: V1 8h37m35s, V2 10h27m56s, X-shape 10h29m37s.
 Saved best task passes **60/80, 52/80, 71/80**, respectively, compared with
 same-protocol starting baselines **58/80, 48/80, 60/80**. Finals are weaker:
 49/80, 37/80, 66/80. All best checkpoints have 16/16 quiet passes.
-[Results and curriculum limits](../../../report/standing04-progress.md),
+[Results and curriculum limits](../../report-archive/standing04-progress.md),
 [structured status](../../../report/data/standing04/status-20261111.json).
 No new training or replay submitted. The following is the historical submission.
 
@@ -21,7 +21,7 @@ steps: **81,100,800 / 73,728,000 / 29,491,200** respectively. Training budget:
 **200M additional transitions per model**, seed 1, 24 h scheduler limit and 22.5 h
 save-reserve cutoff. Models/masses and physical contact geometry are unchanged.
 
-[Implemented reward, curriculum and anti-shuffling rules](../../../report/standing04-progress.md).
+[Implemented reward, curriculum and anti-shuffling rules](../../report-archive/standing04-progress.md).
 [Source and parents](source-manifest.json), [archive receipt](packaging.json).
 Frozen archive SHA-256:
 `bd3b6004ab5077ebbf4f014fb29d2cc5a4220f5d31b909f1bc0bf68c22f56fe3`.

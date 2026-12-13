@@ -62,5 +62,5 @@ original local `final_ramp.npz` trace. Retrieve raw traces from their SCITAS
 snapshot before performing that full refresh on a fresh clone. The generator's
 manifest records original paths and hashes; it does not upload results remotely.
 
-Append new experiments here and in `report/work-log.md`. Do not rename a frozen
+Append new experiments here and in `docs/report-archive/work-log.md`. Do not rename a frozen
 snapshot, overwrite earlier measurements, or stage upload archives with source code.
