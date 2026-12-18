@@ -100,6 +100,7 @@ The folders keep their names from the old repo, because paths in the code and on
 | `tools/` | repo tooling: git hooks, `install-hooks.sh`; bench, twin and validation tools |
 | `docs/sim2real/` | state of the robot tests, open gaps, dated journals, analyses and logs (in French, with English summaries) |
 | `docs/howto/` | procedures: run the demo, continue the training, test the drives again |
+| `docs/explainers/` | [`command-chain.html`](docs/explainers/command-chain.html): what `controller/` sends to the motors at each step, with which gains and units (web page in French, open it from a local clone) |
 | `docs/hardware/` | battery, power and charging: the drives accept 18–52 V, so charge the 13S pack to 50–51 V |
 | `docs/rl/` | `EXPERIMENTS.md` (catalogue of the series) and `PROJECT_CONTEXT.md` |
 | `docs/scitas/` | how to use the EPFL SCITAS cluster (Izar) to train: SSH, venv, Slurm jobs |
