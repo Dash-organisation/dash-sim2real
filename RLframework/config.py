@@ -44,6 +44,7 @@ class Config:
     w_low_swing_clearance: float = 8.0
     w_extra_swing_clearance: float = 1.0
     w_excess_swing_clearance: float = 0.0  # Optional cost above the bonus cap; legacy runs unchanged.
+    clearance_eval_cmd: float = 0.0  # fixed command (fraction of v_max) of the clearance evaluation; 0 = draw from cmd_range.
     # ----- plant & timing ---------------------------------------------------------------------
     # model/make_v2_model.py builds both from walk_mit/model/dash01.xml: rigid ankle folded into
     # the shin (no joint, -0.209 kg of spring hardware per shin), loop closure stiffened to the
@@ -1109,6 +1110,7 @@ PRESETS = {
     "cad_v2_flatfeet_symmetry_v1": lambda: _cad_v2_flatfeet_symmetry_v1(),
     "cad_v2_clearance01": lambda: _cad_v2_clearance01(),
     "cad_v2_clearance02": lambda: _cad_v2_clearance02(),
+    "xshape_walk05": lambda: _xshape_walk05(),
 
     # dash_joy with a real stop: at zero stick the robot is paid to stand in the stable stance.
     "dash_joy_stand": lambda: _cfg(model_path="model/dash01_free.xml", **_DASH_JOY_STAND, **_FAST),
@@ -1199,6 +1201,36 @@ def _cad_v2_clearance02():
         total_steps=200_000_000, walltime_hours=24.,
         swing_clearance_min_m=.010, swing_clearance_bonus_cap_m=.025,
         w_excess_swing_clearance=2., eval_every_rollouts=400)
+
+
+def _xshape_walk05():
+    """WALK-05: fresh slow walking around 0.5 m/s on the measured X-shape plant of STAND-08.
+
+    Flat-feet recipe (bootstraps from random weights: two-pad contact, symmetry, flat support) plus
+    the CLEARANCE swing-height band, on the plant whose joint zeros are the robot's.
+    """
+    from dataclasses import replace
+    return replace(_cad_v2_flatfeet_symmetry_v1(),
+        model_path="model/dash01_xshape_home_dec06.xml", keyframe="stand",
+        # Same allowed height loss as flat-feet, from this plant's 0.8740 m stance.
+        term_height=.4060, height_floor_m=.7060,
+        total_steps=200_000_000, walltime_hours=12.,
+        # Start where flat-feet learned to walk (0.375-1.125 m/s), then narrow to 0.25-0.625 m/s.
+        cmd_range_start=(.15, .45), cmd_range=(.10, .25),
+        eval_ladder=(.15, .2, .25), clearance_eval_cmd=.2,
+        # The flat-feet income is worth half as much at 0.5 as at 1.5 m/s while the gait costs stay,
+        # and the reward floor then hides every gradient. Raise the part that standing still cannot earn.
+        w_speed_income=30.,
+        # Flat-feet railed its clock at 4 Hz. A 2.8 Hz ceiling keeps the motors slower on the robot.
+        gait_freq_hz=(1.2, 2.8), gait_freq_lo_start=1.2,
+        # A walk keeps double support: the inherited 0.42 stance target asks for a flight phase.
+        stance_ratio_final=.60,
+        # CLEARANCE-02 band moved up: the real cams have play that eats some of the lift.
+        swing_clearance_enable=True, w_clearance=0.,
+        swing_clearance_min_m=.015, swing_clearance_bonus_cap_m=.035,
+        w_excess_swing_clearance=2.,
+        # Gains seen on the robot: kp never below 125 on cams and thighs, kd between 1 and 3.5.
+        imp_kp_dn=1.6, drive_kd=(3.5, 3.5, 3.5, 3.5, 3.5, 3.5), imp_kd_dn=3.5, imp_kd_up=1.)
 
 
 def _cad_v2_gait01():

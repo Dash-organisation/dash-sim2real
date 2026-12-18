@@ -27,6 +27,10 @@ class ClearanceEvaluator:
                 params = EnvParams.final(c)._replace(
                     dr_scale=0.0, ctrl_jitter_ms=0.0, ctrl_drop_prob=0.0
                 )
+                if c.clearance_eval_cmd > 0:
+                    params = params._replace(
+                        cmd_lo=c.clearance_eval_cmd, cmd_hi=c.clearance_eval_cmd
+                    )
                 state, obs = env.reset(jax.random.PRNGKey(1000), params)
 
                 def tick(carry, _):
@@ -103,7 +107,7 @@ class ClearanceEvaluator:
         )
         result = dict(
             step=int(agent.step),
-            target_mps=1.5,
+            target_mps=(c.clearance_eval_cmd or 0.6) * c.v_max,
             seed=1000,
             trials=env.n_envs,
             survival_fraction=float(survived.mean()),
