@@ -76,6 +76,9 @@ Record the six drives' configuration and firmware with the CubeMars tool, then r
 - **For the report (§6):** the Raspberry Pi 3B is too slow and should be replaced; the cams move mechanically, so the real start pose is uncertain, and they must be fixed (play not measured yet).
 - Logs, figures and the Pi's active workspace profile: `Logs/DASH01_runs_2026-12-09/`.
 
+**[`DASH01_journal_2026-12-16.md`](DASH01_journal_2026-12-16.md): STAND-08 with higher cam gain floors (kp 125 to 200, kd 0.2 to 1).**
+Three disturbed 20 s runs compared: calm 35 % and 48 % of the time with the raised floors, 14 % with the original ones. One backward lean to −9.1° remains, and kp and kd changed together, so the effect is not attributed to kp alone. Logs and figure: `Logs/DASH01_runs_2026-12-16/`.
+
 **[`DASH01_rapport_STAND06_pour_LeoPaul_2026-12-06.md`](DASH01_rapport_STAND06_pour_LeoPaul_2026-12-06.md): why STAND-06 does not stand on DASH-01 and what to change before the next training (for Léo-Paul).**
 - In every run the policy floors the left-thigh kp to 20 N·m/rad within 0.2 s while the right thigh stays at 200–230; on the robot the thighs carry 2.8–4.6 A, so the leg folds (a 5–8.5 N·m load at kp 20 is 14–24° of sag).
 - The config encourages it: `w_gain` and `w_torque` reward low gains, `w_sym = 0` in every standing preset, and in the twin the thighs carry almost nothing (cams do).
