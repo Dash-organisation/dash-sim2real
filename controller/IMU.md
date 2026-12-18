@@ -49,7 +49,7 @@ the poll rate on purpose: poll faster than the ODR and reads simply return the p
 
 ## Accelerometer and gyroscope
 
-![Measured IMU noise: 10 s excerpts and amplitude spectral density](../results/imu_noise.png)
+![Measured IMU noise: 10 s excerpts and amplitude spectral density](IMU_noise.png)
 
 *(2026-09-01, 300 s at rest on the stand. Left: raw traces, mean-removed and offset per axis.
 Right: ASD against the datasheet density and the DLPF corner. The Allan-deviation statistics in

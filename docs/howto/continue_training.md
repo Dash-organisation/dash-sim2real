@@ -26,7 +26,7 @@ A project belongs in `dash-sim2real` if its result has to run on DASH-01 with th
 | Another robot, with its own electronics and code | new repo in the organisation |
 | Tool that is useful without DASH-01 | new repo in the organisation |
 
-At the end of a student project, tag the commits used for the report (for example `semester-2026-autumn`). The next student continues from `main`.
+At the end of a student project, tag the commits used for the report (for example `autumn-2026-final`). The next student continues from `main`.
 
 ## Setup
 

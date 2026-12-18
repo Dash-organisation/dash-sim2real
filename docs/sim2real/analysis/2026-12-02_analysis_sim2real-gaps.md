@@ -55,7 +55,7 @@ dans l'enchaînement, pas dans un choix de Léo-Paul. Ce dossier sert à fermer 
 |---|---|---|---|
 | Repère normalisé | `norm = signe · (raw − offset)`, 0° = pose d'init à genoux (homing v8) | ✅ | `calibration.py` |
 | Pose du zéro | **debout**, `ZERO_POSE_DEG = STAND_POSE_DEG` (cames 55,47 / 55,25, cuisses 17,11 / 16,84, abd − 25), = qpos 0 du MJCF v8 | ✅ (code) | `stand_pose.py` |
-| Comment on la tient | **plaque MDF découpée laser, à goupilles** (`dash-cad/fusion/calibration/calibrateur_robot_v5`, `DASH_01_calib_abduc_v3`) | ✅ (existe) | `dash-cad/TIPS.md` |
+| Comment on la tient | **plaque MDF découpée laser, à goupilles** (`dash-cad/fusion/v2-full/Xshape_calibration_v5`) | ✅ (existe) | `dash-cad/TIPS.md` |
 | Précision de la plaque (trous, goupilles, jeu) | ? | ❌ | jamais mesurée |
 | Répétabilité du zéro (deux « Set zero » de suite) | ? | ❌ | jamais mesurée |
 | Le zéro est perdu à chaque coupure des moteurs | oui, re-zéro à chaque mise sous tension | ✅ | `calibration.py` |

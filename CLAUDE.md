@@ -1,6 +1,6 @@
 # CLAUDE.md — dash-sim2real
 
-DASH-01: a 6-DoF biped (Raspberry Pi 3B, CAN motors, 100 Hz loop). This repo holds the robot stack, the RL training and the robot model. Reports and experiment records are in `dash-reports`. Human docs: `README.md`. Write code, docs and commit messages in English.
+DASH-01: a 6-DoF biped (Raspberry Pi 3B, CAN motors, 100 Hz loop targeted, 91 to 95 Hz measured). This repo holds the robot stack, the RL training and the robot model. Reports and experiment records are in `dash-reports`. Human docs: `README.md`. Write code, docs and commit messages in English.
 
 ## Setup check (start of every session)
 
@@ -31,7 +31,7 @@ Run `git config core.hooksPath`. If it does not print `tools/hooks`, the git hoo
 python -m pytest BalanceRL/tests RLframework/tests          # training
 python -m pytest controller/fixed_gait/webui/tests controller/deploy/tests   # robot stack, offline (mock CAN)
 ```
-`controller/` has 7–9 known failing tests (some flaky in `test_policy_run`, `test_pose_anchor`); only a new failure matters.
+Known failures on `main` (18 December 2026), because some files are not in the repo or a test is flaky: web UI 7, `controller/deploy` 2, `BalanceRL` 7, `RLframework` 4 failures and 5 errors. `RLframework/tests/test_cad_v2.py` fails at import: add `--ignore=RLframework/tests/test_cad_v2.py`. Only a new failure matters. Run the web UI tests alone: next to another suite in the same clone, they give false errors.
 
 ## Robot safety (always)
 
