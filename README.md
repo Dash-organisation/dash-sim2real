@@ -18,7 +18,7 @@ The robot stands on its feet for 20 s with the STAND-08 policy. This is the shor
 
 - Battery charged to 50–51 V, never above 52 V, and charger unplugged ([`docs/hardware/README.md`](docs/hardware/README.md)).
 - Robot on the calibration jig, harness attached, one person next to it with the physical E-STOP.
-- Computer connected to the Wi-Fi network of the robot.
+- Computer connected to the Wi-Fi network of the robot, `runningmachine`.
 
 **1. Deploy**, only if the code has changed since the last deployment. The script copies the committed files of `controller/` to `~/running_robot/robot/` on the Pi.
 
@@ -45,7 +45,7 @@ python3 tools/policy_cli.py limp           # releases every motor
 sudo systemctl start runningrobot-ui
 ```
 
-**What to expect.** The run is a success when the robot stands for 20 s with the harness slack and without being touched. This does not happen every time (section 4). The loop runs at 92 to 95 Hz instead of 100 Hz. If it falls below 90 Hz, the rate guard stops the policy and the robot holds its pose: take its weight with the harness and start again from `pose`.
+**What to expect.** The run is a success when the robot stands for 20 s with the harness slack and without being touched. This does not happen every time (section 4). The loop runs at 91 to 95 Hz instead of 100 Hz. If it falls below 90 Hz, the rate guard stops the policy and the robot holds its pose: take its weight with the harness and start again from `pose`.
 
 **Why this policy file.** `stand08_kpcam200_kdcam1.npz` is the STAND-08 policy with higher minimum gains on the cams. On 16 December, the robot settled better after a disturbance with these gains than with the original ones, in `stand08_planted_hold_s2_best_3284663.npz`. The original file gave the only run of 20 s without any contact, on 9 December. [The comparison](docs/howto/run_demo.md#choosing-the-policy-file) rests on few runs.
 
@@ -159,7 +159,7 @@ python -m mujoco.viewer --mjcf BalanceRL/model/stand_xshape.xml
 - **Before merging into `main`.** A change limited to `BalanceRL/`, `RLframework/` or `docs/` stops at level 1. Anything touching `controller/` goes up to level 3.
   - *Level 1, offline:* the tests of section 7 pass, with no new failure. `verify_export` passes on every bundle. The replay of run 9 (`docs/sim2real/logs/2026-11-20_runs6-9/replay_policy_offline.py`) stays within 0.17°.
   - *Level 2, Pi, robot in LIMP:* `deploy_to_pi.sh --check` is clean. Both services are `active` and all 6 motors are seen alive. `can_probe.py` is OK, and `policy_cli limp` releases everything.
-  - *Level 3, robot in the harness, operator present, E-STOP in hand:* the start pose is reached. The loop holds at least 99 Hz, with `total` p90 ≤ 10 ms (the runs of December did not reach this: 92 to 95 Hz). The rate guard, the fall-kill and the E-STOP are tested once per session. The run is logged in `CHANGELOG.md` and the commit is tagged.
+  - *Level 3, robot in the harness, operator present, E-STOP in hand:* the start pose is reached. The loop holds at least 99 Hz, with `total` p90 ≤ 10 ms (the runs of December did not reach this: 91 to 95 Hz). The rate guard, the fall-kill and the E-STOP are tested once per session. The run is logged in `CHANGELOG.md` and the commit is tagged.
 
 - **After each deployment to the robot:** add a line to [`CHANGELOG.md`](CHANGELOG.md) and tag the commit `robot-YYYY-MM-DD-<n>`.
 

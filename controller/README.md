@@ -25,7 +25,7 @@ standing), each with its own copy of the plant built from `../dash-01CAD/`.
 
 ## Deploying to the robot's Pi
 
-The Pi (`nemo@192.168.4.1` on the robot's hotspot) has **no internet**, and its `~/running_robot`
+The Pi (`nemo@192.168.4.1` on the robot's Wi-Fi network, `runningmachine`) has **no internet**, and its `~/running_robot`
 is a clone of another repo (nathmo/running_robot), so `git pull` is not an option: code is copied
 from this repo with rsync. **On the Pi this folder is called `robot/`, not `controller/`:**
 
@@ -102,15 +102,17 @@ Environment: `DASH_PI_HOST` (default `nemo@192.168.4.1`), `DASH_PI_DIR` (`runnin
 `DASH_PI_PY`, `DASH_PI_SERVICE`, `DASH_PI_BACKUPS`. `DASH_PI_TEST=1` lets you point `DASH_PI_DIR` at
 a scratch copy the service does not run, to try the script itself.
 
-### First run
+### If the Pi has no `deployed_commit`
 
-The Pi was deployed by hand to `830017f` on 2026-11-17 (full backup of `robot/` from before that:
-`~/controller_backup_2026-08-22_0051.tgz`, Pi clock). `deployed_commit` does not exist yet, so the
-first run names the starting commit once:
+Every deployment with the script writes this file. If it is missing, for example on a new SD card, name the
+commit that the Pi runs once:
 
 ```bash
-./controller/deploy_to_pi.sh --from 830017f
+./controller/deploy_to_pi.sh --from <commit>
 ```
+
+The last recorded deployments are in [`CHANGELOG.md`](../CHANGELOG.md). A full backup of `robot/` from before
+2026-11-17 is on the Pi, in `~/controller_backup_2026-08-22_0051.tgz` (Pi clock).
 
 ### Doing it by hand (what the script automates)
 

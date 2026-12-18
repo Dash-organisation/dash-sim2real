@@ -15,7 +15,7 @@ You need two people: one at the computer, one next to the robot with a hand on t
 
 ## 2. Connect and deploy
 
-Connect your computer to the Wi-Fi network of the robot. The Raspberry Pi has no internet. Its address is `192.168.4.1` and its user is `nemo`. The password is not in the repositories: ask Tim.
+Connect your computer to the Wi-Fi network of the robot, `runningmachine`. The Raspberry Pi has no internet. Its address is `192.168.4.1` and its user is `nemo`. The password is not in the repositories: ask Tim.
 
 If the code has not changed since the last deployment, skip to section 3. Otherwise, from the root of this repo, on a Mac:
 
@@ -92,7 +92,7 @@ The summary at the end shows:
 | --- | --- |
 | `saved` | name of the log file |
 | `ended` | why the run stopped. `max run time 20 s reached` is the normal end |
-| `rate` | mean rate of the loop. The December runs had 92 to 95 Hz when they were not cut |
+| `rate` | mean rate of the loop. The December runs had 91 to 95 Hz when they were not cut |
 | `criterion` | about the loop rate only (at least 99 Hz). `not met` is the usual result with the Raspberry Pi 3B, even when the robot stands |
 
 The logs are in `fixed_gait/webui/data/policyruns/` on the Pi. From your computer:
