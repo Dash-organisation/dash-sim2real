@@ -91,8 +91,8 @@ That is 90 % of the usage.
 **Phase D: wrap-up**
 
 - Fetch or move to `/home` everything that matters **before** the 30-day `/scratch` purge.
-- Anything that must outlive the project goes to your Mac or to git (code, configs,
-  `docs/experiments/`), or to `dash-reports` for heavy files. Not on the cluster.
+- Anything that must outlive the project goes to your Mac, to git (code, configs), or to
+  `dash-reports` (experiment records, heavy files). Not on the cluster.
 
 ### 0.4 Pitfalls that cost an hour
 
@@ -463,7 +463,8 @@ sausage quotas --unit GiB      # storage quotas
 ```
 
 `runs/`, `results/`, logs and videos stay untracked in git (see the main README, "What stays
-untracked"). Only the exported bundle and the `docs/experiments/` record are committed.
+untracked"). Only the exported bundle is committed here; the
+run record goes in `docs/experiments/` of `dash-reports`.
 
 ---
 

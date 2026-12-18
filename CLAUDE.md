@@ -1,6 +1,6 @@
 # CLAUDE.md — dash-sim2real
 
-DASH-01: a 6-DoF biped (Raspberry Pi 3B, CAN motors, 100 Hz loop). This repo holds the robot stack, the RL training, the robot model and the reports' light files. Human docs: `README.md`. Write code, docs and commit messages in English.
+DASH-01: a 6-DoF biped (Raspberry Pi 3B, CAN motors, 100 Hz loop). This repo holds the robot stack, the RL training and the robot model. Reports and experiment records are in `dash-reports`. Human docs: `README.md`. Write code, docs and commit messages in English.
 
 ## Setup check (start of every session)
 
@@ -11,19 +11,18 @@ Run `git config core.hooksPath`. If it does not print `tools/hooks`, the git hoo
 - `controller/` — robot stack (= `~/running_robot/robot/` on the Pi). Owner: Tim.
 - `BalanceRL/` (standing: STAND, QUIET) and `RLframework/` (locomotion) — training. Owner: Léo-Paul.
   The current standing plant is `BalanceRL/model/stand_xshape_measured.xml` (measured CoM, 2026-11-30); `stand_xshape.xml` is the draft-CoM plant kept for the past records. Use the measured one for new work.
-- `report/` — Léo-Paul's report workspace (md, html galleries, figures, small data). Its scripts resolve paths from the repo root, like the old DASH-01 repo.
-- `docs/experiments/` — run records; `docs/rl/EXPERIMENTS.md` — one entry per series; `docs/rl/PROJECT_CONTEXT.md` — RL handoff notes.
+- `docs/rl/EXPERIMENTS.md` — one entry per series; `docs/rl/PROJECT_CONTEXT.md` — RL handoff notes.
 - `docs/sim2real/` — Tim's journals (French; English summaries in its README).
-- `dash-01CAD/` — current robot model; `checkpoints/` — warm-start `best.msgpack`; `archive/` — frozen, never edit.
+- `dash-01CAD/` — current robot model; `checkpoints/` — warm-start `best.msgpack`; `xshape_closed/` — meshes of the xshape standing plants.
 
 ## Workflow
 
 - Work on one branch: `train/<topic>` (training), `hw/<topic>` (hardware), `exp/<topic>` (throwaway). Never commit to `main` directly.
 - Commit messages: `area: what changes` (e.g. `BalanceRL: add quiet-pose curriculum`).
-- **Files over 1 MiB never go in this repo** (pre-commit hook; only `controller/deploy/bundles/*.npz`, `checkpoints/**/best.msgpack` and `xshape_closed/meshes/*.stl` are allowed). Videos, `progress.jsonl`, archives and traces stay untracked; `tools/sync_reports.sh` copies them to the `dash-reports` repo. Do not use `--no-verify` to get around it.
+- **Files over 1 MiB never go in this repo** (pre-commit hook; only `controller/deploy/bundles/*.npz`, `checkpoints/**/best.msgpack` and `xshape_closed/meshes/*.stl` are allowed). Videos, `progress.jsonl`, archives and traces go in the `dash-reports` repo. Do not use `--no-verify` to get around it.
 - `runs/`, `results/`, `logs/` are training outputs: ignored, never commit them.
-- New series: add a row and an entry to `docs/rl/EXPERIMENTS.md`, records in `docs/experiments/<series>/`.
-- Other repos are read-only references, cloned next to this one: `../dash-reports` (videos, heavy data, old reports), `../dash-cad` (CAD, later).
+- New series: add a row and an entry to `docs/rl/EXPERIMENTS.md`, records in `docs/experiments/<series>/` of `dash-reports`.
+- Other repos are cloned next to this one: `../dash-reports` (reports, experiment records, videos, raw logs) and `../dash-cad` (CAD). The tools that write reports use `../dash-reports` or `$DASH_REPORTS_DIR` (`RLframework/tools/reports_dir.py`). Edit those repos only when the user asks, with their own branch and PR.
 
 ## Tests
 
@@ -41,7 +40,7 @@ python -m pytest controller/fixed_gait/webui/tests controller/deploy/tests   # r
 
 ## Saving tokens
 
-- Do not open large or generated files: `report/data/**` (jsonl, csv, traces), `*.npz`, `*.msgpack`, `docs/experiments/**/*.json` manifests, `graphify-out/graph.json`. Use `head`, `jq` or a short Python one-liner on what you need.
+- Do not open large or generated files: `*.npz`, `*.msgpack`, `graphify-out/graph.json`. Use `head`, `jq` or a short Python one-liner on what you need.
 - Do not read `docs/sim2real/` journals whole: use `graphify section "<heading>"`.
 
 ## graphify
