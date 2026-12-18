@@ -6,7 +6,7 @@ force-control frame directly: a position target, Kp and Kd per joint, every 10 m
 torque feed-forward**, because the drives' torque span has not been measured (`controller/deploy/mit.py`,
 rule 2).
 
-> **Current standing plant: `BalanceRL/model/stand_xshape_measured.xml`** (2026-11-30): the X-shape plant rebuilt with the torso CoM measured by plumb line (whole robot −8.7 / +1.8 mm vs the draft) and its stand pose / `nominal_cmd` recomputed. `stand_xshape.xml` (draft CoM) is kept unchanged because every STAND/QUIET record and checkpoint up to STAND-05 was trained on it. New training (STAND-06) and twin checks use the measured plant; no preset or checkpoint uses it yet. Build and validation: `docs/sim2real/journal/2026-11-30_journal.md` §5.14.
+> **Current standing plant: `BalanceRL/model/stand_xshape_measured.xml`** (2026-11-30): the X-shape plant rebuilt with the torso CoM measured by plumb line (whole robot −8.7 / +1.8 mm vs the draft) and its stand pose / `nominal_cmd` recomputed. `stand_xshape.xml` (draft CoM) is kept unchanged because every STAND/QUIET record and checkpoint up to STAND-05 was trained on it. STAND-06, STAND-07 and the twin checks use the measured plant. STAND-08 uses its variant with the Home pose of 6 December, `stand_xshape_measured_home_dec06.xml`. Build and validation: `docs/sim2real/journal/2026-11-30_journal.md` §5.14.
 
 ## Layout
 
