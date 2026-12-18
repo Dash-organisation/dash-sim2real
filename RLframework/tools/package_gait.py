@@ -9,6 +9,8 @@ import json
 import tarfile
 from pathlib import Path
 
+from reports_dir import reports_dir
+
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
@@ -28,14 +30,14 @@ def main():
     if args.fresh and args.parent_sha256:
         ap.error('fresh initialization has no parent checkpoint hash')
     root = Path(__file__).resolve().parents[2]
-    out = root/'docs/experiments'/args.snapshot
+    out = reports_dir()/'docs/experiments'/args.snapshot
     archive, manifest_path = out/'source.tar.gz', out/'source-manifest.json'
     if archive.exists() or manifest_path.exists():
         ap.error('snapshot already frozen; choose a new snapshot name')
     base = json.loads(args.base_manifest.read_text())
     files = {p for p in base['files'] if not p.endswith('.sbatch') and not p.startswith('docs/')}
     files.update(args.include)
-    files.add('RLframework/tools/package_gait.py')
+    files.update(['RLframework/tools/package_gait.py', 'RLframework/tools/reports_dir.py'])
     for name in files:
         path = (root/name).resolve()
         if not path.is_relative_to(root) or not path.is_file():

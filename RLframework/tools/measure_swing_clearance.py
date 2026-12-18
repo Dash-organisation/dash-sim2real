@@ -13,9 +13,12 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
+from reports_dir import reports_dir
+
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "docs/experiments/dash01_flatfeet_symmetry_v1"
-OUT = ROOT / "report/data/flatfeet-clearance"
+REPORTS = reports_dir()
+DATA = REPORTS / "docs/experiments/dash01_flatfeet_symmetry_v1"
+OUT = REPORTS / "report/data/flatfeet-clearance"
 
 
 def sha(path):
@@ -225,7 +228,7 @@ def main():
         "and checkpoint, not a robustness study. Below-threshold loading is not proof of a geometric gap.",
         rows=results,
         source_hashes={
-            str(p.relative_to(ROOT)): sha(p)
+            str(p.relative_to(REPORTS if p.is_relative_to(REPORTS) else ROOT)): sha(p)
             for p in [
                 model_path,
                 DATA / "flatfeet_trace_best.npz",
@@ -292,7 +295,7 @@ def plots(rows, traces):
     )
     fig.tight_layout()
     for ext in ("png", "svg"):
-        fig.savefig(ROOT / f"report/figures/flatfeet_clearance_1.50mps.{ext}", dpi=160)
+        fig.savefig(REPORTS / f"report/figures/flatfeet_clearance_1.50mps.{ext}", dpi=160)
     plt.close(fig)
     fig, axs = plt.subplots(2, 3, figsize=(13, 7), sharey=True)
     for j, label in enumerate(("best", "final")):
@@ -334,7 +337,7 @@ def plots(rows, traces):
     )
     fig.tight_layout()
     for ext in ("png", "svg"):
-        fig.savefig(ROOT / f"report/figures/flatfeet_swing_clearance.{ext}", dpi=160)
+        fig.savefig(REPORTS / f"report/figures/flatfeet_swing_clearance.{ext}", dpi=160)
     plt.close(fig)
     fig, axs = plt.subplots(2, 3, figsize=(14, 7), sharex=True)
     for j, label in enumerate(("best", "final")):
@@ -370,7 +373,7 @@ def plots(rows, traces):
     fig.tight_layout()
     for ext in ("png", "svg"):
         fig.savefig(
-            ROOT / f"report/figures/flatfeet_swing_clearance_trace.{ext}", dpi=160
+            REPORTS / f"report/figures/flatfeet_swing_clearance_trace.{ext}", dpi=160
         )
     plt.close(fig)
 

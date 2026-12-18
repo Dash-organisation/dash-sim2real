@@ -320,7 +320,7 @@ def main():
     p.add_argument("--run", type=Path)
     p.add_argument("--trace", type=Path, required=True)
     p.add_argument("--render", action="store_true")
-    p.add_argument("--out", type=Path, default=ROOT / "report/videos")
+    p.add_argument("--out", type=Path, help="Video folder; default report/videos in dash-reports")
     p.add_argument(
         "--checkpoints",
         nargs="+",
@@ -345,6 +345,10 @@ def main():
     p.add_argument("--backend-label", default="MJX replay")
     a = p.parse_args()
     if a.render:
+        if a.out is None:
+            from reports_dir import reports_dir  # only needed here: recording runs on the cluster
+
+            a.out = reports_dir() / "report/videos"
         render(a)
     elif a.run is None:
         p.error("--run is required for recording")

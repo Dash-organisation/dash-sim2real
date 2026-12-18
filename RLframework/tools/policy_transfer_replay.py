@@ -9,6 +9,7 @@ import mujoco
 import numpy as np
 
 from play_joystick import Sim
+from reports_dir import reports_dir
 
 ROOT = Path(__file__).resolve().parents[2]
 BUNDLE = ROOT / "controller/deploy/bundles/dash_joy3_lr_s2_180M.npz"
@@ -16,7 +17,7 @@ MODELS = {
     "original": ROOT / "RLframework/model/dash01_free.xml",
     "cad_v2": ROOT / "RLframework/model/dash01_cad_v2_free.xml",
 }
-OUT = ROOT / "report/data/policy-transfer01"
+OUT = reports_dir() / "report/data/policy-transfer01"
 
 
 def sha(path):
@@ -194,7 +195,7 @@ def render():
     from PIL import Image, ImageDraw, ImageFont
 
     meta = json.loads((OUT / "results.json").read_text())
-    video_dir = ROOT / "report/videos"
+    video_dir = reports_dir() / "report/videos"
     video_dir.mkdir(exist_ok=True)
     font = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 20)
     small = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 17)
