@@ -2,7 +2,7 @@
 
 > **Skeleton, to be filled in with Léo-Paul.** Results come from `docs/rl/PROJECT_CONTEXT.md` (updated 2026-11-23). They are **simulation-only** results unless stated otherwise.
 
-Artifact rule (from `docs/experiments/README.md` in `dash-reports`): code and small metrics are versioned; raw traces and checkpoints stay on SCITAS (`/home/rizkalla/running_robot_experiments/`). Records (`docs/experiments/`), write-ups (`docs/report-archive/`), galleries (`report/`) and videos are in `dash-reports`.
+Artifact rule (from `docs/experiments/README.md` in `dash-reports`): code and small metrics are versioned; raw traces and intermediate checkpoints stay on SCITAS (`/home/rizkalla/running_robot_experiments/` for the series up to STAND-08). The best checkpoint of a new series goes in `checkpoints/`. Records (`docs/experiments/`), write-ups (`docs/report-archive/`), galleries (`report/`) and videos are in `dash-reports`.
 
 ## Overview
 
@@ -33,7 +33,7 @@ Artifact rule (from `docs/experiments/README.md` in `dash-reports`): code and sm
 
 **Current standing plant: `BalanceRL/model/stand_xshape_measured.xml`** (2026-11-30): the X-shape plant rebuilt with the torso CoM measured by plumb line (whole robot −8.7 / +1.8 mm vs the draft) and its stand pose / `nominal_cmd` recomputed. `stand_xshape.xml` (draft CoM) is kept unchanged because every STAND/QUIET record and checkpoint up to STAND-05 was trained on it. New training (STAND-06) and twin checks use the measured plant; no preset or checkpoint uses it yet. Build and validation: `docs/sim2real/DASH01_journal_2026-11-30.md` §5.14. Training changes: `docs/sim2real/DASH01_plan_config_entrainement_2026-11-30.md`.
 
-The STAND-03/04 and QUIET-01v2 `best.msgpack` checkpoints are in `checkpoints/standing0{3,4}/{v1,v2,xshape}/` and `checkpoints/quiet01v2/{v1,v2,xshape}/` (parents for a warm start).
+The STAND-03/04 and QUIET-01v2 `best.msgpack` checkpoints are in `checkpoints/standing0{3,4}/{v1,v2,xshape}/` and `checkpoints/quiet01v2/{v1,v2,xshape}/` (parents for a warm start). How to use them and how to add a series: [`docs/howto/continue_training.md`](../howto/continue_training.md).
 
 ## Entries
 
