@@ -22,7 +22,7 @@ SOURCE = (
 )
 BASE = ROOT / "RLframework/model/dash01_cad_v2_free.xml"
 OUT = BASE.with_name("dash01_cad_v2_homing.xml")
-AUDIT = ROOT / "report/data/homing01/audit.json"
+AUDIT = ROOT / "RLframework/model/data/homing01_audit.json"
 
 
 def build():
@@ -141,7 +141,7 @@ def build():
     )
     AUDIT.parent.mkdir(parents=True, exist_ok=True)
     AUDIT.write_text(json.dumps(audit, indent=2) + "\n")
-    np.savez_compressed(AUDIT.with_name("hold_trace.npz"), qpos=trace)
+    np.savez_compressed(AUDIT.with_name("homing01_hold_trace.npz"), qpos=trace)
     print(json.dumps(audit, indent=2))
 
 

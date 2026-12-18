@@ -4,13 +4,14 @@ import json
 from types import SimpleNamespace
 import numpy as np
 import mujoco
-from cpu_walk_preview import export, ROOT
+from cpu_walk_preview import export
 from play_joystick import Sim
+from reports_dir import reports_dir
 from walk01_diagnostics import ground_forces
 
 
 def main():
-    out = ROOT / "report/data/walk01-diagnostics"
+    out = reports_dir() / "report/data/walk01-diagnostics"
     out.mkdir(parents=True, exist_ok=True)
     for label in ["best", "final"]:
         bundle, cfg, export_meta = export(label)

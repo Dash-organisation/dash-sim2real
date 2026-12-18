@@ -6,6 +6,8 @@ import tarfile
 from datetime import date
 from pathlib import Path
 
+from reports_dir import reports_dir
+
 
 def main():
     ap=argparse.ArgumentParser()
@@ -18,7 +20,7 @@ def main():
     files=set(json.loads((root/'docs/stop01b-source-manifest.json').read_text())['files'])
     for pattern in ('RLframework/*.py','RLframework/tests/*.py','controller/deploy/*.py','RLframework/slurm/*stop*'):
         files.update(p.relative_to(root).as_posix() for p in root.glob(pattern) if p.is_file())
-    files.update('RLframework/tools/'+n for n in ('check_stop02.py','replay_stop_trace.py','trace_stop_mjx.py','package_stop02.py','stop_report.py'))
+    files.update('RLframework/tools/'+n for n in ('check_stop02.py','replay_stop_trace.py','trace_stop_mjx.py','package_stop02.py','reports_dir.py','stop_report.py'))
     files.update(['RLframework/results/stop01_replay/dash_stop01b_final.npz',
                   'docs/stop02-training-plan.md','docs/stop02-experiment-report.md'])
     if args.experiment == 'STOP-03':
@@ -30,7 +32,7 @@ def main():
     if args.experiment == 'STOP-06':
         files.update(['docs/stop06-experiment-report.md','RLframework/tools/stop05_assess.py',
                       'RLframework/tools/stop06_report.py'])
-    out=root/'docs/experiments'/args.snapshot
+    out=reports_dir()/'docs/experiments'/args.snapshot
     out.mkdir(parents=True,exist_ok=True)
     archive=out/'source.tar.gz'
     if archive.exists():

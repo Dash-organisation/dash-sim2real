@@ -8,9 +8,10 @@ import msgpack
 import mujoco
 import numpy as np
 from play_joystick import Sim
+from reports_dir import reports_dir
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "docs/experiments/walk01_20261019_v1"
+DATA = reports_dir() / "docs/experiments/walk01_20261019_v1"
 OUT = ROOT / "RLframework/results/walk01_replay"
 
 

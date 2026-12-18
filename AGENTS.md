@@ -9,6 +9,7 @@ Run `git config core.hooksPath`. If it does not print `tools/hooks`, the git hoo
 ## The essentials (full version in CLAUDE.md)
 
 - Work on one branch (`train/<topic>`, `hw/<topic>`, `exp/<topic>`), never directly on `main`. Commit messages: `area: what changes`, in English.
+- Reports, experiment records and heavy files go in `dash-reports`, not here.
 - Never commit files over 1 MiB, `runs/`, `results/` or `logs/`; do not bypass the pre-commit hook with `--no-verify`.
 - Never run anything that can move the robot's motors (`policy_cli.py pose|run`, `run_policy.py` without `--mock`, the web UI API, `deploy_to_pi.sh` without `--check`), and no `ssh` to the Pi unless the user asks.
 - Ask before `git push`; never force-push.

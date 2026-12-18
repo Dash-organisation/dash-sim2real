@@ -22,7 +22,7 @@ import make_plant as legacy
 import make_cad_v2_plant as v2
 
 OUT = Path(__file__).parent
-AUDIT = ROOT / "report/data/standing03"
+AUDIT = OUT / "data/standing03"
 DRAFT_MASSES = AUDIT / "mass-transfer-draft.json"
 
 
@@ -198,7 +198,7 @@ if __name__ == "__main__":
     parser.add_argument("models", nargs="*", choices=["v1", "v2", "xshape"], metavar="MODEL",
                         help="v1, v2 and/or xshape (default: all three)")
     parser.add_argument("--masses", type=Path, default=DRAFT_MASSES,
-                        help="X-shape mass file (default: report/data/standing03/mass-transfer-draft.json)")
+                        help="X-shape mass file (default: BalanceRL/model/data/standing03/mass-transfer-draft.json)")
     parser.add_argument("--suffix", default="", help="write stand_<model>_SUFFIX.xml / built-<model>_SUFFIX.json")
     args = parser.parse_args()
     models = args.models or ["v1", "v2", "xshape"]

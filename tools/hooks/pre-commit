@@ -1,6 +1,6 @@
 #!/bin/sh
 # Refuse staged files larger than 1 MiB, except deployed policies, warm-start checkpoints and the xshape meshes.
-# Heavy outputs (videos, progress logs, archives, traces) go to dash-reports: tools/sync_reports.sh
+# Heavy outputs (videos, progress logs, archives, traces) go to the dash-reports repo.
 # Bypass once, on purpose:  git commit --no-verify
 LIMIT=1048576
 big=$(git diff --cached --name-only --diff-filter=AM -z | xargs -0 -I{} sh -c '
@@ -13,6 +13,6 @@ big=$(git diff --cached --name-only --diff-filter=AM -z | xargs -0 -I{} sh -c '
 if [ -n "$big" ]; then
   echo "pre-commit: these staged files are larger than 1 MiB:" >&2
   echo "$big" >&2
-  echo "Heavy files belong in dash-reports (tools/sync_reports.sh). Unstage them with: git restore --staged <file>" >&2
+  echo "Heavy files belong in the dash-reports repo. Unstage them with: git restore --staged <file>" >&2
   exit 1
 fi

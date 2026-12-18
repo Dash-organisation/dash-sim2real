@@ -81,7 +81,7 @@ class WalkingRecipeTests(unittest.TestCase):
                 self.assertTrue(
                     m.jnt_range[j, 0] <= d.qpos[m.jnt_qposadr[j]] <= m.jnt_range[j, 1]
                 )
-        a = json.loads((ROOT / "report/data/homing01/audit.json").read_text())
+        a = json.loads((ROOT / "RLframework/model/data/homing01_audit.json").read_text())
         self.assertLess(a["max_body_position_fit_error_m"], 1e-5)
         self.assertLess(a["equilibrium"]["max_pose_adjustment_rad"], 0.001)
         self.assertTrue(a["hold"]["passed"])

@@ -46,20 +46,17 @@ Phase 1 of the migration: folders keep their names from the old repo, so the pat
 | `BalanceRL/` | standing training (STAND-03/04/05) and the three `stand_*.xml` plants |
 | `RLframework/` | locomotion training (STOP, GAIT, SPEED, WALK, CLEARANCE), without `results/` |
 | `checkpoints/` | STAND-03/04 and QUIET-01v2 `best.msgpack` files, parents for a warm start |
-| `report/` | Léo-Paul's report workspace: write-ups, HTML galleries, figures, small data (files < 1 MiB; videos and heavy data are in `dash-reports`) |
-| `tools/` | repo tooling: git hooks, `install-hooks.sh`, `sync_reports.sh` |
+| `tools/` | repo tooling: git hooks, `install-hooks.sh`; bench, twin and validation tools |
 | `docs/sim2real/` | journals, plans B and C, motor noise, analyses of runs 3 to 9 (in French, with English summaries) |
 | `docs/hardware/` | battery, power and charging: the drives accept 18–52 V, so charge the 13S pack to 50–51 V |
 | `docs/rl/` | `EXPERIMENTS.md` (catalogue of the series) and `PROJECT_CONTEXT.md` |
 | `docs/scitas/` | how to use the EPFL SCITAS cluster (Izar) to train: SSH, venv, Slurm jobs |
-| `docs/experiments/` | experiment records (files < 1 MB; the rest is in `dash-reports`) |
-| `archive/` | frozen copies, nothing active |
 
-Videos, heavy report data and raw robot logs are in [`dash-reports`](https://github.com/Dash-organisation/dash-reports). Theses and presentations are not published. CAD will go to `dash-cad`.
+Reports, galleries, experiment records, videos and raw robot logs are in [`dash-reports`](https://github.com/Dash-organisation/dash-reports). Clone it next to this repo: the tools that write reports expect `../dash-reports`, or the folder given by `DASH_REPORTS_DIR`. Theses and presentations are not published. The CAD is in [`dash-cad`](https://github.com/Dash-organisation/dash-cad).
 
 ## Working on this repo (training workflow)
 
-Everything is done in this one repo, on one branch. The other repos are only read.
+Code goes in this repo, on one branch. Records, figures and reports go in `dash-reports`.
 
 ```bash
 # once: clone, then the first-time setup at the top of this README
@@ -68,15 +65,16 @@ tools/install-hooks.sh
 
 # each topic
 git switch -c train/<topic>        # e.g. train/quiet02
-# ... train, evaluate, regenerate reports in report/ as before ...
+# ... train, evaluate ...
 git add -A && git commit -m "BalanceRL: ..."    # files > 1 MiB are refused, they stay untracked
 git push -u origin train/<topic>
 git pull origin main               # from time to time, to get the latest robot code
 ```
 
-- **What gets committed:** code, configs, tests, `docs/experiments/<series>/` records, the `docs/rl/EXPERIMENTS.md` entry, and `report/` write-ups, galleries and figures, as long as each file is under 1 MiB.
-- **What stays untracked:** videos, `progress.jsonl`, archives, traces, `runs/`, `results/`. To publish the heavy report files, someone runs `tools/sync_reports.sh --push` from time to time: it copies `report/`, `docs/experiments/` and `RLframework/results/` into a `dash-reports` clone next to this one (`../dash-reports`).
-- **Reading other repos:** clone `dash-reports` (videos, old reports, raw robot logs) or `dash-cad` next to this repo, and `git pull` there when needed. You never push to them.
+- **What gets committed:** code, configs, tests and the `docs/rl/EXPERIMENTS.md` entry, as long as each file is under 1 MiB.
+- **What stays untracked:** videos, `progress.jsonl`, archives, traces, `runs/`, `results/`.
+- **What goes in `dash-reports`:** the run records (`docs/experiments/<series>/`), write-ups, galleries, figures and videos. Commit them there, on a branch.
+- **Reading other repos:** clone `dash-reports` or `dash-cad` next to this repo, and `git pull` there when needed.
 - **Claude Code:** `CLAUDE.md` and `.claude/settings.json` are shared. Claude asks before any `git push`, `ssh`, `curl` or deployment, never force-pushes, and uses the graphify graph instead of reading whole files. Personal settings go in `.claude/settings.local.json` (ignored).
 
 ## 4. Quickstart in simulation (Mac)

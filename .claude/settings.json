@@ -30,8 +30,7 @@
       "Bash(./controller/deploy_to_pi.sh:*)",
       "Bash(controller/deploy_to_pi.sh:*)",
       "Bash(python3 tools/policy_cli.py:*)",
-      "Bash(python3 controller/tools/policy_cli.py:*)",
-      "Bash(tools/sync_reports.sh:*)"
+      "Bash(python3 controller/tools/policy_cli.py:*)"
     ],
     "deny": [
       "Bash(git push --force:*)",

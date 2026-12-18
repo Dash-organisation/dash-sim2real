@@ -16,7 +16,9 @@ $taskRemoteRoot = "/home/rizkalla/running_robot_experiments/$Snapshot"
 $taskArgs = @('-i', $taskKey, '-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes')
 & ssh @taskArgs $taskHostName "cd $taskRemoteRoot && /home/rizkalla/venvs/dash-v2/bin/python RLframework/tools/stop_report.py --run RLframework/runs/$Run; squeue -j $Job; sacct -j $Job --format=JobID,State,Elapsed,ExitCode; tail -25 $taskRemoteRoot/RLframework/logs/$LogPrefix-$Job.out"
 if ($LASTEXITCODE -ne 0) { throw 'Remote progress query failed.' }
-$taskDest = Join-Path $taskRoot "docs/experiments/$Snapshot"
+$taskReports = if ($env:DASH_REPORTS_DIR) { $env:DASH_REPORTS_DIR } else { Join-Path (Split-Path $taskRoot -Parent) 'dash-reports' }
+if (-not (Test-Path -LiteralPath $taskReports)) { throw "dash-reports not found at $taskReports. Clone it next to dash-sim2real or set DASH_REPORTS_DIR." }
+$taskDest = Join-Path $taskReports "docs/experiments/$Snapshot"
 New-Item -ItemType Directory -Force -Path $taskDest | Out-Null
 foreach ($taskFile in @('STOP_PROGRESS.md', 'warmstart.json', 'critic_prefit.json', 'imitation.json', 'stop_baseline.json', 'stop_evaluations.jsonl', 'best_stop_eval.json', 'progress.csv', 'eval.csv', 'resolved_config.json')) {
     # Missing files mean that this stage has not completed yet; preserve earlier downloads.

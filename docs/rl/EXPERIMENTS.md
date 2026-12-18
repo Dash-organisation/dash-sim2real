@@ -2,7 +2,7 @@
 
 > **Skeleton, to be filled in with Léo-Paul.** Results come from `docs/rl/PROJECT_CONTEXT.md` (updated 2026-11-23). They are **simulation-only** results unless stated otherwise.
 
-Artifact rule (from `docs/experiments/README.md`): code and small metrics are versioned; raw traces and checkpoints stay on SCITAS (`/home/rizkalla/running_robot_experiments/`). Write-ups and galleries are in `report/`; files over 1 MiB (videos, progress logs, traces) are in `dash-reports`.
+Artifact rule (from `docs/experiments/README.md` in `dash-reports`): code and small metrics are versioned; raw traces and checkpoints stay on SCITAS (`/home/rizkalla/running_robot_experiments/`). Records (`docs/experiments/`), write-ups (`docs/report-archive/`), galleries (`report/`) and videos are in `dash-reports`.
 
 ## Overview
 
@@ -33,7 +33,7 @@ Artifact rule (from `docs/experiments/README.md`): code and small metrics are ve
 
 **Current standing plant: `BalanceRL/model/stand_xshape_measured.xml`** (2026-11-30): the X-shape plant rebuilt with the torso CoM measured by plumb line (whole robot −8.7 / +1.8 mm vs the draft) and its stand pose / `nominal_cmd` recomputed. `stand_xshape.xml` (draft CoM) is kept unchanged because every STAND/QUIET record and checkpoint up to STAND-05 was trained on it. New training (STAND-06) and twin checks use the measured plant; no preset or checkpoint uses it yet. Build and validation: `docs/sim2real/DASH01_journal_2026-11-30.md` §5.14. Training changes: `docs/sim2real/DASH01_plan_config_entrainement_2026-11-30.md`.
 
-The STAND-03/04 and QUIET-01v2 `best.msgpack` checkpoints are in `checkpoints/standing0{3,4}/{v1,v2,xshape}/` and `checkpoints/quiet01v2/{v1,v2,xshape}/` (parents for a warm start). A frozen copy of the three plants is in `archive/models/standing/`.
+The STAND-03/04 and QUIET-01v2 `best.msgpack` checkpoints are in `checkpoints/standing0{3,4}/{v1,v2,xshape}/` and `checkpoints/quiet01v2/{v1,v2,xshape}/` (parents for a warm start).
 
 ## Entries
 
@@ -58,19 +58,19 @@ Template, one per series:
 Use the 6 December measured Home pose after validating the twin's segment
 angles and loaded joint deflection. Train with per-joint gain floors, wider
 handover conditions, and a quiet-standing checkpoint before light pushes.
-[Baseline replay and proposed changes](../experiments/stand08_20261207/STATUS.md)
+[Baseline replay and proposed changes](https://github.com/Dash-organisation/dash-reports/blob/main/docs/experiments/stand08_20261207/STATUS.md)
 
 The 50M-step follow-up uses 30-second training episodes and evaluates planted
 completion, tolerant quiet hold, and strict quiet hold on matched starts.
-[Planted-standing follow-up](../experiments/stand08_20261209_planted_hold/STATUS.md)
+[Planted-standing follow-up](https://github.com/Dash-organisation/dash-reports/blob/main/docs/experiments/stand08_20261209_planted_hold/STATUS.md)
 
 ### STAND-07
 
 Warm-start from the 44.2M STAND-06 checkpoint. Preserve the matched 30-second
 no-push completion rate while learning to regain the measured pose after
-random torso pushes. [First pilot](../experiments/stand07_20261202_v1/STATUS.md) ·
-[Conservative pilot](../experiments/stand07_20261202_v2/STATUS.md) ·
-[Handover randomization pilot](../experiments/stand07_20261202_v3/STATUS.md)
+random torso pushes. [First pilot](https://github.com/Dash-organisation/dash-reports/blob/main/docs/experiments/stand07_20261202_v1/STATUS.md) ·
+[Conservative pilot](https://github.com/Dash-organisation/dash-reports/blob/main/docs/experiments/stand07_20261202_v2/STATUS.md) ·
+[Handover randomization pilot](https://github.com/Dash-organisation/dash-reports/blob/main/docs/experiments/stand07_20261202_v3/STATUS.md)
 
 ### STAND-06
 
@@ -79,7 +79,7 @@ captured on DASH-01 on 30 November. The recorded joint angles on
 `stand_xshape_measured.xml` require −2.92° of torso pitch to level the soles on
 average, and leave the two soles pitched in opposite directions by 0.60° each.
 The simulation training target uses a loaded stance within 0.175° per motor
-of the measured positions. [Pose preflight and training record](../experiments/stand06_20261201_v1/STATUS.md)
+of the measured positions. [Pose preflight and training record](https://github.com/Dash-organisation/dash-reports/blob/main/docs/experiments/stand06_20261201_v1/STATUS.md)
 
 ### QUIET-PUSH-01
 _to be filled in_
