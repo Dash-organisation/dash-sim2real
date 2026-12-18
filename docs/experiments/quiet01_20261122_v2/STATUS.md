@@ -3,7 +3,7 @@
 Best-policy[video gallery](../../../report/quiet01v2-videos.html) prepared23November:
 20s quiet/disturbed-start comparisons, four fixed cases/model. SeparateCPU-MJX
 replay3264005 completesexit0, selected outcomes matcharchivedGPUverdicts.
-No newtraining. [Media provenance](../../../report/quiet01v2-media.md).
+No newtraining. [Media provenance](../../report-archive/quiet01v2-media.md).
 
 Checked23November2026. All preflight3263184 and training3263185 tasks completed,
 exit0. Each model reaches100,012,032 additional transitions, reason`step_limit`.
@@ -20,7 +20,7 @@ Quiet retention is the separate20s evaluation. Best return checkpoints occur at
 hardest8deg-requested bank remains imperfect. No non-finite logged learning loss,
 KL or reward diagnostics. No new jobs submitted in this check.
 
-[Results and learning curves](../../../report/quiet01-v2-results.md).
+[Results and learning curves](../../report-archive/quiet01-v2-results.md).
 Raw metrics, receipts, best/final checkpoints and scheduler accounting archived
 under `report/data/quiet01v2/results/`. Historical diagnostic3263170 also completed;
 its traces and plots are archived separately under`report/data/quiet01/hold-diagnostics/`.
@@ -49,5 +49,5 @@ Remote root: `/home/rizkalla/running_robot/experiments/quiet01_20261122_v2`.
 Run names: `quiet01v2_v1_s2`, `quiet01v2_v2_s2`, `quiet01v2_xshape_s2`.
 Original cancelled attempt and queued historical diagnostic3263170 are unchanged.
 
-[Report](../../../report/quiet01-v2-pose-tracking.md), [receipt](submission.json),
+[Report](../../report-archive/quiet01-v2-pose-tracking.md), [receipt](submission.json),
 [source manifest](source-manifest.json), [local validation](local-validation.json).

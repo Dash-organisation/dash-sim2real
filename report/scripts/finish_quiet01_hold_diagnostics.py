@@ -58,7 +58,7 @@ print(json.dumps(dict(ready=ready,accounting=account)))
                         assert member.isfile() or member.isdir()
                     tar.extractall(OUT,filter='data')
                 subprocess.run([sys.executable,str(ROOT/'report/scripts/analyze_quiet01_holds.py')],cwd=ROOT,check=True,timeout=120)
-                state('complete',accounting=d['accounting'],report='report/quiet01-hold-diagnosis.md')
+                state('complete',accounting=d['accounting'],report='docs/report-archive/quiet01-hold-diagnosis.md')
                 return
             failure=any(word in d['accounting'] for word in ('FAILED','TIMEOUT','CANCELLED','OUT_OF_MEMORY','NODE_FAIL'))
             if failure:

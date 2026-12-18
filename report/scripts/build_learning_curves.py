@@ -282,9 +282,9 @@ def write_report(runs, clearance, milestones):
         "Built from archived local metrics on 27 October 2026. No training or cluster monitoring was performed.", "",
         "The curves support allowing long training budgets for exploration and curriculum progression. "
         "They do **not** establish that 200M steps is optimal, or that these policies have fully converged.", "",
-        "![Learning curves overview](figures/learning_curves_overview.png)", "",
-        "[Slide-ready PNG](figures/learning_curves_overview.png) · [Vector PDF](figures/learning_curves_overview.pdf) · "
-        "[Editable SVG](figures/learning_curves_overview.svg)", "",
+        "![Learning curves overview](../../report/figures/learning_curves_overview.png)", "",
+        "[Slide-ready PNG](../../report/figures/learning_curves_overview.png) · [Vector PDF](../../report/figures/learning_curves_overview.pdf) · "
+        "[Editable SVG](../../report/figures/learning_curves_overview.svg)", "",
         "## Evidence for the budgets", "",
         "| Run | Total transitions | First evaluated checkpoint with zero physical falls | Selected saved keeper | Keeper error |",
         "|---|---:|---:|---:|---:|",
@@ -316,7 +316,7 @@ def write_report(runs, clearance, milestones):
               "checkpoint without physical falls within each budget; this diagnostic is not the actual keeper rule "
               "(which also uses heading and other criteria).", "",
               "## Why the curriculum needs time", "",
-              "![Curriculum progression](figures/learning_curves_curriculum.png)", "",
+              "![Curriculum progression](../../report/figures/learning_curves_curriculum.png)", "",
               "Both fresh runs reached a shaping scale of at least 0.99 at 84.75M and an efficiency scale "
               "of at least 0.5 at 120.05M. The upper command bound reached 99% of its 2.5 m/s maximum "
               "only at 189.63M in WALK-01 and 182.22M in flat-feet. "
@@ -340,9 +340,9 @@ def write_report(runs, clearance, milestones):
               "The first CLEARANCE-02 attempt performed no main training, so it has no learning curve to include.", "",
               "## Detailed learning curves", ""]
     for r in runs:
-        lines += [f'### {r["label"]}', "", f'![{r["label"]}](figures/learning_curves_{r["key"]}.png)', "",
-                  f'[PNG](figures/learning_curves_{r["key"]}.png) · [PDF](figures/learning_curves_{r["key"]}.pdf) · '
-                  f'[SVG](figures/learning_curves_{r["key"]}.svg)', ""]
+        lines += [f'### {r["label"]}', "", f'![{r["label"]}](../../report/figures/learning_curves_{r["key"]}.png)', "",
+                  f'[PNG](../../report/figures/learning_curves_{r["key"]}.png) · [PDF](../../report/figures/learning_curves_{r["key"]}.pdf) · '
+                  f'[SVG](../../report/figures/learning_curves_{r["key"]}.svg)', ""]
     lines += ["## What a step means", "",
               "One step is one control transition for one simulated robot at **100 Hz** (10 ms). "
               "There are **512 parallel environments**, each collecting 36 control ticks per rollout: "
@@ -381,14 +381,14 @@ def write_report(runs, clearance, milestones):
               "justify the experimental budgets; they do not prove full convergence or that more training is always better.", "",
               "## Reproduce and trace the data", "",
               "```powershell", ".venv/Scripts/python report/scripts/build_learning_curves.py", "```", "",
-              "[Summary and input SHA-256 hashes](data/learning-curves/summary.json) · "
-              "[Budget milestones CSV](data/learning-curves/budget_milestones.csv) · "
-              "[Periodic evaluations CSV](data/learning-curves/periodic_evaluations.csv) · "
-              "[Clearance evaluations CSV](data/learning-curves/clearance_evaluations.csv)", "",
+              "[Summary and input SHA-256 hashes](../../report/data/learning-curves/summary.json) · "
+              "[Budget milestones CSV](../../report/data/learning-curves/budget_milestones.csv) · "
+              "[Periodic evaluations CSV](../../report/data/learning-curves/periodic_evaluations.csv) · "
+              "[Clearance evaluations CSV](../../report/data/learning-curves/clearance_evaluations.csv)", "",
               "Original per-run `progress.csv`, `eval.csv`, `resolved_config.json`, selected `best_eval.json` "
               "and `clearance_evaluations.jsonl` remain under `docs/experiments/`. "
               "Input hashes are verified unchanged after generation. Existing presentations are untouched.", ""]
-    (ROOT / "report/learning-curves.md").write_text("\n".join(lines), encoding="utf-8")
+    (ROOT / "docs/report-archive/learning-curves.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 if __name__ == "__main__":

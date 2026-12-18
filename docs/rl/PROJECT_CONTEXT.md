@@ -299,8 +299,8 @@ The supplied homing assembly has since been imported. The current training model
 is `RLframework/model/dash01_cad_v2_homing.xml`, keyframe `homing`, with a free
 base, articulated flat feet, toe/heel collision pads and four linkage constraints.
 A short nominal PD hold passed. This does not establish a trained startup skill
-or hardware homing procedure. See [CAD audit](report/cad-v2-import.md) and
-[homing audit](report/data/homing01/audit.json).
+or hardware homing procedure. See [CAD audit](../report-archive/cad-v2-import.md) and
+[homing audit](../../report/data/homing01/audit.json).
 
 ## What has been tried
 

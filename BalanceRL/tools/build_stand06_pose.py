@@ -1,5 +1,6 @@
-"""Build the measured forward stance and its quiet-pose reference for simulation."""
+"""Project measured stance angles onto a loaded simulation equilibrium."""
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -23,6 +24,7 @@ from tools.twin import pelvis_lut
 MODEL_DIR = ROOT / "BalanceRL" / "model"
 MODEL = "xshape_measured_fwd"
 MEASURED_DEG = (0., -5.70, 8.40, 0., 5.35, -8.55)
+HOME_DEC06_DEG = (0., -4.20, 8.00, 0., 4.00, -8.50)
 
 
 def simulation_xml(path):
@@ -41,12 +43,12 @@ def simulation_xml(path):
     return root
 
 
-def forward_stance(model, legs):
+def forward_stance(model, legs, measured_deg=MEASURED_DEG):
     data = mujoco.MjData(model)
     mujoco.mj_resetDataKeyframe(model, data, model.key("stand").id)
     data.qpos[[0, 1, 3, 4, 5]] = 0.
     motors, _ = pelvis_lut.actuated(model)
-    data.qpos[motors] = np.deg2rad(MEASURED_DEG)
+    data.qpos[motors] = np.deg2rad(measured_deg)
     for leg in legs.values():
         closed, gap, _ = pelvis_lut.solve_leg(model, data, leg, pelvis_lut.PASSIVE)
         if not closed or pelvis_lut.out_of_range(leg, data):
@@ -79,10 +81,19 @@ def forward_stance(model, legs):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--home-dec06", action="store_true",
+                        help="project the 6 December P5 Home measurement onto the rigid twin")
+    home_dec06 = parser.parse_args().home_dec06
+    name = "xshape_measured_home_dec06" if home_dec06 else MODEL
+    measured_deg = HOME_DEC06_DEG if home_dec06 else MEASURED_DEG
+    source = ("6 December P5 measured angles projected onto the rigid twin" if home_dec06 else
+              "30 November measured angles projected onto loaded contacts")
+    pitch_window = 4. if home_dec06 else 2.
     root = simulation_xml(MODEL_DIR / "stand_xshape_measured.xml")
     model = mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
     legs = {side: pelvis_lut.Leg(model, side) for side in "LR"}
-    qpos, command, torque, audit = forward_stance(model, legs)
+    qpos, command, torque, audit = forward_stance(model, legs, measured_deg)
     motors, _ = pelvis_lut.actuated(model)
     for path, values in (
         ("custom/numeric[@name='nominal_ctrl']", qpos[motors]),
@@ -91,10 +102,10 @@ def main():
     ):
         attribute = "qpos" if path.startswith("keyframe") else "data"
         root.find(path).set(attribute, " ".join(format(value, ".15g") for value in values))
-    root.set("model", "standing_compare_" + MODEL)
+    root.set("model", "standing_compare_" + name)
     ET.indent(root, space="  ")
     xml = (ET.tostring(root, encoding="unicode") + "\n").encode("utf-8")
-    (MODEL_DIR / f"stand_{MODEL}.xml").write_bytes(xml)
+    (MODEL_DIR / f"stand_{name}.xml").write_bytes(xml)
 
     data = mujoco.MjData(model)
     data.qpos[:] = qpos
@@ -104,15 +115,15 @@ def main():
                            heel_gids=[leg.heel for leg in legs.values()])
     target = features(qpos[motors], data.xmat[body].reshape(3, 3), data.xpos[body],
                       sole_centers(data, pads))
-    record = dict(model=MODEL, source="30 November measured angles projected onto loaded contacts",
-                  model_sha256=hashlib.sha256(xml).hexdigest(), measured_deg=MEASURED_DEG,
+    record = dict(model=name, source=source,
+                  model_sha256=hashlib.sha256(xml).hexdigest(), measured_deg=measured_deg,
                   projected_deg=np.rad2deg(qpos[motors]).tolist(), torso_pitch_deg=np.rad2deg(qpos[4]),
                   nominal_command_rad=command.tolist(), holding_torque_nm=torque.tolist(),
-                  equilibrium=audit, reset_window=dict(pelvis_x_m=.02, pitch_deg=2.),
+                  equilibrium=audit, reset_window=dict(pelvis_x_m=.02, pitch_deg=pitch_window),
                   features={key: np.asarray(value).tolist() for key, value in target.items()},
                   reference_qpos_for_visualization_only=qpos.tolist())
     reference = json.dumps(record, indent=2) + "\n"
-    (MODEL_DIR / f"quiet_{MODEL}.json").write_bytes(reference.encode("utf-8"))
+    (MODEL_DIR / f"quiet_{name}.json").write_bytes(reference.encode("utf-8"))
     print(reference)
 
 
