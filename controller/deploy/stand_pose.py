@@ -33,7 +33,7 @@ STAND_POSE_DEG = {"left.abd": -25.0, "left.cam": 55.47, "left.thigh": 17.11,
 # It is the equilibrium found by hand on the robot on 2026-12-06 with the pelvis slider, in the
 # frame of the zero reference captured that day (protractor on the jig, restored by Set ref at every
 # power-up): the robot stood still, stable in both SET_POS and MIT hold (kp 300 / kd 1, drive
-# units). Capture docs/sim2real/Logs/DASH01_bassin_2026-12-06/pelvis_20260823_090340_+70mm.json
+# units). Capture docs/sim2real/logs/2026-12-06_pelvis/pelvis_20260823_090340_+70mm.json
 # (Pi clock, no NTP). The values are the pelvis table's +70 mm entry (data/pelvis_lut.json), the
 # TARGETS that were sent, rounded to 0.01 deg; measured under MIT: cam 51.27 / 51.25, thigh
 # 9.11 / 8.34 (left / right), torso pitch +1.1 deg, roll -1.5 deg.

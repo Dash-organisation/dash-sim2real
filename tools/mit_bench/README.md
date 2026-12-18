@@ -1,7 +1,7 @@
 # tools/mit_bench — banc « came libre » : l'oscillation MIT des AKE90-8
 
-Plan : [`docs/sim2real/DASH01_plan_banc_came_2026-11-25.md`](../../docs/sim2real/DASH01_plan_banc_came_2026-11-25.md)
-(hypothèses H1–H4 au §2, lecture des résultats au §6).
+Résultats du banc : [journal du 25/11](../../docs/sim2real/journal/2026-11-25_journal.md). Lecture des
+résultats : dernière section de ce fichier.
 
 > **English summary.** `controller/tools/mit_bench.py` runs on the Pi, on one drive (left cam, can1
 > id 105, unlinked from the leg): SET_CURRENT 0, SET_POS, MIT at a ladder of kp/kd, MIT as a damper,
@@ -140,7 +140,7 @@ enfoncement de la butée par palier pour `--proof`), `stability_map.png`, `extin
 
 ## Déroulé opérateur
 
-1. **Montage** (plan §3). Came gauche dévissée de la liaison (vissée sur le moteur, libre). Robot sur
+1. **Montage** (journal du 25/11). Came gauche dévissée de la liaison (vissée sur le moteur, libre). Robot sur
    son support ou suspendu. Batterie 50–51 V, chargeur débranché, E-STOP à portée. Téléphone à 20 cm
    de la came, toujours au même endroit.
 2. **Interface web : LIMP.** Puis arrêter le daemon, en ssh sur le Pi. C'est `runningrobot-webui`
@@ -174,12 +174,12 @@ enfoncement de la butée par palier pour `--proof`), `stability_map.png`, `extin
    démarrer s'il voit un autre programme commander le bus, si l'id 105 ne répond pas, si le drive
    est en erreur ou à ≥ 60 °C. Pour rejouer : `--steps A2d,A3` (un id ou un préfixe).
    Sortie : `mit_bench_105_<date>.npz` dans le dossier courant (ou `--out`).
-6. **Rapatrier** le `.npz` et l'audio dans `docs/sim2real/Logs/DASH01_banc_came_<date>/` (fichiers
+6. **Rapatrier** le `.npz` et l'audio dans `docs/sim2real/logs/<date>_cam-bench/` (fichiers
    > 1 MiB → `dash-reports`, voir `CLAUDE.md`) :
    ```bash
-   scp nemo@192.168.4.1:running_robot/robot/mit_bench_105_*.npz docs/sim2real/Logs/DASH01_banc_came_<date>/
-   python tools/mit_bench/analyze.py docs/sim2real/Logs/DASH01_banc_came_<date>/mit_bench_105_<ts>.npz \
-       --audio <audio>.m4a --out docs/sim2real/Logs/DASH01_banc_came_<date>/analyse
+   scp nemo@192.168.4.1:running_robot/robot/mit_bench_105_*.npz docs/sim2real/logs/<date>_cam-bench/
+   python tools/mit_bench/analyze.py docs/sim2real/logs/<date>_cam-bench/mit_bench_105_<ts>.npz \
+       --audio <audio>.m4a --out docs/sim2real/logs/<date>_cam-bench/analyse
    ```
    Si le tapotement est mal repéré dans l'audio, `summary.md` liste les candidats : relancer avec
    `--sync-audio-t <t>` (et `--sync-data-t <t>` si besoin).
@@ -193,3 +193,17 @@ enfoncement de la butée par palier pour `--proof`), `stability_map.png`, `extin
 
 **À renvoyer** : `summary.md`, les figures, l'audio, et tes remarques (ce que tu as entendu, à quelle
 étape).
+
+## Lecture des résultats
+
+Les hypothèses H1 à H4 et ce que chacune prédit sont dans le
+[journal du 25/11](../../docs/sim2real/journal/2026-11-25_journal.md), §4.1.
+
+| Résultat | Conclusion | Suite |
+|---|---|---|
+| A2a (kp = kd = 0) oscille | H1 : le mode MIT oscille sans loi ni courant | dossier pour CubeMars ; pas de réglage possible chez nous |
+| A2a calme, A2b–A2g oscillent sans appui | H1 ou H2 : la loi MIT déclenche, même sans charge | phase B (MIT vs `SET_CURRENT`) |
+| Rien sans appui, oscillation avec appui, seuil en Iq net | H4 (saturation) ou H2 à fort courant | phase B ; relever Duty/Vq dans l'outil CubeMars au seuil |
+| Aucune oscillation en came libre, même en appui | **H3** : la mécanique de la jambe est nécessaire | remonter la liaison, refaire le banc pièce par pièce |
+| Fréquences en came libre ≠ 734 Hz / 7 kHz du 25/11 | la fréquence dépend de la mécanique (H3 participe) | comparer au même enregistrement avec jambe montée |
+| A1, A4b (servo) calmes et A3/A4a (MIT) oscillent | confirme : propre au chemin MIT | |

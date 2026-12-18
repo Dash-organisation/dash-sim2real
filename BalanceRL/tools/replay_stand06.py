@@ -25,6 +25,7 @@ from quiet_reset import ACT_NAMES
 from standing_math import contacts
 from tools.twin import pelvis_lut
 
+# Path at LOG_REVISION; the folder is docs/sim2real/logs/2026-12-06_runs since 2026-12-18.
 LOG_DIR = "docs/sim2real/Logs/DASH01_runs_2026-12-06"
 HARDWARE_RUNS = {"R1": "093235", "R3": "095216", "R4": "095640", "R5": "095810", "R6": "100101"}
 LOG_REVISION = "a6b6e11862029ddd0f978d1d3fec240fa6263c94"

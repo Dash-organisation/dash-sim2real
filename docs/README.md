@@ -1,0 +1,13 @@
+# Documentation of dash-sim2real
+
+| Folder or file | Content |
+| --- | --- |
+| [`howto/continue_training.md`](howto/continue_training.md) | How to continue the training work: setup, one training series, where each file goes |
+| [`howto/retest_cubemars.md`](howto/retest_cubemars.md) | How to test the motor drives again after a change of settings (in French) |
+| [`sim2real/README.md`](sim2real/README.md) | State of the robot tests, open gaps with the simulation, dated journals and analyses |
+| [`rl/EXPERIMENTS.md`](rl/EXPERIMENTS.md) | List of the training series and their results |
+| [`rl/PROJECT_CONTEXT.md`](rl/PROJECT_CONTEXT.md) | Léo-Paul's notes on the training work, up to 23 November 2026 |
+| [`scitas/README.md`](scitas/README.md) | How to use the EPFL cluster |
+| [`hardware/README.md`](hardware/README.md) | Motors, drives and their settings |
+
+The robot code is described in [`controller/README.md`](../controller/README.md).

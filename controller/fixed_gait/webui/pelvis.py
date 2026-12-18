@@ -1,4 +1,4 @@
-"""The pelvis fore-aft table for MANUAL's pelvis slider (plan DASH01_plan_curseur_bassin_2026-11-30).
+"""The pelvis fore-aft table for MANUAL's pelvis slider (plan in tag pre-cleanup-2026-12-18).
 
 The table is built offline on the MuJoCo standing plant by tools/twin/pelvis_lut.py (closed-chain
 IK: soles parallel to the torso, sole mid-point slid under the pelvis) and shipped as

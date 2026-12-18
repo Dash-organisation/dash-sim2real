@@ -2,7 +2,7 @@
 
 How DASH-01 is powered, what voltage the motor drives accept, and how to charge the pack safely.
 Written on 2026-11-24, after the power cut of the Kd test
-([`../sim2real/DASH01_journal_2026-11-24.md`](../sim2real/DASH01_journal_2026-11-24.md), §4.1).
+([`../sim2real/journal/2026-11-24_journal.md`](../sim2real/journal/2026-11-24_journal.md), §4.1).
 
 ## TL;DR
 
@@ -51,7 +51,7 @@ robot.
 - **To confirm on our boards**: these are the generic AK driver specs. The CubeMars tool's
   "System Settings" page shows the voltage limits actually configured on each drive. Record them
   in the table of
-  [`../sim2real/DASH01_tuto_retest_CubeMars.md`](../sim2real/DASH01_tuto_retest_CubeMars.md) §1.
+  [`../howto/retest_cubemars.md`](../howto/retest_cubemars.md) §1.
 
 **Why keep a margin below 52 V.** When the motors brake, they push current back into the bus, and
 its voltage rises above the battery's for a moment. With the battery connected, the battery absorbs
@@ -109,4 +109,4 @@ one more reason never to set it above 52 V.
 - The DALY BMS protection thresholds (cell over-voltage and under-voltage, over-current).
 - Whether the robot was charging during run A on 2026-11-24.
 - The power and connectors of the left-leg drives 104 and 106, which went silent together for
-  120 ms on 2026-11-20 (`../sim2real/DASH01_journal_2026-11-20.md` §3.10).
+  120 ms on 2026-11-20 (`../sim2real/journal/2026-11-20_journal.md` §3.10).

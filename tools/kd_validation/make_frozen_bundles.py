@@ -165,7 +165,7 @@ def main():
         meta["run"] = "{}_{}".format(PREFIX, name)
         meta["frozen_step"] = {
             "what": "constant action: act_w = 0, act_b = action. NOT a balance controller -- no "
-                    "feedback at all. Kd validation test, docs/sim2real/DASH01_plan_test_Kd_2026-11-24.md",
+                    "feedback at all. Kd validation test, docs/sim2real/analysis/2026-11-24_analysis_kd-test.md",
             "source_bundle": step["bundle"], "source_run": step.get("run"),
             "frame": a.frame, "picked_t_s": step["picked_t_s"], "variant": name,
             "leg_kd": kd_leg, "leg_kp_scale": kp_scale, "abduction": a.abduction,

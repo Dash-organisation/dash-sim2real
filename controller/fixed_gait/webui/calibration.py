@@ -1,7 +1,7 @@
 """Session calibration: per-motor encoder offset + sign, and the normalized<->raw conversion.
 
 After a 48 V power cycle the drives' raw angle is NOT random but it is not trustworthy either:
-measured on 2026-12-02 (docs/sim2real/DASH01_journal_2026-12-02.md, section 8), an AKE90-8 (cam,
+measured on 2026-12-02 (docs/sim2real/journal/2026-12-02_journal.md, section 8), an AKE90-8 (cam,
 thigh) comes back exact MODULO 45 deg (one rotor turn) and may have lost a whole number of 45 deg
 sectors. A raw value recorded before the power cycle therefore cannot be used as is. Two ways back:
 the full wizard below, or "Set ref" (bootref.py), which finds the lost sectors with the robot on a

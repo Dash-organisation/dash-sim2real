@@ -12,12 +12,12 @@ Run `git config core.hooksPath`. If it does not print `tools/hooks`, the git hoo
 - `BalanceRL/` (standing: STAND, QUIET) and `RLframework/` (locomotion) — training. Owner: Léo-Paul.
   The current standing plant is `BalanceRL/model/stand_xshape_measured.xml` (measured CoM, 2026-11-30); `stand_xshape.xml` is the draft-CoM plant kept for the past records. Use the measured one for new work.
 - `docs/rl/EXPERIMENTS.md` — one entry per series; `docs/rl/PROJECT_CONTEXT.md` — RL handoff notes.
-- `docs/sim2real/` — Tim's journals (French; English summaries in its README).
+- `docs/sim2real/` — robot tests: `README.md` (current state, open gaps E1–E10, index), `journal/`, `analysis/`, `logs/`, names starting with the date. French, with an English summary at the end of each document. All docs: `docs/README.md`.
 - `dash-01CAD/` — current robot model; `checkpoints/` — warm-start `best.msgpack` (and its `best.json`); `xshape_closed/` — meshes of the xshape standing plants.
 
 ## Workflow
 
-- **Training work (new series, continuing a run, export, records): read `docs/howto/continue_training.md` first and follow it.** It says which checkpoint can be a parent, which files go in which repo, and what a record contains. Continue in the existing repos; never create a new repo or a fork.
+- **Training work (new series, continuing a run, export, records): read `docs/howto/continue_training.md` first and follow it.** It says which checkpoint can be a parent, which files go in which repo, and what a record contains. Work for DASH-01, including a new behaviour such as running, stays in the existing repos. A new repo is only for another robot or a tool that is useful without DASH-01: ask the user first.
 - Work on one branch: `train/<topic>` (training), `hw/<topic>` (hardware), `exp/<topic>` (throwaway). Never commit to `main` directly.
 - Commit messages: `area: what changes` (e.g. `BalanceRL: add quiet-pose curriculum`).
 - **Files over 1 MiB never go in this repo** (pre-commit hook; only `controller/deploy/bundles/*.npz`, `checkpoints/**/best.msgpack` and `xshape_closed/meshes/*.stl` are allowed). Videos, `progress.jsonl`, archives and traces go in the `dash-reports` repo. Do not use `--no-verify` to get around it.
