@@ -30,12 +30,13 @@ STAND_POSE_DEG = {"left.abd": -25.0, "left.cam": 55.47, "left.thigh": 17.11,
 # around. NOT the model pose above: STAND_POSE_DEG stays the MJCF qpos0, the calibration's zero
 # pose and the deploy_map.json reference, and none of those may move.
 #
-# It is the equilibrium found by hand on the robot on 2026-11-30 with the pelvis slider, MIT hold
-# kp 300 / kd 1 (drive units) on all six motors: soles flat, torso level at the inclinometer, no
-# harness tension (journal 2026-11-30 §5.15-5.16, summary DASH01_bilan_2026-11-30.md §2, capture
-# docs/sim2real/Logs/DASH01_bassin_2026-11-30/pelvis_20260823_021359_+54mm.json). The values are
-# the TARGETS that were sent, rounded to 0.01 deg: under kp 300 the robot settled ~1 deg lower on
-# the cams (measured 49.77 / 49.95) and ~0.1 deg on the thighs. They sit 0.11 deg from the pelvis
-# table's +78 mm entry (data/pelvis_lut.json), i.e. the pelvis ~78 mm forward of STAND_POSE_DEG.
-HOME_POSE_DEG = {"left.abd": -25.0, "left.cam": 50.90, "left.thigh": 8.71,
-                 "right.abd": -25.0, "right.cam": 50.68, "right.thigh": 8.45}
+# It is the equilibrium found by hand on the robot on 2026-12-06 with the pelvis slider, in the
+# frame of the zero reference captured that day (protractor on the jig, restored by Set ref at every
+# power-up): the robot stood still, stable in both SET_POS and MIT hold (kp 300 / kd 1, drive
+# units). Capture docs/sim2real/Logs/DASH01_bassin_2026-12-06/pelvis_20260823_090340_+70mm.json
+# (Pi clock, no NTP). The values are the pelvis table's +70 mm entry (data/pelvis_lut.json), the
+# TARGETS that were sent, rounded to 0.01 deg; measured under MIT: cam 51.27 / 51.25, thigh
+# 9.11 / 8.34 (left / right), torso pitch +1.1 deg, roll -1.5 deg.
+# Previous Home (2026-11-30, the old hand-posed zero): cam 50.90 / 50.68, thigh 8.71 / 8.45, +78 mm.
+HOME_POSE_DEG = {"left.abd": -25.0, "left.cam": 51.47, "left.thigh": 9.55,
+                 "right.abd": -25.0, "right.cam": 51.25, "right.thigh": 9.28}

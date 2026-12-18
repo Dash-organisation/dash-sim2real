@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[2]
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--name',required=True)
-    ap.add_argument('--report',default='report/quiet01-v2-pose-tracking.md')
+    ap.add_argument('--report',default='docs/report-archive/quiet01-v2-pose-tracking.md')
     args=ap.parse_args()
     import re
     assert re.fullmatch(r'quiet01_\d{8}_v\d+',args.name), 'Invalid experiment directory'

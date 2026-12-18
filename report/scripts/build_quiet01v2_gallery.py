@@ -36,10 +36,10 @@ def main():
 <p>Angles label the requested reset noise before physical projection. Each is a different random pose and direction, not a scaled version of another panel. A nominally larger sample can be easier for the policy. Actual initial motor deviations are shown.</p>
 <p>The video PASS/FAIL label is the full 20-second retention outcome. A robot can complete its initial five-second hold and still fail if it drifts later; the table separates these two results. A terminated episode freezes its last valid pose with a label; no restart is spliced into the clip.</p>
 <p>Playback speed: <button onclick="speed(.5)">0.5x</button><button onclick="speed(1)">1x</button><button onclick="speed(2)">2x</button></p>
-<p><a href="quiet01-v2-results.md">Results and learning curves</a> · <a href="quiet01-v2-assessment.md">Assessment</a></p>'''+''.join(cards)+'''<script>function speed(rate){document.querySelectorAll('video').forEach(v=>v.playbackRate=rate)}</script></html>'''
+<p><a href="../docs/report-archive/quiet01-v2-results.md">Results and learning curves</a> · <a href="../docs/report-archive/quiet01-v2-assessment.md">Assessment</a></p>'''+''.join(cards)+'''<script>function speed(rate){document.querySelectorAll('video').forEach(v=>v.playbackRate=rate)}</script></html>'''
     (REPORT/'quiet01v2-videos.html').write_text(page,encoding='utf-8')
     media=['# QUIET-01 v2 best-policy videos','',
-        '[Open the video gallery](quiet01v2-videos.html).','',
+        '[Open the video gallery](../../report/quiet01v2-videos.html).','',
         'Requested23November2026. Each20s clip shows four fixed trials side by side:',
         'quiet0, moderate48, larger64, hard80. Trials are fixed before replay outcomes.',
         'Nominal requested initial noise0/3/5/8deg is projected onto physically valid poses;',
@@ -76,7 +76,7 @@ def main():
         'The two V1 starts are different joint patterns: initial motor RMS2.19/2.58deg;',
         'left-thigh offsets+2.94/-3.36deg respectively. Their noise-bank labels',
         'do not order the difficulty of these particular samples.','']
-    (REPORT/'quiet01v2-media.md').write_text('\n'.join(media),encoding='utf-8')
+    (ROOT/'docs/report-archive/quiet01v2-media.md').write_text('\n'.join(media),encoding='utf-8')
     print('Gallery updated',flush=True)
 
 

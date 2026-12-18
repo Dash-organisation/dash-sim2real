@@ -53,7 +53,7 @@ def test_snap_and_range():
 # ---------------------------------------------------------------- daemon (MockBus)
 def _at_model_stand(d, cal):
     """Guided move from Home's pose to the slider's 0 mm (the model standing pose), so the tests
-    below exercise the slider from 0 as it was built; Home's own +78 mm start has its own tests."""
+    below exercise the slider from 0 as it was built; Home's own +70 mm start has its own tests."""
     with d.lock:
         base = d._model_stand_targets()
     ok, why = d.manual_update(targets=base, override=True)
@@ -192,24 +192,24 @@ def test_current_and_stale_imu_freeze(robot, monkeypatch):
     assert "IMU" in _pel(d)["why"]
 
 
-def test_after_home_the_slider_picks_up_at_plus_78_mm(robot):
-    """Home stands the robot at HOME_POSE_DEG, ~+78 mm on the table: the state says so while the
+def test_after_home_the_slider_picks_up_at_plus_70_mm(robot):
+    """Home stands the robot at HOME_POSE_DEG, ~+70 mm on the table: the state says so while the
     slider is inactive (the UI puts the slider there), and the first request ramps from there."""
     d, cal, _b, _dir = robot
     d.sense = FakeIMU()
     _homed(d, cal)
     st = _pel(d)
-    assert not st["active"] and st["start_mm"] == 78.0
-    assert st["predicted"]["com_x_mm"] == d._pelvis_lut.predict(78.0)["com_x_mm"]
-    ok, why = d.pelvis_set(74)
+    assert not st["active"] and st["start_mm"] == 70.0
+    assert st["predicted"]["com_x_mm"] == d._pelvis_lut.predict(70.0)["com_x_mm"]
+    ok, why = d.pelvis_set(66)
     assert ok, why
     st = _pel(d)
-    assert st["active"] and st["req_mm"] == 74.0 and st["cur_mm"] > 74.0   # from 78, not from 0
-    assert _wait(lambda: _pel(d)["cur_mm"] == 74.0, 3.0)
+    assert st["active"] and st["req_mm"] == 66.0 and st["cur_mm"] > 66.0   # from 70, not from 0
+    assert _wait(lambda: _pel(d)["cur_mm"] == 66.0, 3.0)
     with d.lock:
         base = d._model_stand_targets()
         tg = dict(d._manual_targets)
-    off = d._pelvis_lut.offsets(74.0)
+    off = d._pelvis_lut.offsets(66.0)
     for n in paths.MOTOR_NAMES:
         assert tg[n] == pytest.approx(base[n] + off.get(n, 0.0), abs=1e-6), n
 

@@ -123,7 +123,7 @@ def main():
     save(fig,'standing04_convergence_comparison')
     (DATA/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
     notes=['# STAND-04 videos, convergence and push strengths', '',
-        '[Open the media gallery](standing04-videos.html). Figures are available as PNG/PDF/SVG.', '',
+        '[Open the media gallery](../../report/standing04-videos.html). Figures are available as PNG/PDF/SVG.', '',
         '| Model | Final training Δv | Force at 100 ms | Level at best checkpoint | Best additional step |',
         '|---|---:|---:|---:|---:|']
     notes += [f'| {NAMES[r["model"]]} | {r["final_push_level"]:.4f} m/s | {r["final_force_100ms_n"]:.2f} N | {r["best_checkpoint_training_level"]:.4f} m/s | {r["best_step"]/1e6:.2f}M |' for r in summary]
@@ -135,11 +135,11 @@ def main():
         if 'replay_passes' in r:
             notes += [f'Independent replay: {r["replay_passes"]}/80. Replay per-level rates: {r["replay_rates"]}. Archived rates: {r["best_rates"]}.', '']
             notes += [f'- {label}: {"PASS" if t["passed"] else "FAIL"}, {t["duration_s"]:.2f} s, {t["steps"]} landings.' for label,t in zip(['Quiet trial','Pushed trial'],r['video_trials'])]
-            notes += ['',f'[Video](videos/standing04_{m}_best.mp4) · [learning curves](figures/standing04_{m}_convergence.png).','']
+            notes += ['',f'[Video](../../report/videos/standing04_{m}_best.mp4) · [learning curves](../../report/figures/standing04_{m}_convergence.png).','']
         else:
-            notes += ['Recording/rendering pending. [Pipeline state](data/standing04/video-pipeline.json).','']
+            notes += ['Recording/rendering pending. [Pipeline state](../../report/data/standing04/video-pipeline.json).','']
     notes += ['## Evidence', '', 'Raw training/evaluation/probe logs, configs, best checkpoint weights, scheduler receipts, CSV tables and hashes are in `report/data/standing04/results/`. Replay job: 3248509; training array: 3247599. No new training submitted. Replay differences are retained rather than hidden. One seed per model; X-shape inertials remain provisional.']
-    (REPORT/'standing04-media.md').write_text('\n'.join(notes)+'\n',encoding='utf-8')
+    (ROOT/'docs/report-archive/standing04-media.md').write_text('\n'.join(notes)+'\n',encoding='utf-8')
     with (DATA/'push-strengths.csv').open('w',newline='') as f:
         fields=['model','final_push_level','final_stage','final_impulse_ns','final_force_100ms_n',
                 'best_checkpoint_training_level','best_checkpoint_stage','max_probed_level']
@@ -166,7 +166,7 @@ def main():
 <h1>STAND-04: recovery stepping</h1><p>All three runs completed 200,005,632 additional transitions. Videos use saved best checkpoints; the final policies are weaker. Scores use the new final-standing protocol, not STAND-03's earlier protocol. Full raw results and provenance are retained in the report folder.</p>
 <h2>Push strength at training end</h2><p><strong>Units are equivalent velocity impulse Δv = impulse / robot mass, not commanded walking speed.</strong> Final curriculum strength differs from the level at the earlier best checkpoint. Neither value is a demonstrated maximum recoverable push.</p>
 <table><tr><th>Model</th><th>Final training level</th><th>Impulse / force for 100 ms</th><th>Final variety stage</th><th>Level at saved best</th><th>Best full-variety test</th></tr>'''+table+'''</table><p>Forces are illustrative for a 100 ms pulse at the final upper level; actual pulse duration is randomized and training also samples easier pushes. Stages: 0 horizontal COM pulses; 1 random timing/duration; 2 adds elevation; 3 adds COM offsets. Fixed checkpoint tests always use stage 3, irrespective of the training stage reached.</p>
-<p><a href="standing04-progress.md">Experiment and metric definitions</a> · <a href="data/standing04/results/push-strengths.csv">Push-level CSV</a> · <a href="figures/standing04_convergence_comparison.pdf">Comparison PDF</a></p><img src="figures/standing04_convergence_comparison.png" alt="Comparison learning curves">'''+''.join(cards)
+<p><a href="../docs/report-archive/standing04-progress.md">Experiment and metric definitions</a> · <a href="data/standing04/results/push-strengths.csv">Push-level CSV</a> · <a href="figures/standing04_convergence_comparison.pdf">Comparison PDF</a></p><img src="figures/standing04_convergence_comparison.png" alt="Comparison learning curves">'''+''.join(cards)
     (REPORT/'standing04-videos.html').write_text(page,encoding='utf-8')
     complete=all((REPORT/f'videos/standing04_{m}_best.mp4').exists() and
                  (DATA/m/'video-provenance.json').exists() for m in MODELS)

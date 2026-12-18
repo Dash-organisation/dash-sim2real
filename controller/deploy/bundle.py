@@ -209,6 +209,10 @@ class Bundle:
                                      f"— the bundle and its meta disagree")
             if ad != 3 * nu:
                 raise ValueError(f"v3 bundle: action_dim {ad} is not 3 x {nu} joints")
+            for key in ("kp_lo", "kp_hi", "kd_lo", "kd_hi"):
+                gain = np.asarray(m["gains"][key], dtype=float)
+                if gain.shape not in ((), (nu,)) or not np.all(np.isfinite(gain) & (gain > 0)):
+                    raise ValueError(f"v3 bundle: {key} must be a positive finite scalar or have {nu} positive finite values")
             return
         if self.version == 2:
             if fd * hl + int(m["once_dim"]) != n_actor:

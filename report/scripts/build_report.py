@@ -24,6 +24,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
+ARCHIVE = REPO / 'docs/report-archive'
 FIG = ROOT / 'figures'
 DATA = ROOT / 'data'
 EXPERIMENTS = ['stop01_20261002_v2', 'stop02_20261006_v3', 'stop03_20261007_v1']
@@ -206,10 +207,8 @@ def main():
         for name in EXPERIMENTS:
             src=REPO/'docs/experiments'/name
             for path in sorted(src.iterdir()):
-                if path.suffix in ('.json','.jsonl','.csv','.md'):
+                if path.suffix in ('.json','.jsonl','.csv'):
                     copy(path.relative_to(REPO).as_posix(),f'data/{name}/{path.name}')
-        for name in ['stop-training-report.md','stop02-training-plan.md','stop02-experiment-report.md','stop03-experiment-report.md','stop04-experiment-report.md','stop05-experiment-report.md','stop06-experiment-report.md']:
-            copy('docs/'+name,'data/notes/'+name)
         for path in sorted((REPO/'RLframework/results/stop02_checks').glob('*.json')):
             copy(path.relative_to(REPO).as_posix(),'data/diagnostics/'+path.name)
         for name in ['env.py','config.py','gait.py','drive.py','networks.py','ppo.py','standing_imitation.py','stop_eval.py','stop02_metrics.py','stop_adapter.py']:
@@ -258,28 +257,27 @@ def main():
            'locally in this collection. Do not present earlier clips as STOP-03 evidence.','',
            '## Figures','']
     for name,(title,caption) in CAPTIONS.items():
-        guide += [f'### {title}','',caption,'',f'[PNG](figures/{name}.png) | [SVG](figures/{name}.svg) | [PDF](figures/{name}.pdf)','']
+        guide += [f'### {title}', '', caption, '',
+                  f'[PNG](../../report/figures/{name}.png) | [SVG](../../report/figures/{name}.svg) | [PDF](../../report/figures/{name}.pdf)', '']
     guide += ['## Videos','','Playback rate overlays, when present, refer to simulation time. File durations',
               'below are wall-clock video durations. Trial-selection information is limited to',
               'what existing records establish; historical clips are not new matched evaluations.','']
     for v in video_info:
-        guide += [f"### {v['title']}",'',v['caption'],'',f"[Play / copy video]({v['file']}) ({v['duration_s']:.1f} s, {v['fps']:g} fps).",
+        guide += [f"### {v['title']}",'',v['caption'],'',f"[Play / copy video](../../report/{v['file']}) ({v['duration_s']:.1f} s, {v['fps']:g} fps).",
                   f"Original: `{v['source']}`.",'']
-    guide += ['## Evidence and provenance','','`manifest.json` records hashes of copies and generated files. Metrics under',
-              '`data/` are copied from the downloaded experiment folders. Selected current',
-              'source files under `data/code/` document the architecture; original training',
-              'source manifests remain in each copied experiment directory. Historical notes',
-              'under `data/notes/` preserve their original relative links; use this report\'s',
-              'top-level documents and manifest to navigate the portable evidence.','',
+    guide += ['## Evidence and provenance', '',
+              'The [report manifest](../../report/manifest.json) records file hashes and input sources.',
+              'Metrics and code snapshots are in [`report/data/`](../../report/data/).',
+              'The [historical notes](data/notes/) record the original experiment decisions.', '',
               'Regenerate from the frozen local report inputs:','',
               '```powershell','.\\.venv\\Scripts\\python.exe report/scripts/build_report.py --frozen','```','']
-    (ROOT/'assets.md').write_text('\n'.join(guide),encoding='utf-8')
+    (ARCHIVE/'assets.md').write_text('\n'.join(guide),encoding='utf-8')
     esc=html.escape
     page=['<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
           '<title>DASH-01 stopping research</title><style>body{font:17px/1.6 system-ui,sans-serif;background:#edf2f6;color:#172c3b;margin:0}main{max-width:1080px;margin:auto;padding:36px 24px}h1{font-size:38px;line-height:1.15}h2{margin-top:44px}a{color:#12668c}figure,section{background:white;padding:24px;border-radius:12px;margin:24px 0}img,video{width:100%;height:auto}figcaption{color:#435765}nav a{display:inline-block;margin-right:18px}.badge{color:#126957;font-weight:700}small{color:#536677}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #ddd}</style><main>',
           '<p class="badge">DASH-01 / RESEARCH RECORD / 12 OCTOBER 2026</p><h1>Teaching a walking robot to stop</h1>',
           '<p>Imitation enabled sustained standing. Later reinforcement learning improved survival but reduced strict stillness. Stopping from motion remains to be validated.</p>',
-          '<nav><a href="README.md">Report index</a><a href="architecture.md">Architecture</a><a href="experiments.md">Experiment history</a><a href="evaluation.md">Measurement</a><a href="presentation.md">Presentation outline</a><a href="work-log.md">Work log</a><a href="assets.md">Asset guide</a></nav>',
+          '<nav><a href="README.md">Report index</a><a href="../docs/report-archive/architecture.md">Architecture</a><a href="../docs/report-archive/experiments.md">Experiment history</a><a href="../docs/report-archive/evaluation.md">Measurement</a><a href="../docs/report-archive/presentation.md">Presentation outline</a><a href="../docs/report-archive/work-log.md">Work log</a><a href="../docs/report-archive/assets.md">Asset guide</a></nav>',
           '<section><h2>Recorded STOP-03 outcome</h2><table><tr><th>Stage</th><th>Five-second holds</th><th>Survived 7 seconds</th></tr><tr><td>Source</td><td>0/32</td><td>0/32</td></tr><tr><td>After imitation</td><td>21/32</td><td>22/32</td></tr><tr><td>Best PPO, 524k</td><td>21/32</td><td>22/32</td></tr><tr><td>Final PPO, 2.03M</td><td>14/32</td><td>31/32</td></tr></table><p>All STOP-03 walking-retention checks passed. These are near-standing resets in nominal simulation, with one fixed evaluation seed.</p></section><h2>Figures for the report</h2>']
     for name,(title,caption) in CAPTIONS.items():
         page.append(f'<figure><h3>{esc(title)}</h3><img loading="lazy" src="figures/{name}.png" alt="{esc(title)}"><figcaption>{esc(caption)} <a href="figures/{name}.svg">SVG</a> · <a href="figures/{name}.pdf">PDF</a></figcaption></figure>')

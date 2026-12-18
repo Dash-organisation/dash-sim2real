@@ -158,7 +158,7 @@ class Plant:
             self.quiet_reference = reference['features']
             assert np.shape(self.quiet_reference['motor_q']) == (6,)
             assert np.shape(self.quiet_reference['soles_body']) == (2, 3)
-        if cfg.quiet_pose_tracking:
+        if cfg.quiet_pose_tracking or cfg.robust_pose_recovery:
             from quiet_reset import validate_bank
             arrays, reference_qpos, self.quiet_bank_meta = validate_bank(
                 resolve(cfg.quiet_pose_bank),resolve(cfg.model_path),resolve(cfg.quiet_reference_path))
@@ -166,6 +166,11 @@ class Plant:
             width = max(self.quiet_bank_counts)
             self.quiet_bank = np.stack([a[:,np.arange(width)%a.shape[1]] for a in arrays.values()])
             self.quiet_start_qpos = reference_qpos
+        if cfg.handover_bank:
+            from quiet_reset import load_handover_bank
+            self.handover_bank, self.handover_counts = load_handover_bank(
+                resolve(cfg.handover_bank), resolve(cfg.model_path), resolve(cfg.quiet_reference_path),
+                cfg, self.nq, self.nv)
 
     def actuator_names(self):
         return list(ACT_NAMES)
@@ -236,7 +241,7 @@ def _rodrigues(axis, th):
     return jnp.eye(3) + jnp.sin(th) * K + (1.0 - jnp.cos(th)) * (K @ K)
 
 
-def draw_plant(key, cfg, plant: Plant, dr_scale, ov: Override = None) -> PlantDraw:
+def draw_plant(key, cfg, plant: Plant, dr_scale, ov: Override = None, *, noise_stage=0.) -> PlantDraw:
     """One episode's plant. dr_scale narrows every range, the CoM shift included (0 = nominal
     plant; the white sensor noise is not scaled)."""
     ov = ov if ov is not None else Override()
@@ -296,6 +301,8 @@ def draw_plant(key, cfg, plant: Plant, dr_scale, ov: Override = None) -> PlantDr
     site_pos = jnp.asarray(plant.n_site_pos) + jnp.where(jnp.asarray(plant.loop_site_mask)[:, None], js, 0.0)
     # ---- actuation delay: always the full range (measured harmless, and the robot has it)
     dlo, dhi = cfg.drive_delay_range_ms
+    if cfg.robust_pose_recovery:
+        dhi = dhi + jnp.where(noise_stage >= 2., 4., 0.)
     nom = cfg.drive_delay_ms
     delay = jax.random.uniform(ks[12], (), minval=nom + (dlo - nom) * on, maxval=nom + (dhi - nom) * on)
     delay = _ov(ov.delay_ms, delay)
@@ -303,7 +310,10 @@ def draw_plant(key, cfg, plant: Plant, dr_scale, ov: Override = None) -> PlantDr
     noise_on = 1.0 if cfg.obs_noise_enable else 0.0
     if cfg.standing_compare:
         noise_on *= dr_scale
-    joint_zero = (s * jnp.deg2rad(cfg.dr_joint_zero_deg)
+    zero_width = cfg.dr_joint_zero_deg
+    if cfg.robust_pose_recovery:
+        zero_width = zero_width + jnp.where(noise_stage >= 1., .3, 0.)
+    joint_zero = (s * jnp.deg2rad(zero_width)
                   * jax.random.uniform(ks[13], (6,), minval=-1.0, maxval=1.0)) * noise_on
     vel_bias = jax.random.normal(ks[14], (6,)) * 0.05 * noise_on
     trq_bias = jax.random.normal(ks[15], (6,)) * 1.0 * noise_on

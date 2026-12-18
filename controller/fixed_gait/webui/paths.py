@@ -4,6 +4,7 @@ Importing this module makes the flat fixed_gait/ scripts importable (a sys.path 
 and guarantees the runtime data directories exist. Every webui module
 imports paths FIRST, before any fixed_gait import.
 """
+import json
 import os
 import sys
 
@@ -33,6 +34,9 @@ IDENT_DIR = os.path.join(DATA, "identification")       # estimator outputs (iden
 POLICY_DIR = os.path.join(DATA, "policies")            # exported policy bundles (.npz, see deploy/bundle.py)
 POLICYRUN_DIR = os.path.join(DATA, "policyruns")       # run_policy.py logs (also its --out default)
 CALIB_FILE = os.path.join(DATA, "session_calibration.json")
+# "Set ref" (bootref.py): the jig reference, and the dated copies of the previous ones
+BOOT_REF_FILE = os.path.join(DATA, "boot_reference.json")
+BOOT_REF_ARCHIVE_DIR = os.path.join(DATA, "boot_reference")
 # the daemon's continuity heartbeat: the live raw pose, rewritten while it runs, so a
 # restart can tell "the origin moved while we were down" from "the robot is not standing
 # in its zero pose" (calibration.PoseAnchor).
@@ -54,7 +58,7 @@ MESH_DIR = next((d for d in _MESH_CANDIDATES if os.path.isdir(d)), _MESH_CANDIDA
 MESH_SCALE = 0.001                      # STLs are in mm; the model scales them by 0.001
 
 for d in (DATA, TRAJ_DIR, WORKSPACE_DIR, MEASURE_DIR, IDENT_DIR, BLACKBOX_DIR,
-          THERMAL_DIR, POLICY_DIR, POLICYRUN_DIR):
+          THERMAL_DIR, POLICY_DIR, POLICYRUN_DIR, BOOT_REF_ARCHIVE_DIR):
     os.makedirs(d, exist_ok=True)
 
 # ---- global motor naming / ordering (matches telemetry columns everywhere) ----
@@ -116,3 +120,29 @@ def motor_index(name):
 def split_name(name):
     side, role = name.split(".")
     return side, role
+
+
+def write_json_durable(path, obj, indent=2):
+    """Write `obj` as JSON so that a power cut leaves the old file or the new one, never an empty one.
+
+    Writes a temporary file, forces it onto the SD card (fsync), swaps it in (os.replace), then
+    forces the directory entry too. Without the fsync, Linux keeps the data in memory for a few
+    seconds: on 2026-12-06 a pelvis capture survived as a 0-byte file although the UI had said
+    "captured". Costs a few to tens of ms on the Pi's SD card: never call it from the control loop.
+    """
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, indent=indent)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+    try:
+        fd = os.open(os.path.dirname(os.path.abspath(path)), os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)

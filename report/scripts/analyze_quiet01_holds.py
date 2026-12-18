@@ -100,7 +100,7 @@ def main():
     folder=ROOT/'report/figures';folder.mkdir(exist_ok=True,parents=True)
     for ext in ('png','pdf','svg'):fig.savefig(folder/f'quiet01_hold_failures.{ext}',dpi=180)
     # Replace only this generated section; preserve the archive/code audit above it.
-    report=ROOT/'report/quiet01-hold-diagnosis.md'
+    report=ROOT/'docs/report-archive/quiet01-hold-diagnosis.md'
     marker='<!-- detailed-diagnostic-results -->'
     existing=report.read_text(encoding='utf-8').split(marker)[0].rstrip()
     text=[marker,'','## Detailed matched-seed diagnostic replay','',
@@ -123,9 +123,9 @@ def main():
         counts={name:sum(r['break_'+name] for r in failures) for name in traces[model][0]['blocker_names']}
         description=', '.join(k+'='+str(v) for k,v in counts.items() if v) or 'no interruptions counted in failed trials'
         text.append('- '+model.upper()+': '+description+'.')
-    text+=['','![Hold traces and interruption causes](figures/quiet01_hold_failures.png)','',
-        '[Per-trial numeric measurements](data/quiet01/hold-diagnostics/per-trial.csv),',
-        '[complete analysis](data/quiet01/hold-diagnostics/analysis.json).',
+    text+=['','![Hold traces and interruption causes](../../report/figures/quiet01_hold_failures.png)','',
+        '[Per-trial numeric measurements](../../report/data/quiet01/hold-diagnostics/per-trial.csv),',
+        '[complete analysis](../../report/data/quiet01/hold-diagnostics/analysis.json).',
         'No claim about improved policy weights follows from these controls; they are',
         'diagnostic rollouts with the original parents. This section is generated from',
         'the saved numerical traces. This diagnostic job does not train; see the',

@@ -82,9 +82,12 @@ def main():
           f"obs {tr.env.obs_dim}, action {tr.env.action_dim}, budget {cfg.total_steps:,}")
     prog = open(run / "progress.jsonl", "a")
     t_start = time.time()
-    def evaluate_task():
+    def evaluate_task(stress=False):
+        if cfg.robust_pose_recovery:
+            import stand07_eval
+            return stand07_eval.evaluate(tr, stress=stress)
         ev=tr.evaluate()
-        if cfg.quiet_pose_tracking:
+        if cfg.quiet_pose_tracking and not cfg.quiet_pose_planted_hold:
             import quiet_tracking_eval
             retained=quiet_tracking_eval.evaluate(tr,seed=1234,retention=True)
             ev['retention_score']=retained['score']
@@ -93,6 +96,13 @@ def main():
             ev['retention_reference_horizon_completion_rate']=retained['reference_horizon_completion_rate']
         return ev
     def consider_best(ev):
+        if cfg.quiet_pose_planted_hold:
+            score = ev['score'], ev['tolerant_hold_rate']
+            best = tr.cur['best_score'], tr.cur.get('best_tolerant_hold_rate', -1.)
+            if score > best:
+                tr.cur['best_score'], tr.cur['best_tolerant_hold_rate'] = score
+                tr.save('best', extra=dict(eval=ev))
+            return
         if not (cfg.recovery_steps or cfg.quiet_pose_tracking):
             if ev['score'] > tr.cur['best_score']:
                 tr.cur['best_score'] = ev['score']
@@ -107,10 +117,13 @@ def main():
             tr.save('best', extra=dict(eval=ev))
 
     if (cfg.recovery_steps or cfg.quiet_pose_tracking) and a.initialize_from is not None:
-        baseline = evaluate_task()
+        baseline = evaluate_task(stress=cfg.robust_pose_recovery)
         (run/'baseline_eval.json').write_text(json.dumps(baseline, indent=2))
         tr.save('baseline', extra=dict(eval=baseline))
         consider_best(baseline)
+        if cfg.quiet_pose_planted_hold:
+            print(f"[baseline] planted {baseline['score']:.1%}; tolerant {baseline['tolerant_hold_rate']:.1%}; "
+                  f"strict {baseline['strict_hold_rate']:.1%}", flush=True)
     while tr.step < cfg.total_steps:
         log, moved = tr.iterate()
         n = tr.rollout_n
@@ -122,15 +135,22 @@ def main():
             number=int(tr.cur.get('pose_probe_number',0))
             probe=quiet_tracking_eval.evaluate(tr,seed=920000+number,probe=True)
             tr.cur['pose_probe_number']=number+1
-            changed=promote(tr.cur,probe)
-            log.update({'probe/pose_rates':probe['rates'],'curriculum/pose_level':tr.cur['pose_level']})
-            print(f"[pose probe] {tr.step:,}: {probe['rates']}; {changed}",flush=True)
+            rates=probe.get('tolerant_rates',probe['rates'])
+            changed=promote(tr.cur,dict(rates=rates))
+            log.update({'probe/pose_rates':rates,'curriculum/pose_level':tr.cur['pose_level']})
+            print(f"[pose probe] {tr.step:,}: {rates}; {changed}",flush=True)
         if cfg.recovery_steps and n % cfg.recovery_probe_every == 0:
             import recovery_eval
             number = int(tr.cur.get('probe_number', 0))
-            probe = recovery_eval.evaluate(tr, seed=910000+number, probe=True)
+            if cfg.robust_pose_recovery:
+                import stand07_eval
+                probe = stand07_eval.probe(tr, seed=910000+number)
+                changed = stand07_eval.update(tr, probe)
+                log['probe/no_push_completion'] = probe['no_push']['completion']
+            else:
+                probe = recovery_eval.evaluate(tr, seed=910000+number, probe=True)
+                changed = recovery_eval.update_curriculum(tr, probe)
             tr.cur['probe_number'] = number+1
-            changed = recovery_eval.update_curriculum(tr, probe)
             log.update({'probe/hard_rate':probe['hard_rate'], 'probe/quiet_rate':probe['quiet_rate'],
                         'probe/worst_sector':min(probe['sector_rates']),
                         'curriculum/push_level':tr.cur['push_level'],
@@ -141,15 +161,23 @@ def main():
             ev = evaluate_task()
             log["eval/score"] = ev["score"]
             log["eval/quiet_falls"] = ev["quiet_falls"]
-            if cfg.quiet_pose_tracking:
+            if cfg.quiet_pose_planted_hold:
+                log['eval/tolerant_hold_rate']=ev['tolerant_hold_rate']
+                log['eval/strict_hold_rate']=ev['strict_hold_rate']
+                log['eval/missed_pose_deadlines']=ev['missed_pose_deadline_count']
+            elif cfg.quiet_pose_tracking:
                 log['eval/retention_score']=ev['retention_score']
                 log['eval/retention_reference_rate']=ev['retention_reference_rate']
                 log['eval/retention_horizon_completion_rate']=ev['retention_horizon_completion_rate']
             for k, v in ev["survival"].items():
                 log[f"eval/surv_{k}"] = v
             consider_best(ev)
-            print(f"[eval] @ {tr.step:,}: score {ev['score']:.3f} {ev['survival']} quiet {ev['quiet_falls']}"
-                  f"  (best {tr.cur['best_score']:.3f})")
+            if cfg.quiet_pose_planted_hold:
+                print(f"[eval] @ {tr.step:,}: planted {ev['score']:.1%}; tolerant {ev['tolerant_hold_rate']:.1%}; "
+                      f"strict {ev['strict_hold_rate']:.1%} (best planted {tr.cur['best_score']:.1%})", flush=True)
+            else:
+                print(f"[eval] @ {tr.step:,}: score {ev['score']:.3f} {ev['survival']} quiet {ev['quiet_falls']}"
+                      f"  (best {tr.cur['best_score']:.3f})")
         log["curriculum/bins"] = tr.survival_bins()
         prog.write(json.dumps(log) + "\n")
         prog.flush()
@@ -166,7 +194,7 @@ def main():
             print('[train] wall-time save reserve reached', flush=True)
             break
     if cfg.standing_compare and tr.eval_env is not None:
-        ev = evaluate_task()
+        ev = evaluate_task(stress=cfg.robust_pose_recovery)
         (run/'final_eval.json').write_text(json.dumps(ev, indent=2))
         consider_best(ev)
     tr.save("final")

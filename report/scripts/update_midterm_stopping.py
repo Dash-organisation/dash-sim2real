@@ -130,7 +130,7 @@ def main():
         "a successful five-second quiet stand. Slowing the command alone did not provide the missing "
         "standing and transition skills. The left recording is half speed; the right is normal speed. "
         "These are illustrative single trials, not a controlled estimate of success rates.\n\n"
-        "Evidence: report/assets.md; report/videos/stop01_abrupt_failure.mp4; "
+        "Evidence: docs/report-archive/assets.md; report/videos/stop01_abrupt_failure.mp4; "
         "report/videos/stop02_ramp_failure.mp4; docs/stop02-experiment-report.md."
     )
     for line in script.splitlines():

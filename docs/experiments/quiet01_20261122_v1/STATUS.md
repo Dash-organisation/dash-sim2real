@@ -1,6 +1,6 @@
 # QUIET-01 — preflight failed; training cancelled
 
-Subsequent [hold inspection](../../../report/quiet01-hold-diagnosis.md) establishes
+Subsequent [hold inspection](../../report-archive/quiet01-hold-diagnosis.md) establishes
 V2 completed a valid five-second hold in15/16 reference trials, X-shape11/16;
 final acceptance remained10/16 due to additional retention/timing checks.
 Diagnostic-only array3263170 is queued for detailed reset/noise controls. Local
@@ -47,7 +47,7 @@ Raw preflight logs: `report/data/quiet01/preflight-results/`.
 
 Remote root: `/home/rizkalla/running_robot/experiments/quiet01_20261122_v1`.
 
-[Experiment report](../../../report/quiet01-pose-tracking.md),
+[Experiment report](../../report-archive/quiet01-pose-tracking.md),
 [submission receipt](submission.json), [source manifest](source-manifest.json).
 
 Run names: `quiet01_v1_s2`, `quiet01_v2_s2`, `quiet01_xshape_s2` under the remote

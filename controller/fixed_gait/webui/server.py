@@ -42,6 +42,7 @@ from flask import Flask, Response, jsonify, request, send_file, send_from_direct
 import paths
 import balance
 import blackbox
+import bootref
 import calibration
 import canio
 import daemon as daemon_mod
@@ -177,6 +178,8 @@ def api_state():
         fk.try_reload()                 # hot-load a LUT scp'd in after server start
     snap = d.get_snapshot()
     snap["calibration"] = STATE["calib"].snapshot()
+    # what /api/policy/arm understands: policy_cli refuses `--standing` on a daemon that would ignore it
+    snap["policy_start"] = ["standing", "hung"]
     snap["workspace"] = {"legs": sorted(STATE["wstore"].legs.keys()),
                          "source": STATE["wstore"].source,
                          "files": STATE["wstore"].list_files()}
@@ -689,6 +692,142 @@ def api_calibration_reset():
     STATE["calib"].reset()
     _dm().request_mode("LIMP")
     return _ok()
+
+
+# ===================================================================== Set ref (bootref.py)
+BOOTREF_READ_S = 1.0           # how long "Set ref" / "Capture reference" read the motors
+BOOTREF_READ_HZ = 50.0         # sampling rate of that reading (in the request thread, not the loop)
+BOOTREF_MAX_AGE_S = 0.2        # a motor whose last status frame is older than this is not answering
+
+
+def _bootref_read(d, seconds=None):
+    """Sample the drives for ~1 s from THIS (request) thread: the CAN loop is never blocked.
+    Returns (median, std, err, silent) per motor; a motor that stopped answering is in `silent`."""
+    seconds = BOOTREF_READ_S if seconds is None else seconds
+    samples = {n: [] for n in paths.MOTOR_NAMES}
+    err = {n: 0 for n in paths.MOTOR_NAMES}
+    silent = set()
+    t_end = time.monotonic() + seconds
+    while True:
+        st = d.latest_drive_status()
+        for n in paths.MOTOR_NAMES:
+            s = st.get(n) or {}
+            if s.get("pos") is None or s.get("age_s") is None or s["age_s"] > BOOTREF_MAX_AGE_S:
+                silent.add(n)
+            else:
+                samples[n].append(float(s["pos"]))
+            if s.get("err"):
+                err[n] = int(s["err"])
+        if time.monotonic() >= t_end:
+            break
+        time.sleep(1.0 / BOOTREF_READ_HZ)
+    med = {n: (float(np.median(v)) if v and n not in silent else None) for n, v in samples.items()}
+    std = {n: (float(np.std(v)) if v and n not in silent else None) for n, v in samples.items()}
+    return med, std, err, sorted(silent)
+
+
+def _bootref_mode_ok(d):
+    return d.get_snapshot().get("mode") in ("LIMP", "ESTOPPED")
+
+
+def _bootref_plan(d):
+    """(plan, ref): read the motors and compute what Set ref would do. Writes nothing."""
+    try:
+        ref = bootref.load(paths.BOOT_REF_FILE)
+    except bootref.BootRefError as e:
+        return {"ok": False, "reasons": [str(e)], "ref_id": None, "motors": {}}, None
+    if ref is None:
+        return {"ok": False, "reasons": ["no zero reference: capture it once first (robot on the jig, "
+                                         "complete wizard on the jig, then Capture zero reference)"],
+                "ref_id": None, "motors": {}}, None
+    pre = bootref.check_reference(ref)
+    if pre:
+        return {"ok": False, "reasons": pre, "ref_id": ref.get("ref_id"), "motors": {}}, ref
+    med, std, err, silent = _bootref_read(d)
+    bounds = {n: d._hard_bounds(*paths.split_name(n)) for n in paths.MOTOR_NAMES}
+    plan = bootref.plan_restore(ref, med, std, bounds, err_by_name=err)
+    plan["silent"] = silent
+    return plan, ref
+
+
+def _bootref_public(ref):
+    if not ref:
+        return None
+    return {k: ref.get(k) for k in ("ref_id", "created", "note", "version", "jig_tol_deg",
+                                    "abd_tol_deg", "calib_created", "calib_zero_epoch", "motors")}
+
+
+@app.get("/api/bootref")
+def api_bootref_get():
+    try:
+        ref = bootref.load(paths.BOOT_REF_FILE)
+    except bootref.BootRefError as e:
+        return jsonify({"ok": False, "error": str(e), "reference": None})
+    return jsonify({"ok": True, "reference": _bootref_public(ref),
+                    "require_direction_check": bootref.BOOTREF_REQUIRE_DIRECTION_CHECK,
+                    "jig_tol_deg": bootref.BOOTREF_JIG_TOL_DEG,
+                    "abd_tol_deg": bootref.BOOTREF_ABD_TOL_DEG})
+
+
+@app.post("/api/bootref/capture")
+def api_bootref_capture():
+    """Capture the jig reference from the current, COMPLETE calibration (robot on the jig)."""
+    d = _dm()
+    if not _bootref_mode_ok(d):
+        return _err("go LIMP before capturing the reference")
+    b = request.get_json(force=True, silent=True) or {}
+    cal = STATE["calib"]
+    if not cal.complete:
+        return _err("the calibration is not complete: do the full wizard on the jig first")
+    med, std, err_codes, silent = _bootref_read(d)
+    if silent:
+        return _err(f"no answer from {', '.join(silent)}: cannot capture the reference")
+    bad = {n: c for n, c in err_codes.items() if c}
+    if bad:
+        return _err("drive error during the reading: " +
+                    ", ".join(f"{n} code {c}" for n, c in bad.items()))
+    try:
+        ref = bootref.capture(med, cal.snapshot(precise=True), note=b.get("note", ""),
+                              std_by_name=std)
+    except bootref.BootRefError as e:
+        blackbox.log_event("bootref.capture_refused", reason=str(e))
+        return _err(str(e))
+    archived = bootref.save(ref, paths.BOOT_REF_FILE, paths.BOOT_REF_ARCHIVE_DIR)
+    blackbox.log_event("bootref.capture", ref_id=ref["ref_id"], note=ref["note"],
+                       calib_created=ref["calib_created"], calib_zero_epoch=ref["calib_zero_epoch"],
+                       raw_ref={n: m["raw_ref_deg"] for n, m in ref["motors"].items()},
+                       norm_ref={n: m["norm_ref_deg"] for n, m in ref["motors"].items()},
+                       std=std, archived=archived and os.path.basename(archived))
+    return _ok(reference=_bootref_public(ref), archived=archived and os.path.basename(archived))
+
+
+@app.post("/api/bootref/preview")
+def api_bootref_preview():
+    """What Set ref would do right now. Reads the motors, writes nothing."""
+    d = _dm()
+    if not _bootref_mode_ok(d):
+        return _err("go LIMP before Set ref")
+    plan, _ref = _bootref_plan(d)
+    return _ok(plan=plan)
+
+
+@app.post("/api/bootref/restore")
+def api_bootref_restore():
+    """Set ref: read, check, and if every check passes restore the calibration from the reference."""
+    d = _dm()
+    if not _bootref_mode_ok(d):
+        return _err("go LIMP before Set ref")
+    plan, _ref = _bootref_plan(d)
+    if not plan["ok"]:
+        blackbox.log_event("bootref.refused", ref_id=plan.get("ref_id"), reasons=plan["reasons"],
+                           motors=plan.get("motors"))
+        return jsonify({"ok": False, "error": "Set ref refused: " + "; ".join(plan["reasons"]),
+                        "plan": plan, "state": d.get_snapshot()}), 409
+    ok, why = STATE["calib"].restore_from_reference(plan)
+    if not ok:
+        return _err(why, 409)
+    _invalidate_fk_map()
+    return _ok(plan=plan, calibration=STATE["calib"].snapshot())
 
 
 # ===================================================================== manual + sine
@@ -1839,8 +1978,8 @@ def api_policy_info():
             "the policy sets its OWN Kp and Kd every tick, anywhere in {:.0f}-{:.0f} N*m/rad and "
             "{:.1f}-{:.1f} N*m*s/rad (the stance command is {:.0f}/{:.1f}). Expect the gains to "
             "move while it is standing still; the governor's torque cap still bounds kp * error."
-            .format(float(m["gains"]["kp_lo"]), float(m["gains"]["kp_hi"]),
-                    float(m["gains"]["kd_lo"]), float(m["gains"]["kd_hi"]),
+            .format(np.min(m["gains"]["kp_lo"]), np.max(m["gains"]["kp_hi"]),
+                    np.min(m["gains"]["kd_lo"]), np.max(m["gains"]["kd_hi"]),
                     float(np.max(bd["drive_kp"])), float(np.max(bd["drive_kd"]))))
     elif bd.version == 2:
         warnings.append(
@@ -1989,8 +2128,13 @@ def api_policy_keepalive():
     over 0.3 s with the target frozen, which puts the robot down under control.
 
     Deliberately its own endpoint rather than a side effect of the status poll: a poll proves a
-    browser is alive, not that a person is watching."""
+    browser is alive, not that a person is watching.
+
+    {"brief": true} (policy_cli) answers with the run's phase and rate only, not the whole state."""
     _dm().policy_keepalive()
+    b = request.get_json(force=True, silent=True) or {}
+    if b.get("brief") is True:
+        return jsonify({"ok": True, "state": {"policy": _dm().policy_brief()}})
     return _ok()
 
 

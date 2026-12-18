@@ -17,8 +17,9 @@ def contacts(data, p, c):
 
 def initial(env, data, params, override, key):
     forced = jnp.isfinite(override.push_dv)
-    enabled = (params.push_on > 0) & (jax.random.uniform(jax.random.fold_in(key, 114)) >= .20)
-    # Forced evaluation rungs bypass the 20% quiet-episode mixture.
+    enabled = (params.push_on > 0) & (
+        jax.random.uniform(jax.random.fold_in(key, 114)) >= env.cfg.recovery_no_push_fraction)
+    # Forced evaluation rungs bypass the quiet-episode mixture.
     result = dict(anchor=sole_centers(data, env.plant)[:, :2],
                 quiet_anchor=data.xpos[env.plant.base_bid, :2], quiet_s=jnp.zeros(()),
                 loaded_s=jnp.zeros(()), air_s=jnp.zeros(2), quiet_start=jnp.zeros(()),

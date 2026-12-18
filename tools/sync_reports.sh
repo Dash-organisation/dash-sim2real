@@ -5,7 +5,7 @@
 #
 # This repo keeps only the files under 1 MiB (the pre-commit hook enforces it). Videos, progress
 # logs, archives and traces stay in your working tree, untracked; this script copies
-# report/, docs/experiments/ and RLframework/results/ into dash-reports at the same paths,
+# report/, docs/report-archive/, docs/experiments/ and RLframework/results/ into dash-reports at the same paths,
 # commits there, and pushes only with --push. Nothing is ever deleted in dash-reports.
 # report/presentations/ is never copied (presentations are not published).
 set -e
@@ -20,7 +20,7 @@ if [ ! -d "$DST/.git" ]; then
 fi
 DST=$(cd "$DST" && pwd)
 git -C "$DST" pull -q --ff-only
-for d in report docs/experiments RLframework/results; do
+for d in report docs/report-archive docs/experiments RLframework/results; do
   [ -d "$SRC/$d" ] || continue
   mkdir -p "$DST/$d"
   rsync -a --exclude '.DS_Store' --exclude '__MACOSX/' --exclude '__pycache__/' \

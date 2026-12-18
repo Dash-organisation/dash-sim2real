@@ -145,7 +145,9 @@ class Trainer:
         return EnvParams(plant_scale=float(self.cur["plant_scale"]), push_level=float(self.cur["push_level"]),
                          push_on=(1. if self.cfg.recovery_steps else
                                   float(self.cur.get('standing_unlocked', False)) if self.cfg.standing_compare else 1.0),
-                         push_stage=float(self.cur.get('push_stage', 0)))
+                         push_stage=float(self.cur.get('push_stage', 0)),
+                         pose_level=float(self.cfg.quiet_pose_level_start) if self.cfg.robust_pose_recovery else 0.,
+                         noise_stage=float(self.cur.get('stand07_noise_stage', 0)))
 
     def update_curricula(self, ev):
         """Two gated ladders, in order: widen the plant (CoM shift + DR) while the robot keeps from
@@ -374,7 +376,7 @@ class Trainer:
         (self.env_state, self.obs, tr, adv, ret, m, (b_mean, b_var)) = self._rollout_p(
             p_rep, self.stats, self.env_state, self.obs, jax.random.split(k, self.n_dev), self.env_params())
         jax.block_until_ready(ret)
-        if cfg.quiet_pose_tracking and not bool(self._finite((tr,adv,ret))):
+        if (cfg.quiet_pose_tracking or cfg.robust_pose_recovery) and not bool(self._finite((tr,adv,ret))):
             raise FloatingPointError('Non-finite quiet-pose rollout; refusing PPO update')
         t_roll = time.time() - t0
         t1 = time.time()
@@ -391,7 +393,7 @@ class Trainer:
             p_rep, opt_rep, aux = self._update_p(p_rep, opt_rep, self.stats, data, perm, self.lr * warm)
             self.n_upd += self.n_mb
             aux = {kk: float(np.asarray(v)[0]) for kk, v in aux.items()}
-            if cfg.quiet_pose_tracking and not all(np.isfinite(v) for v in aux.values()):
+            if (cfg.quiet_pose_tracking or cfg.robust_pose_recovery) and not all(np.isfinite(v) for v in aux.values()):
                 raise FloatingPointError('Non-finite PPO loss/diagnostics; update not saved')
             auxs.append(aux)
             # adaptive step size, per epoch
@@ -410,7 +412,7 @@ class Trainer:
             p_rep, est_rep, el = self._est_p(p_rep, est_rep, data[0], perm)
             est_loss = float(np.asarray(el)[0])
         un = lambda t: jax.tree_util.tree_map(lambda x: x[0], t)
-        if cfg.quiet_pose_tracking and not bool(self._finite((p_rep,opt_rep,est_rep))):
+        if (cfg.quiet_pose_tracking or cfg.robust_pose_recovery) and not bool(self._finite((p_rep,opt_rep,est_rep))):
             raise FloatingPointError('Non-finite policy/optimizer; refusing checkpoint')
         self.params, self.opt_state, self.est_opt_state = un(p_rep), un(opt_rep), un(est_rep)
         jax.block_until_ready(self.params)
