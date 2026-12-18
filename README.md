@@ -2,6 +2,8 @@
 
 Everything needed to train a policy for the DASH-01 robot and run it on the hardware: the robot stack, the training code, the model of the current robot, and the sim-to-real journals.
 
+**Taking over the training work?** Read [`docs/howto/continue_training.md`](docs/howto/continue_training.md).
+
 ## First-time setup (do this once after cloning)
 
 This repo comes with **git hooks**: small scripts that git runs on its own at certain moments.
@@ -56,7 +58,7 @@ Reports, galleries, experiment records, videos and raw robot logs are in [`dash-
 
 ## Working on this repo (training workflow)
 
-Code goes in this repo, on one branch. Records, figures and reports go in `dash-reports`.
+Code goes in this repo, on one branch. Records, figures and reports go in `dash-reports`. The full procedure is in [`docs/howto/continue_training.md`](docs/howto/continue_training.md); this is the git part.
 
 ```bash
 # once: clone, then the first-time setup at the top of this README
@@ -125,22 +127,9 @@ python3 tools/policy_cli.py limp                                  # releases eve
 
 ## 7. Training a new policy
 
-1. Work on a `train/<topic>` branch. Training runs on SCITAS (Izar): first-time setup, SSH keys, venv and job submission are in [`docs/scitas/README.md`](docs/scitas/README.md); see also `BalanceRL/README.md` ("Workflow") and `BalanceRL/slurm/`.
-2. Export with the parity check:
+[`docs/howto/continue_training.md`](docs/howto/continue_training.md) describes a complete series: setup, choosing a starting checkpoint, training on the cluster, export and checks, and where to put the results. The cluster itself (SSH keys, environment, jobs) is in [`docs/scitas/README.md`](docs/scitas/README.md).
 
-   ```bash
-   python BalanceRL/export.py --run BalanceRL/runs/<run> --out controller/deploy/bundles/<name>.npz
-   ```
-
-3. Check the bundle (`controller/deploy/verify_export.py`, `BalanceRL/verify_bundle.py`), then do a dress rehearsal on the simulated bus:
-
-   ```bash
-   python controller/deploy/run_policy.py --bundle controller/deploy/bundles/<name>.npz --mock --max-seconds 5
-   ```
-
-4. Deploy from the branch (section 5), pass levels 2 and 3 of the checklist, then merge into `main` (code and bundle, never `runs/` or `results/`).
-
-Add an entry to [`docs/rl/EXPERIMENTS.md`](docs/rl/EXPERIMENTS.md).
+Pass levels 2 and 3 of the checklist in section 8 before merging a policy into `main`.
 
 ## 8. Contributing
 

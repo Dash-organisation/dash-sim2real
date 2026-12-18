@@ -416,9 +416,9 @@ RLframework/slurm/izar_dash.sh                    # locomotion, three seeds
 SEEDS=0 PRESET=dash_planar RLframework/slurm/izar_dash.sh
 ```
 
-Then evaluate, export and check the bundle on your Mac, as described in
-[`BalanceRL/README.md`](../../BalanceRL/README.md) ("Workflow") and section 7 of the
-[main README](../../README.md).
+Then evaluate on your Mac ([`BalanceRL/README.md`](../../BalanceRL/README.md), "Workflow"), and
+export, check and record the run as described in
+[`docs/howto/continue_training.md`](../howto/continue_training.md).
 
 ### 5.4 Resources, partitions and QOS on Izar
 

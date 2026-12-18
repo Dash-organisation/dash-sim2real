@@ -13,16 +13,17 @@ Run `git config core.hooksPath`. If it does not print `tools/hooks`, the git hoo
   The current standing plant is `BalanceRL/model/stand_xshape_measured.xml` (measured CoM, 2026-11-30); `stand_xshape.xml` is the draft-CoM plant kept for the past records. Use the measured one for new work.
 - `docs/rl/EXPERIMENTS.md` — one entry per series; `docs/rl/PROJECT_CONTEXT.md` — RL handoff notes.
 - `docs/sim2real/` — Tim's journals (French; English summaries in its README).
-- `dash-01CAD/` — current robot model; `checkpoints/` — warm-start `best.msgpack`; `xshape_closed/` — meshes of the xshape standing plants.
+- `dash-01CAD/` — current robot model; `checkpoints/` — warm-start `best.msgpack` (and its `best.json`); `xshape_closed/` — meshes of the xshape standing plants.
 
 ## Workflow
 
+- **Training work (new series, continuing a run, export, records): read `docs/howto/continue_training.md` first and follow it.** It says which checkpoint can be a parent, which files go in which repo, and what a record contains. Continue in the existing repos; never create a new repo or a fork.
 - Work on one branch: `train/<topic>` (training), `hw/<topic>` (hardware), `exp/<topic>` (throwaway). Never commit to `main` directly.
 - Commit messages: `area: what changes` (e.g. `BalanceRL: add quiet-pose curriculum`).
 - **Files over 1 MiB never go in this repo** (pre-commit hook; only `controller/deploy/bundles/*.npz`, `checkpoints/**/best.msgpack` and `xshape_closed/meshes/*.stl` are allowed). Videos, `progress.jsonl`, archives and traces go in the `dash-reports` repo. Do not use `--no-verify` to get around it.
 - `runs/`, `results/`, `logs/` are training outputs: ignored, never commit them.
-- New series: add a row and an entry to `docs/rl/EXPERIMENTS.md`, records in `docs/experiments/<series>/` of `dash-reports`.
-- Other repos are cloned next to this one: `../dash-reports` (reports, experiment records, videos, raw logs) and `../dash-cad` (CAD). The tools that write reports use `../dash-reports` or `$DASH_REPORTS_DIR` (`RLframework/tools/reports_dir.py`). Edit those repos only when the user asks, with their own branch and PR.
+- New series: entry in `docs/rl/EXPERIMENTS.md`, best checkpoint in `checkpoints/<series>/<model>/`, record in `docs/experiments/<series>_<date>/` of `dash-reports`.
+- Other repos are cloned next to this one: `../dash-reports` (reports, experiment records, videos, raw logs) and `../dash-cad` (CAD). The tools that write reports use `../dash-reports` or `$DASH_REPORTS_DIR` (`RLframework/tools/reports_dir.py`). Writing the record of a series in `dash-reports` is part of the training workflow. Otherwise edit those repos only when the user asks. Always use a separate branch and PR there, and read that repo's `CLAUDE.md` first.
 
 ## Tests
 
