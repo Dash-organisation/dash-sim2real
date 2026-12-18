@@ -6,7 +6,7 @@ Everything needed to train a policy for the DASH-01 robot and run it on the hard
 
 This repo comes with **git hooks**: small scripts that git runs on its own at certain moments.
 
-- **Before every commit**, a hook refuses any file larger than 1 MiB (except deployed policies in `controller/deploy/bundles/` and `best.msgpack` checkpoints). Videos, progress logs and traces must not end up in this repo; they go to `dash-reports`.
+- **Before every commit**, a hook refuses any file larger than 1 MiB (except deployed policies in `controller/deploy/bundles/`, `best.msgpack` checkpoints and the meshes in `xshape_closed/`). Videos, progress logs and traces must not end up in this repo; they go to `dash-reports`.
 - **After every commit, checkout or merge**, a hook refreshes the graphify graph in the background. Claude Code uses that graph to find code without reading whole files, which saves tokens. Without graphify installed, this hook does nothing.
 
 **Git never installs hooks by itself when you clone or pull**: for security, it does not run scripts that come from a repo until you allow it. You have to run the install script **once per clone**:

@@ -20,7 +20,7 @@ Run `git config core.hooksPath`. If it does not print `tools/hooks`, the git hoo
 
 - Work on one branch: `train/<topic>` (training), `hw/<topic>` (hardware), `exp/<topic>` (throwaway). Never commit to `main` directly.
 - Commit messages: `area: what changes` (e.g. `BalanceRL: add quiet-pose curriculum`).
-- **Files over 1 MiB never go in this repo** (pre-commit hook; only `controller/deploy/bundles/*.npz` and `checkpoints/**/best.msgpack` are allowed). Videos, `progress.jsonl`, archives and traces stay untracked; `tools/sync_reports.sh` copies them to the `dash-reports` repo. Do not use `--no-verify` to get around it.
+- **Files over 1 MiB never go in this repo** (pre-commit hook; only `controller/deploy/bundles/*.npz`, `checkpoints/**/best.msgpack` and `xshape_closed/meshes/*.stl` are allowed). Videos, `progress.jsonl`, archives and traces stay untracked; `tools/sync_reports.sh` copies them to the `dash-reports` repo. Do not use `--no-verify` to get around it.
 - `runs/`, `results/`, `logs/` are training outputs: ignored, never commit them.
 - New series: add a row and an entry to `docs/rl/EXPERIMENTS.md`, records in `docs/experiments/<series>/`.
 - Other repos are read-only references, cloned next to this one: `../dash-reports` (videos, heavy data, old reports), `../dash-cad` (CAD, later).
