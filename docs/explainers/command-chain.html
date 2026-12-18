@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaîne de commande DASH-01 v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: technical explainer for the engineer who owns the robot
+   IDEA a wiring/schematic sheet: one signal route from the policy down to the copper
+   PICTURE the cascade itself, interactive: pick a mode, the active path lights up; click a stage for its card
+   COLOUR white, black ink, concrete planes for zones, safety yellow only on the active path; night #1a1a19
+   TYPE Hanken Grotesk 700 titles + Hanken Grotesk text
+   LAYOUT laptop: cascade left (55%), stage card right, sticky; phone: title, cascade, card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ecebe6);--plane:light-dark(#e6e6e2,#262624);--plane2:light-dark(#d8d8d4,#30302d);--mute:light-dark(#6b6b66,#9a9a94);--line:light-dark(#bdbdb7,#4a4a46);--yel:#ffe600;--yelink:#111111}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.1;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:18px;max-width:62ch}
+.first{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:20px}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.modes button,.seg button{font:600 15px/1 "Hanken Grotesk",sans-serif;min-height:44px;padding:0 14px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:6px;cursor:pointer}
+.modes button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--yel);color:var(--yelink);border-color:var(--yelink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+#casc{width:100%;display:block}
+#casc text{font-family:"Hanken Grotesk",sans-serif}
+.card{background:var(--plane);border-radius:8px;padding:20px 22px;position:sticky;top:16px}
+.card h3{font-size:22px;line-height:1.15;margin-bottom:4px}
+.card .where{color:var(--mute);font-size:14px;margin-bottom:12px}
+.card dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0 0 12px;font-size:15px}
+.card dt{font-weight:700}
+.card dd{margin:0}
+.card .src{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.card ul{margin:0 0 10px;padding-left:18px}
+.note{font-size:14px;color:var(--mute)}
+.alt{background:var(--plane)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,3vw,40px);align-items:start}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:grid;gap:14px;margin:14px 0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+label{font-weight:700;font-size:15px}
+input[type=range]{width:100%;accent-color:#111;height:32px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:6px}
+.read div{background:var(--bg);border-radius:6px;padding:10px 12px}
+.read b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.read span{font-size:13px;color:var(--mute)}
+.rate{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) max-content;gap:8px 12px;align-items:center;font-size:15px}
+.bar{height:16px;background:var(--ink);border-radius:2px}
+.bar.unk{background:repeating-linear-gradient(135deg,var(--line) 0 6px,transparent 6px 12px);border:1px solid var(--line)}
+.bar.osc{background:var(--yel);border:1px solid var(--yelink)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);grid-column:2}
+.probs{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px}
+.probs div{border-top:2px solid var(--ink);padding-top:10px}
+.agrid{display:grid;grid-template-columns:minmax(11em,1.4fr) repeat(6,minmax(5.6em,1fr));gap:6px;min-width:640px;margin:10px 0}
+.agrid .ah{font-size:13px;font-weight:700;text-align:center;align-self:end}
+.agrid .rl{display:flex;flex-direction:column;justify-content:center;font-size:14px}
+.agrid .rl span{font-size:13px;color:var(--mute)}
+.agrid .ac{border-radius:6px;padding:8px 6px;text-align:center;font-weight:700;font-size:15px;color:#111}
+.agrid .ac span{display:block;font-weight:500;font-size:12.5px;white-space:nowrap}
+.agrid .p{background:#ffe600}
+.agrid .k{background:#cfe3ef}
+.agrid .d{background:#e3e3df}
+.bytes{display:flex;gap:3px;margin:12px 0 6px;min-height:58px}
+.bytes div{background:var(--ink);color:var(--bg);border-radius:4px;padding:8px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.bytes div.z{background:var(--line);color:var(--ink)}
+.bytes b{font-size:14px}
+.bytes span{font-size:12.5px;line-height:1.2}
+@media(max-width:600px){.bytes{flex-wrap:wrap}.bytes div{flex:1 1 40%!important}}
+code{font-size:.92em;overflow-wrap:anywhere}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.first,.two{grid-template-columns:minmax(0,1fr)}.card{position:static}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);font-weight:700;text-align:left}.rate{grid-template-columns:minmax(0,1fr) max-content}.rate .bar{grid-column:1/-1}.axis{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){#casc .act rect{transition:fill .25s}}
+</style>
+</head>
+<body>
+<div style="border:1px solid #888;padding:10px 14px;margin:12px auto;max-width:1100px;font:14px/1.5 sans-serif"><b>Status (added 2026-12-18):</b> verified on 2026-12-18 against commit <code>939533d</code> and the two deployed STAND-08 policies, <code>stand08_planted_hold_s2_best_3284663.npz</code> and <code>stand08_kpcam200_kdcam1.npz</code>. The first version (30 November) described STAND-04.<br>
+<b>Date of the study:</b> 2026-11-30, numbers updated on 2026-12-18. <b>Language:</b> French.<br>
+<b>Where things are now:</b> code in <a href="../../controller/deploy/"><code>controller/deploy/</code></a> and <a href="../../controller/fixed_gait/webui/daemon.py"><code>controller/fixed_gait/webui/daemon.py</code></a>, measurements in the <a href="../sim2real/journal/2026-11-30_journal.md">journal of 30 November</a>.</div>
+<section class="band"><div class="wrap">
+<h1>De la politique au cuivre : la chaîne de commande d'une articulation</h1>
+<p class="lede">Une consigne de la politique traverse quatre zones et deux familles de gains avant de devenir un couple. Choisis un mode pour voir le chemin qu'il prend, et clique sur un étage pour son détail. L'oscillation vit dans le drive, entre la loi MIT et la boucle de courant.</p>
+<div class="first">
+ <div>
+  <div class="modes" role="group" aria-label="Mode de commande">
+   <button id="m-mit" aria-pressed="true" data-m="mit">Politique en MIT</button>
+   <button id="m-pos" aria-pressed="false" data-m="pos">SET_POS (servo)</button>
+   <button id="m-cur" aria-pressed="false" data-m="cur">SET_CURRENT</button>
+  </div>
+  <figure style="margin:0">
+   <svg id="casc" role="img" aria-label="Cascade de commande : politique, mise en forme, daemon, bus CAN, loi MIT ou boucles servo, boucle de courant, FOC, moteur, réducteur, came"></svg>
+   <figcaption class="note" id="modeNote"></figcaption>
+  </figure>
+ </div>
+ <aside class="card" id="card" aria-live="polite"></aside>
+</div>
+</div></section>
+
+<section class="band alt" id="signaux"><div class="wrap">
+<h2>Ce qui circule entre les étages</h2>
+<p>À chaque pas de 10 ms, pour chacune des 6 articulations, la chaîne transporte trois nombres : une <b>position cible θ*</b>, une <b>raideur kp</b> et un <b>amortissement kd</b>. Ni vitesse ni couple ne sont envoyés : ces deux champs de la trame MIT partent à zéro.</p>
+
+<h3 style="margin-top:22px">1. Les 18 actions de la politique</h3>
+<p>Le réseau sort 18 nombres entre −1 et 1 : trois rangées de six, une valeur par articulation et par rangée. Ce ne sont pas encore des grandeurs physiques ; la mise en forme les traduit.</p>
+<div class="scroll"><div class="agrid" role="table" aria-label="Les 18 actions de la politique">
+ <div class="ah" role="columnheader"></div>
+ <div class="ah" role="columnheader">hanche G</div><div class="ah" role="columnheader">came G</div><div class="ah" role="columnheader">cuisse G</div><div class="ah" role="columnheader">hanche D</div><div class="ah" role="columnheader">came D</div><div class="ah" role="columnheader">cuisse D</div>
+ <div class="rl" role="rowheader"><b>Position</b><span>θ* = nominale + q_scale · a + réflexe</span></div>
+ <div class="ac p">a0<span>± 0,25 rad</span></div><div class="ac p">a1<span>± 0,5 rad</span></div><div class="ac p">a2<span>± 0,5 rad</span></div><div class="ac p">a3<span>± 0,25 rad</span></div><div class="ac p">a4<span>± 0,5 rad</span></div><div class="ac p">a5<span>± 0,5 rad</span></div>
+ <div class="rl" role="rowheader"><b>Raideur</b><span>kp = kp0 · (kp_hi / kp0)^a</span></div>
+ <div class="ac k">a6<span>20 – 120 – 500</span></div><div class="ac k">a7<span>125 – 200 – 500</span></div><div class="ac k">a8<span>125 – 200 – 500</span></div><div class="ac k">a9<span>20 – 120 – 500</span></div><div class="ac k">a10<span>125 – 200 – 500</span></div><div class="ac k">a11<span>125 – 200 – 500</span></div>
+ <div class="rl" role="rowheader"><b>Amortissement</b><span>kd, même carte</span></div>
+ <div class="ac d">a12<span>0,2 – 3,5 – 3,5</span></div><div class="ac d">a13<span>0,2 – 2,5 – 3,5</span></div><div class="ac d">a14<span>0,2 – 2,5 – 3,5</span></div><div class="ac d">a15<span>0,2 – 3,5 – 3,5</span></div><div class="ac d">a16<span>0,2 – 2,5 – 3,5</span></div><div class="ac d">a17<span>0,2 – 2,5 – 3,5</span></div>
+</div></div>
+<p class="note">Dans chaque case : valeur pour a = −1, a = 0, a = +1, en N·m/rad et N·m·s/rad. La carte des gains est exponentielle : a = 0 donne le gain central (kp0 = 200 sur came et cuisse, 120 sur la hanche ; kd0 = 2,5 ou 3,5). La politique peut donc monter kd jusqu'à 3,5 sur les cames et les cuisses, mais seulement le baisser sur les hanches. <code>stand08_kpcam200_kdcam1.npz</code> est le même réseau avec deux planchers relevés sur les cames : kp 200 au lieu de 125, kd 1 au lieu de 0,2. Le réflexe ajoute aux cuisses une correction proportionnelle au tangage et à sa vitesse (0,3 et 0,06, au plus ± 0,25 rad). STAND-04, la politique de novembre, n'avait pas de réflexe ; ses gains allaient de 20 à 500 (kp) et de 0,2 à 5 (kd, centre 5). Source : <code>controller_balance.py</code> (<code>gain_map</code>, <code>reflex</code>), meta des bundles.</p>
+
+<h3 style="margin-top:22px">2. Après la mise en forme : θ*, kp, kd par articulation</h3>
+<div class="two" style="margin-top:8px">
+<div>
+<ul style="margin:0 0 12px;padding-left:18px">
+<li><b>θ*</b> (rad, repère du modèle) : bornée entre q_lo et q_hi, puis <b>filtrée</b> (passe-bas de 80 ms) et <b>limitée en vitesse</b> (22 rad/s, 10,3 sur la hanche).</li>
+<li><b>kp, kd</b> : sortis directement de la carte, sans filtre. Le daemon les divise par le couple par ampère de l'articulation (1,85 N·m/A sur came et cuisse, 3,96 sur la hanche), parce que le drive les lit en ampères (<code>jointmap.drive_gains</code>).</li>
+<li>Le contrôleur calcule une vitesse de consigne <code>v_des</code>, mais <b>seulement pour limiter la vitesse de θ*</b> : elle ne part pas sur le bus.</li>
+<li>Le daemon convertit ensuite θ* du repère du modèle à l'angle brut du drive (signe, décalage, zéro de session : <code>jointmap.py</code>, calibration).</li>
+</ul>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Ce qui part, par articulation</th><th>Unité</th><th>Exemple (came, a = 0)</th></tr></thead>
+<tbody>
+<tr><td>position cible θ*</td><td>rad, angle brut du drive</td><td class="n">−0,019 rad (G)</td></tr>
+<tr><td>kp_MIT</td><td>A/rad (demandé par la politique en N·m/rad, divisé par 1,85)</td><td class="n">200 → 108</td></tr>
+<tr><td>kd_MIT</td><td>A·s/rad (demandé en N·m·s/rad, divisé par 1,85)</td><td class="n">2,5 → 1,35</td></tr>
+<tr><td>vitesse cible ω*</td><td>rad/s</td><td class="n">0 (toujours)</td></tr>
+<tr><td>couple τ_ff</td><td>N·m (plage non confirmée)</td><td class="n">0 (toujours)</td></tr>
+</tbody></table></div>
+</div>
+
+<h3 style="margin-top:22px">3. Les trames sur le bus CAN</h3>
+<p>Une trame CAN = un identifiant (qui reçoit, quelle commande) + au plus 8 octets de données. Le daemon envoie une trame par moteur à chaque pas (100 Hz visés, 91 à 95 Hz mesurés avec la politique en décembre) ; chaque drive renvoie sa trame d'état à 200 Hz.</p>
+<div class="bytes" aria-label="Trame MIT : 64 bits">
+ <div style="flex:12"><b>KP</b><span>12 bits · 0–500</span></div>
+ <div style="flex:12"><b>KD</b><span>12 bits · 0–5</span></div>
+ <div style="flex:16"><b>Position</b><span>16 bits · ± 12,56 rad</span></div>
+ <div style="flex:12" class="z"><b>Vitesse</b><span>12 bits · envoyé 0</span></div>
+ <div style="flex:12" class="z"><b>Couple</b><span>12 bits · envoyé 0</span></div>
+</div>
+<p class="note">La trame MIT (8 octets, 64 bits), dans l'ordre du fil : KP d'abord, pas la position. Les champs vitesse et couple sont forcés à 0 par <code>mit.py</code> tant que leurs plages ne sont pas vérifiées (manuel : ± 20 rad/s et ± 200 pour l'AKE90-8).</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Trame</th><th>Identifiant</th><th>Contenu</th><th>Qui l'utilise</th><th>Ce que le drive en fait</th></tr></thead>
+<tbody>
+<tr><td data-l="Trame"><b>MIT (force control)</b></td><td data-l="Identifiant" class="n">(8 &lt;&lt; 8) | id</td><td data-l="Contenu">kp, kd, position, vitesse, couple</td><td data-l="Qui">la politique, le MIT hold</td><td data-l="Drive">calcule iq_ref = kp·(θ*−θ) + kd·(ω*−ω) + τ</td></tr>
+<tr><td data-l="Trame"><b>SET_POS</b></td><td data-l="Identifiant" class="n">(4 &lt;&lt; 8) | id</td><td data-l="Contenu">position en degrés × 10 000 (entier 32 bits)</td><td data-l="Qui">maintien manuel, poses</td><td data-l="Drive">boucle de position → boucle de vitesse → courant</td></tr>
+<tr><td data-l="Trame"><b>SET_RPM</b></td><td data-l="Identifiant" class="n">(3 &lt;&lt; 8) | id</td><td data-l="Contenu">vitesse en ERPM (entier 32 bits)</td><td data-l="Qui">le banc (A4b)</td><td data-l="Drive">boucle de vitesse → courant</td></tr>
+<tr><td data-l="Trame"><b>SET_CURRENT</b></td><td data-l="Identifiant" class="n">(1 &lt;&lt; 8) | id</td><td data-l="Contenu">courant en A × 1000 (entier 32 bits)</td><td data-l="Qui">LIMP (0 A), le banc</td><td data-l="Drive">directement la boucle de courant</td></tr>
+<tr><td data-l="Trame"><b>État (retour)</b></td><td data-l="Identifiant" class="n">(0x29 &lt;&lt; 8) | id</td><td data-l="Contenu">position 0,1° · vitesse ERPM · courant 0,01 A · température · erreur</td><td data-l="Qui">envoyée par le drive, 200 Hz</td><td data-l="Drive">—</td></tr>
+</tbody></table></div>
+
+<h3 style="margin-top:22px">4. Le type de commande à chaque étage</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Étage</th><th>Entrée</th><th>Sortie</th><th>Type de commande</th><th>Boucle fermée sur</th></tr></thead>
+<tbody>
+<tr><td data-l="Étage"><b>Politique</b></td><td data-l="Entrée">état : articulations, IMU, historique</td><td data-l="Sortie">18 actions</td><td data-l="Type">réseau de neurones, commande en impédance variable</td><td data-l="Boucle">tout l'état du robot, 100 Hz visés</td></tr>
+<tr><td data-l="Étage"><b>Mise en forme</b></td><td data-l="Entrée">18 actions</td><td data-l="Sortie">θ*, kp, kd × 6</td><td data-l="Type">correspondance fixe + filtre + limiteur</td><td data-l="Boucle">rien (boucle ouverte)</td></tr>
+<tr><td data-l="Étage"><b>Daemon</b></td><td data-l="Entrée">θ*, kp, kd</td><td data-l="Sortie">trames CAN</td><td data-l="Type">bornes, sécurité, changement de repère et d'unités</td><td data-l="Boucle">rien (surveillance seulement)</td></tr>
+<tr><td data-l="Étage"><b>Loi MIT</b></td><td data-l="Entrée">θ*, kp, kd (ω* = 0, τ = 0)</td><td data-l="Sortie">iq_ref</td><td data-l="Type">PD = ressort + amortisseur virtuels (impédance)</td><td data-l="Boucle">angle et vitesse du moteur</td></tr>
+<tr><td data-l="Étage">Position servo</td><td data-l="Entrée">θ* (SET_POS)</td><td data-l="Sortie">vitesse de consigne</td><td data-l="Type">P</td><td data-l="Boucle">angle du moteur</td></tr>
+<tr><td data-l="Étage">Vitesse servo</td><td data-l="Entrée">vitesse de consigne (ou SET_RPM)</td><td data-l="Sortie">iq_ref</td><td data-l="Type">PI (« ADRC » selon le manuel)</td><td data-l="Boucle">vitesse du moteur</td></tr>
+<tr><td data-l="Étage"><b>Boucle de courant</b></td><td data-l="Entrée">iq_ref (ou SET_CURRENT)</td><td data-l="Sortie">tension Vq</td><td data-l="Type">PI (Kp_I, Ki_I)</td><td data-l="Boucle">courant mesuré iq</td></tr>
+<tr><td data-l="Étage"><b>FOC + onduleur</b></td><td data-l="Entrée">tension Vq (Vd pour Id = 0)</td><td data-l="Sortie">tensions des 3 phases</td><td data-l="Type">transformations + modulation PWM</td><td data-l="Boucle">angle électrique (pour les transformations)</td></tr>
+<tr><td data-l="Étage"><b>Moteur + réducteur</b></td><td data-l="Entrée">courants de phase</td><td data-l="Sortie">couple à la came</td><td data-l="Type">physique : couple ∝ iq, × 8</td><td data-l="Boucle">— (aucun capteur de couple)</td></tr>
+</tbody></table></div>
+<p class="note">Il n'y a <b>aucune mesure de couple</b> dans la chaîne : le « couple » que voit la politique est le courant iq × Kt (≈ 1,85 N·m/A en sortie). Le couple réel n'est contrôlé qu'à travers le courant.</p>
+
+<h3 style="margin-top:22px">5. SET_POS et MIT côte à côte</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th></th><th>SET_POS</th><th>MIT</th></tr></thead>
+<tbody>
+<tr><td data-l=""><b>Ce que tu envoies</b></td><td data-l="SET_POS">une position</td><td data-l="MIT">position + kp + kd</td></tr>
+<tr><td data-l=""><b>Boucles dans le drive</b></td><td data-l="SET_POS">position (P) → vitesse (PI) → courant (PI)</td><td data-l="MIT">loi PD (ressort + amortisseur) → courant (PI)</td></tr>
+<tr><td data-l=""><b>Intégrateur hors boucle de courant</b></td><td data-l="SET_POS">oui, dans la boucle de vitesse</td><td data-l="MIT">aucun</td></tr>
+<tr><td data-l=""><b>Écart sous charge</b></td><td data-l="SET_POS">≈ 0° (l'intégrateur compense)</td><td data-l="MIT">proportionnel à la charge : ≈ 6° à 11 A et kp 200 N·m/rad</td></tr>
+<tr><td data-l=""><b>Rapidité (thèse)</b></td><td data-l="SET_POS" class="n">≈ 1,9 Hz</td><td data-l="MIT" class="n">≈ 6 Hz</td></tr>
+<tr><td data-l=""><b>Consigne de courant</b></td><td data-l="SET_POS">lissée par la boucle de vitesse</td><td data-l="MIT">brute, calculée à partir de l'angle et de la vitesse mesurés</td></tr>
+</tbody></table></div>
+<p class="note">Écart sous charge en SET_POS : mesuré à 0,07–0,09° pour 7–11 A sur les cames (runs 3 à 5, robot debout), sans croissance avec le courant, donc pas d'affaissement. En MIT : un kp de 200 N·m/rad part à 108 A/rad, d'où ≈ 11 / 108 = 0,10 rad ≈ 6°. Le 24/11, avant la conversion, 200 partait tel quel (≈ 3° calculés, 2–5° mesurés debout). Au-dessus des deux, la politique ferme la boucle sur tout l'état du robot et change θ*, kp et kd à chaque pas.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Deux familles de gains, deux endroits, deux outils</h2>
+<p>Les <b>kp_MIT / kd_MIT</b> décident <i>quel</i> courant demander : la politique les envoie à chaque pas. Les <b>Kp_I / Ki_I</b> décident <i>comment</i> le drive obtient ce courant : on les règle dans l'outil CubeMars et ils restent dans le drive. Les gains servo ne servent qu'en SET_POS et SET_RPM.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Gain</th><th>Étage</th><th>Réglé par</th><th>Valeur (came gauche)</th><th>Ce qu'il fait</th></tr></thead>
+<tbody>
+<tr><td data-l="Gain"><b>kp_MIT</b></td><td data-l="Étage">loi MIT (drive)</td><td data-l="Réglé par">la politique, à chaque pas</td><td data-l="Valeur" class="n">68 à 270 A/rad, centre 108 (125 à 500 N·m/rad)</td><td data-l="Effet">raideur ; plancher à 108 A/rad (200 N·m/rad) dans <code>stand08_kpcam200_kdcam1</code></td></tr>
+<tr><td data-l="Gain"><b>kd_MIT</b></td><td data-l="Étage">loi MIT (drive)</td><td data-l="Réglé par">la politique, à chaque pas</td><td data-l="Valeur" class="n">0,11 à 1,9 A·s/rad, centre 1,35 (0,2 à 3,5 N·m·s/rad)</td><td data-l="Effet">amortissement ; à garder ≤ 2 A·s/rad sur les AKE90-8 : à 5 le bruit revient (30/11)</td></tr>
+<tr><td data-l="Gain"><b>Kp_I</b></td><td data-l="Étage">boucle de courant</td><td data-l="Réglé par">outil CubeMars</td><td data-l="Valeur" class="n">0,2067 → 0,0850</td><td data-l="Effet">vitesse de la boucle de courant ; ≈ ÷ 2,4 depuis le 30/11 (0,0825 à 0,0850 selon le moteur)</td></tr>
+<tr><td data-l="Gain"><b>Ki_I</b></td><td data-l="Étage">boucle de courant</td><td data-l="Réglé par">outil CubeMars</td><td data-l="Valeur" class="n">2398 → 980</td><td data-l="Effet">annule l'erreur lente ; divisé comme Kp_I pour garder Ki/Kp (980 à 996 selon le moteur)</td></tr>
+<tr><td data-l="Gain">kp position</td><td data-l="Étage">boucle de position servo</td><td data-l="Réglé par">outil CubeMars</td><td data-l="Valeur" class="n">0,006</td><td data-l="Effet">SET_POS seulement (0,003 sur les autres cames et cuisses, 0,009 sur les hanches)</td></tr>
+<tr><td data-l="Gain">kp / ki vitesse</td><td data-l="Étage">boucle de vitesse servo</td><td data-l="Réglé par">outil CubeMars</td><td data-l="Valeur" class="n">0,002 / 0,1</td><td data-l="Effet">SET_POS et SET_RPM ; lisse la consigne de courant</td></tr>
+<tr><td data-l="Gain">Rs, Ls, paires de pôles</td><td data-l="Étage">FOC</td><td data-l="Réglé par">identification à vide</td><td data-l="Valeur" class="n">21 paires</td><td data-l="Effet">angle électrique ; base du calcul de Kp_I / Ki_I</td></tr>
+</tbody></table></div>
+<p class="note">Les unités des gains de l'outil CubeMars ne sont pas documentées : on compare des rapports (÷ 2, ÷ 2,4, ÷ 4), pas des valeurs absolues. Les gains du tableau sont ceux relevés dans l'outil le 30/11 au soir ; aucun relevé plus récent n'est documenté.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<h2>La boucle de courant, pas à pas</h2>
+<p><b>Ce qu'elle fait.</b> Elle compare le courant demandé <code>iq_ref</code> au courant mesuré <code>iq</code>, et règle la tension appliquée au bobinage pour annuler l'écart : <code>V = Kp_I · e + Ki_I · ∫e</code>.</p>
+<p><b>Ce qu'elle commande.</b> Un bobinage est une inductance L avec une résistance R : la tension ne fait pas monter le courant instantanément, il suit <code>L · di/dt = V − R · i</code>.</p>
+<p><b>Le réglage classique.</b> On prend <code>Kp_I = L · ωc</code> et <code>Ki_I = R · ωc</code>. Le rapport Ki/Kp = R/L compense le moteur, et ωc fixe la vitesse de la boucle. L'outil CubeMars ne suit pas cette règle : son rapport Ki/Kp vaut ≈ 11 700 s⁻¹ sur tous les moteurs, alors que Rs/Ls ≈ 1 360 s⁻¹. Diviser les deux gains par le même facteur ralentit la boucle sans changer leur rapport : essayé à ÷ 2 et ÷ 4 au banc le 30/11, puis gardé à ≈ ÷ 2,4.</p>
+<p><b>Pourquoi « trop rapide » oscille.</b> Le drive mesure, calcule et applique avec un petit retard (échantillonnage, PWM). Ce retard mange de la marge de phase, d'autant plus que la boucle est rapide. Sans marge, la boucle sonne, puis entre en oscillation.</p>
+<p><b>Pourquoi la charge aggrave.</b> À fort courant, le fer sature et L baisse. La boucle devient plus rapide que prévu, la marge fond. C'est cohérent avec « ça grandit avec l'appui ».</p>
+<p><b>Pourquoi le MIT plus que le servo.</b> En MIT, <code>iq_ref</code> arrive brut, avec le terme kd_MIT × vitesse, dérivé de l'encodeur. En servo, la boucle de vitesse le lisse d'abord.</p>
+</div>
+<div>
+ <div class="fig" style="background:var(--plane);border-radius:8px"><svg id="sim" role="img" aria-label="Réponse du courant à une marche de consigne selon le gain de la boucle et le courant"></svg></div>
+ <div class="ctl">
+  <div><label>Gains Kp_I et Ki_I</label>
+   <div class="seg" role="group" aria-label="Facteur de gain">
+    <button id="g025" data-g="0.25" aria-pressed="false">÷ 4</button>
+    <button id="g042" data-g="0.42" aria-pressed="false">÷ 2,4</button>
+    <button id="g05" data-g="0.5" aria-pressed="false">÷ 2</button>
+    <button id="g1" data-g="1" aria-pressed="true">origine</button>
+    <button id="g15" data-g="1.5" aria-pressed="false">× 1,5</button>
+   </div></div>
+  <div><label for="cur">Courant de fonctionnement : <span id="curv">8 A</span></label>
+   <input id="cur" type="range" min="0" max="15" step="1" value="8"></div>
+  <div class="read">
+   <div><b id="pm">–</b><span>marge de phase</span></div>
+   <div><b id="wc">–</b><span>bande passante effective</span></div>
+   <div><b id="verd">–</b><span>comportement</span></div>
+  </div>
+ </div>
+ <p class="note">Modèle jouet : L et R de la datasheet (par phase), régulation à 20 kHz et 125 µs de retard supposés (calcul, PWM, échantillonnage), L qui baisse de 35 % à 15 A. Il montre le mécanisme, pas le firmware CubeMars : ses fréquences (≈ 1–2,5 kHz) ne sont pas celles mesurées (700 Hz, 7,1 kHz).</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Les cadences : l'oscillation est trop rapide pour le Pi</h2>
+<p>Échelle logarithmique de 1 Hz à 100 kHz. Le Pi commande à 100 Hz au mieux et lit à 200 Hz : une oscillation à 700 Hz ou 7 kHz ne peut naître que dans le drive, et nos logs n'en voient qu'un repli.</p>
+<div class="rate" id="rates"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Où vivent nos trois problèmes</h2>
+<div class="probs">
+ <div><h3>L'oscillation</h3><p>Loi MIT + boucle de courant, dans le drive. Elle continue à kp = kd = 0, s'arrête au <code>SET_CURRENT 0</code>, et recule quand on divise Kp_I / Ki_I (origine → ÷ 2 → ÷ 4). Le 30/11 au soir, avec ≈ ÷ 2,4, le maintien MIT à kp 300 était silencieux à kd 1 et de nouveau bruyant à kd 5 (charge non notée).</p></div>
+ <div><h3>Le facteur 1,85 sur kp (corrigé)</h3><p>Le drive applique <code>Iq [A] = kp_MIT × écart</code>. Jusqu'au 30/11, les gains partaient tels quels, et la raideur réelle valait ≈ 1,85 × la commande (≈ 4 × sur les hanches). Depuis le commit <code>cc1bfa5</code>, le daemon divise kp et kd avant l'envoi. La conversion n'a pas encore été vérifiée avec une masse connue (écart E6).</p></div>
+ <div><h3>Le retard</h3><p>Bus CAN et cycle du Pi : ≈ 7 ms mesurés. <code>controller_balance.py</code> parle de 12 ms ; la simulation tire 6 à 18 ms. C'est ce retard qui limiterait une loi calculée sur le Pi (option B).</p></div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p><b>Sources.</b> Repo <code>dash-sim2real</code> : <code>controller/deploy/controller_balance.py</code>, bundles <code>stand08_planted_hold_s2_best_3284663.npz</code> et <code>stand08_kpcam200_kdcam1.npz</code>, <code>controller/fixed_gait/webui/daemon.py</code> (TICK_HZ = 100), <code>controller/deploy/mit.py</code>, <code>jointmap.py</code>, <code>dynstore.py</code>. Manuel CubeMars « V3 Drive Software User Manual » V1.0.1 (schéma du force control p. 31, page Advanced p. 8). Datasheet AKE90-8 KV35. Thèse de N. Morand (non publiée ; bandes passantes, via le <a href="../sim2real/journal/2026-11-24_journal.md">journal du 24/11</a> §6). Journaux du <a href="../sim2real/journal/2026-11-25_journal.md">25/11</a>, du <a href="../sim2real/journal/2026-11-30_journal.md">30/11</a> et du <a href="../sim2real/journal/2026-12-09_journal.md">09/12</a> ; <a href="../sim2real/analysis/2026-12-02_analysis_sim2real-gaps.md">écarts E1 à E10</a>. Les cadences internes du drive ne sont pas documentées : elles sont marquées comme inconnues.</p>
+</div></footer>
+
+<script>
+{
+const S={
+pol:{t:"Politique",z:"pi",w:"Pi · réseau de neurones",r:"100 Hz visés",d:[["Entrée","10 trames espacées de 20 ms (position, vitesse, couple, gravité, gyro, action précédente) + un bloc lent : 438 valeurs"],["Réseau","MLP 256-256, plus un estimateur de vitesse 128-64"],["Sortie","18 actions dans [−1, 1] : 6 positions (a0–a5), 6 raideurs (a6–a11), 6 amortissements (a12–a17)"]],k:"Pas de couple feed-forward : τ_ff = 0 sur le fil.",s:"controller/deploy/controller_balance.py ; meta des bundles STAND-08"},
+law:{t:"Mise en forme de l'action",z:"pi",w:"Pi · dans le contrôleur",r:"100 Hz visés",d:[["Cible","θ* = nominale + q_scale · a + réflexe, q_scale 0,25 rad (hanche) ou 0,5 rad (came, cuisse), bornée"],["Réflexe","sur les cuisses : 0,3 × tangage + 0,06 × vitesse de tangage, au plus 0,25 rad"],["Lissage","filtre passe-bas de 80 ms, vitesse plafonnée à 22 rad/s (10,3 hanche)"],["kp","de 125 à 500 N·m/rad, centre 200 (hanche : 20 à 500, centre 120)"],["kd","de 0,2 à 3,5 N·m·s/rad, centre 2,5 (hanche : centre 3,5)"],["Cames, bundle modifié","planchers relevés : kp 200, kd 1"]],k:"Il en sort, par articulation, θ*, kp et kd, encore en N·m. Une vitesse de consigne est calculée pour limiter θ*, mais elle n'est pas envoyée.",s:"controller_balance.py (gain_map, reflex) ; meta des bundles (gains, reflex)"},
+safe:{t:"Daemon, sécurité, jointmap",z:"pi",w:"Pi · daemon.py",r:"100 Hz visés",d:[["Sécurité","bornes et arrêts (safety.py), observateur thermique"],["Jointmap","signe + décalage entre repère du modèle et du moteur ; Iq → couple observé avec Kt ≈ 1,85 N·m/A"],["Unités","kp et kd divisés par 1,85 (came, cuisse) ou 3,96 (hanche) : N·m/rad → A/rad"],["Trame","mit.pack : kp 0–500, kd 0–5, vitesse et couple forcés à 0"],["LIMP","SET_CURRENT 0 (+ trame MIT nulle pendant 1 s)"]],k:"La garde de rythme arrête la politique sous 90 Hz en moyenne sur 100 pas.",s:"daemon.py, safety.py, jointmap.py, mit.py"},
+can:{t:"Bus CAN",z:"can",w:"Câble, 1 Mbit/s",r:"≈ 7 ms",d:[["MIT","trame étendue, id = (8 << 8) | id moteur, 8 octets : kp 12 bits, kd 12, position 16, vitesse 12 (envoyée 0), couple 12 (envoyé 0)"],["Servo","SET_CURRENT (paquet 1), SET_RPM (3), SET_POS (4)"],["SET_POS","position en degrés × 10 000, entier 32 bits"],["SET_CURRENT","courant en A × 1000, entier 32 bits"],["Retour","trame d'état à 200 Hz : position 0,1°, vitesse ERPM, courant 0,01 A, température, erreur"]],k:"Retard ≈ 7 ms mesuré ; controller_balance.py parle de 12 ms ; la simulation tire 6 à 18 ms.",s:"mit.py, canio.py ; manuel CubeMars §2"},
+mit:{t:"Loi MIT (force control)",z:"drv",w:"Drive · firmware CubeMars",r:"non documentée",d:[["Loi","iq_ref = kp_MIT · (θ* − θ) + kd_MIT · (ω* − ω) + τ_ff, puis limite de couple"],["Unités","mesuré le 30/11 : Iq = kp_MIT × écart, en ampères ; kp en A/rad, kd en A·s/rad"],["Bande passante","≈ 6 Hz à kp 200 / kd 5 envoyés tels quels, retard 11–13 ms (thèse, jambe à vide)"]],k:"L'oscillation s'accroche ici : une fois lancée, elle continue même à kp = kd = 0.",s:"manuel CubeMars p. 31 ; journaux 25/11 §5.4, 30/11 §5.3 et §5.10"},
+pos:{t:"Boucle de position (servo)",z:"drv",w:"Drive · mode servo",r:"non documentée",d:[["Type","proportionnelle seule"],["Gain","kp 0,006 (came gauche), 0,003 (autres cames et cuisses), 0,009 (hanches)"],["Bande passante","≈ 1,9 Hz, retard 19–22 ms (thèse)"]],k:"Utilisée par SET_POS, le maintien manuel. Lente, mais silencieuse.",s:"dynstore.py (DRIVE_GAINS) ; outil CubeMars ; journal 24/11 §6"},
+spd:{t:"Boucle de vitesse (servo)",z:"drv",w:"Drive · mode servo",r:"non documentée",d:[["Type","PI (« ADRC » dans le manuel)"],["Gains","kp 0,002, ki 0,1"]],k:"Elle lisse la consigne de courant avant la boucle de courant : une raison possible du silence du servo.",s:"manuel CubeMars p. 3 ; dynstore.py"},
+cur:{t:"Boucle de courant",z:"drv",w:"Drive · commune à tous les modes",r:"non documentée",d:[["Loi","V = Kp_I · e + Ki_I · ∫e, avec e = iq_ref − iq"],["Gains","came gauche : 0,2067 / 2398 à l'origine, 0,0850 / 980 (≈ ÷ 2,4) depuis le 30/11"],["Réglage","outil CubeMars, page Advanced ; recalculé par l'identification moteur"]],k:"Plus elle est rapide, moins elle a de marge : diviser Kp_I / Ki_I a fait reculer l'oscillation.",s:"journal 30/11 §5.11 et §5.12 ; manuel p. 8"},
+foc:{t:"FOC et onduleur",z:"drv",w:"Drive · électronique de puissance",r:"PWM non documentée",d:[["FOC","courants de phase → Id, Iq ; Id tenu à 0, Iq porte le couple"],["Onduleur","modulation vectorielle, 6 transistors, 3 phases"]],k:"Raies faibles à 7,1 / 7,6 / 9,3 kHz dès que le MIT est engagé, même sans courant.",s:"connaissance générale (FOC, firmware type VESC) ; audio du 25/11"},
+mot:{t:"Moteur AKE90-8",z:"mot",w:"Bobinage, aimants, encodeur",r:"—",d:[["Moteur","KV35, 21 paires de pôles"],["Kt","0,272 N·m/A côté moteur"],["Bobinage","R 164 mΩ, L 235 µH entre phases (datasheet)"]],k:"Le couple est proportionnel à Iq. L'encodeur et les capteurs de courant renvoient θ, ω, Iq.",s:"datasheet AKE90-8 KV35 ; jointmap.py"},
+gear:{t:"Réducteur 8:1",z:"mot",w:"Planétaire",r:"—",d:[["Effet","couple × 8, vitesse ÷ 8"],["Kt en sortie","2,176 × 0,85 ≈ 1,85 N·m/A (rendement mesuré, masse connue)"],["Limites","pic 144,5 N·m, continu 55 N·m"]],k:"Debout, une came tire ≈ 7–12 A, soit ≈ 13–22 N·m.",s:"jointmap.py (KT_EFFICIENCY) ; meta des bundles ; logs du 17–24/11"},
+mech:{t:"Came, bielle, genou",z:"mot",w:"Mécanique de la jambe",r:"—",d:[["Came","manivelle, œil de bielle à 12 cm de l'axe"],["Genou","entraîné par la bielle (4 barres)"],["Autres axes","cuisse : un autre AKE90-8 ; hanche : un AK60-39"]],k:"Le banc du 25/11 a montré que l'oscillation existe sans la jambe.",s:"dash01.xml (CAD) ; journal 25/11 §5.3"}
+};
+const ZONES={pi:"Raspberry Pi",can:"Bus CAN",drv:"Drive CubeMars",mot:"Moteur et mécanique"};
+const MODES={
+mit:{st:["pol","law","safe","can","mit","cur","foc","mot","gear","mech"],ar:["a1","a2","a3","a4","a7","a10","a11","a12","a13"],n:"Politique en MIT : la loi d'impédance tourne dans le drive et attaque directement la boucle de courant."},
+pos:{st:["safe","can","pos","spd","cur","foc","mot","gear","mech"],ar:["a3","a5","a6","a8","a10","a11","a12","a13"],n:"SET_POS : le maintien manuel du daemon. La consigne passe par les boucles de position et de vitesse du servo avant la boucle de courant."},
+cur:{st:["safe","can","cur","foc","mot","gear","mech"],ar:["a3","a9","a10","a11","a12","a13"],n:"SET_CURRENT : la consigne de courant va droit à la boucle de courant. C'est aussi la commande du LIMP."}
+};
+let mode="mit",sel="mit";
+const svg=document.getElementById("casc");
+function box(id,x,y,w,h){const on=MODES[mode].st.includes(id),pick=id===sel,s=S[id];
+ const fill=on?"var(--yel)":"var(--bg)",tc=on?"var(--yelink)":"var(--ink)",sw=pick?3:1.2,op=on?1:.55;
+ return `<g class="act" data-id="${id}" tabindex="0" role="button" aria-label="${s.t}" style="cursor:pointer;opacity:${op}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="var(--ink)" stroke-width="${sw}"/><text x="${x+10}" y="${y+19}" font-size="14" font-weight="700" fill="${tc}">${s.t}</text><text x="${x+10}" y="${y+h-9}" font-size="12" fill="${tc}">${s.r}</text></g>`}
+function arr(id,x1,y1,x2,y2,lab,side){const on=MODES[mode].ar.includes(id);const c=on?"var(--ink)":"var(--line)";const sw=on?2.2:1.2;
+ const tx=side==="l"?x1-8:x1+8,ta=side==="l"?"end":"start",ty=(y1+y2)/2+4;
+ return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2-2}" stroke="${c}" stroke-width="${sw}" marker-end="url(#${on?"ah":"ahg"})"/>${lab?`<text x="${tx}" y="${ty}" font-size="12" text-anchor="${ta}" fill="${on?"var(--ink)":"var(--mute)"}" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${lab}</text>`:""}`}
+function draw(){
+ const W=Math.max(300,svg.clientWidth||600),narrow=W<520;
+ const L=12,lane=narrow?30:64,R=W-lane-8,mw=R-L-24,x0=L+12;
+ const bh=46,gap=narrow?30:32;let y=10,out="",zones=[];
+ const row=(h)=>{const t=y;y+=h+gap;return t};
+ const zone=(k,y1,y2)=>zones.push(`<rect x="${L}" y="${y1-24}" width="${R-L}" height="${y2-y1+34}" rx="8" fill="var(--plane)"/><text x="${L+12}" y="${y1-8}" font-size="13" font-weight="700" fill="var(--mute)">${ZONES[k]}</text>`);
+ y=34;const yp=row(bh),yl=row(bh),ys=row(bh);zone("pi",yp,ys+bh);y+=26;
+ const yc=row(bh);zone("can",yc,yc+bh);y+=26;
+ const half=(mw-14)/2,sh=40,dh=sh*2+16;const ym=row(dh),yu=row(bh),yf=row(bh);zone("drv",ym,yf+bh);y+=26;
+ const yo=row(bh),yg=row(bh),yx=row(bh);zone("mot",yo,yx+bh);
+ const H=y-gap+18;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("height",H);
+ const cx=x0+mw/2,lx=x0+half/2,rx=x0+half+14+half/2;
+ out+=zones.join("");
+ out+=box("pol",x0,yp,mw,bh)+box("law",x0,yl,mw,bh)+box("safe",x0,ys,mw,bh)+box("can",x0,yc,mw,bh);
+ out+=box("mit",x0,ym,half,dh)+box("pos",x0+half+14,ym,half,sh)+box("spd",x0+half+14,ym+sh+16,half,sh);
+ out+=box("cur",x0,yu,mw,bh)+box("foc",x0,yf,mw,bh)+box("mot",x0,yo,mw,bh)+box("gear",x0,yg,mw,bh)+box("mech",x0,yx,mw,bh);
+ out+=arr("a1",cx,yp+bh,cx,yl,narrow?"":"18 actions")+arr("a2",cx,yl+bh,cx,ys,narrow?"":"θ*, kp, kd ×6");
+ out+=arr("a3",cx,ys+bh,cx,yc,"trames");
+ out+=arr("a4",lx,yc+bh,lx,ym,narrow?"":"MIT","l")+arr("a5",rx,yc+bh,rx,ym,narrow?"":"SET_POS");
+ out+=arr("a6",rx,ym+sh,rx,ym+sh+16,"");
+ out+=arr("a7",lx,ym+dh,lx,yu,"iq_ref","l")+arr("a8",rx,ym+dh,rx,yu,"iq_ref");
+ const bx=x0+mw+10;out+=`<path d="M${x0+mw} ${yc+bh/2} H${bx} V${yu+bh/2-2} H${x0+mw+3}" fill="none" stroke="${MODES[mode].ar.includes("a9")?"var(--ink)":"var(--line)"}" stroke-width="${MODES[mode].ar.includes("a9")?2.2:1.2}" marker-end="url(#${MODES[mode].ar.includes("a9")?"ah":"ahg"})"/>`;
+ out+=arr("a10",cx,yu+bh,cx,yf,"tension Vq")+arr("a11",cx,yf+bh,cx,yo,"courants de phase")+arr("a12",cx,yo+bh,cx,yg,"couple")+arr("a13",cx,yg+bh,cx,yx,"couple × 8");
+ const fx=W-lane/2-4;out+=`<path d="M${x0+mw} ${yo+bh/2} H${fx} V${ys+bh/2} H${x0+mw+3}" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>`;
+ out+=`<text transform="translate(${fx-6} ${(ys+yo)/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${narrow?"retour 200 Hz":"retour θ, ω, Iq, T° · 200 Hz"}</text>`;
+ if(!narrow)out+=`<text x="${bx+4}" y="${(yc+yu)/2+60}" font-size="12" fill="var(--mute)" transform="rotate(90 ${bx+4} ${(yc+yu)/2+60})" text-anchor="middle">SET_CURRENT</text>`;
+ svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>`+out;
+}
+function card(){const s=S[sel];document.getElementById("card").innerHTML=`<h3>${s.t}</h3><div class="where">${s.w} · cadence : ${s.r}</div><dl>${s.d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl><p>${s.k}</p><div class="src">Source : ${s.s}</div>`}
+function setMode(m){mode=m;document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));document.getElementById("modeNote").textContent=MODES[m].n;if(!MODES[m].st.includes(sel))sel=MODES[m].st.includes("mit")?"mit":MODES[m].st[2];draw();card()}
+document.querySelectorAll(".modes button").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.m)));
+svg.addEventListener("click",e=>{const g=e.target.closest("[data-id]");if(g){sel=g.dataset.id;draw();card()}});
+svg.addEventListener("keydown",e=>{const g=e.target.closest("[data-id]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sel=g.dataset.id;draw();card();svg.querySelector(`[data-id="${sel}"]`)?.focus()}});
+const roC=new ResizeObserver(draw);roC.observe(svg);setMode("mit");
+
+/* toy current loop */
+const L0=117e-6,Rr=0.082,wc0=8000,Td=100e-6,Tc=50e-6;let g=1;
+const sim=document.getElementById("sim"),curI=document.getElementById("cur");
+function run(){const I=+curI.value,L=L0*(1-0.35*Math.min(I/15,1)),Kp=L0*wc0*g,Ki=Rr*wc0*g;
+ const dt=1e-6,T=3e-3,n=Math.round(T/dt),per=Math.round(Tc/dt),dl=Math.round(Td/Tc);let i=0,integ=0,q=new Array(dl).fill(0),u=0,pts=[],mx=0,tail=0;
+ for(let k=0;k<n;k++){const t=k*dt,ref=t>=2e-4?1:0;if(k%per===0){const e=ref-i;integ+=e*Tc;q.push(Kp*e+Ki*integ);u=q.shift()}i+=(u-Rr*i)/L*dt;mx=Math.max(mx,i);if(t>2.4e-3)tail=Math.max(tail,Math.abs(i-1));if(k%10===0)pts.push([t,i,ref]);if(Math.abs(i)>50){tail=99;break}}
+ const we=g*wc0*L0/L,pm=90-we*(Td+Tc/2)*180/Math.PI;return{pts,we,pm,mx,tail}}
+function drawSim(){const W=sim.clientWidth,H=sim.clientHeight;if(!W)return;const r=run();
+ const m={l:44,r:14,t:16,b:34},x=t=>m.l+(t/3e-3)*(W-m.l-m.r),y=v=>m.t+(1-(Math.max(-0.5,Math.min(2.5,v))+0.5)/3)*(H-m.t-m.b);
+ const p=r.pts.map(([t,v],k)=>`${k?"L":"M"}${x(t).toFixed(1)} ${y(v).toFixed(1)}`).join("");const rf=`M${x(0)} ${y(0)}H${x(2e-4)}V${y(1)}H${x(3e-3)}`;
+ const ticks=[0,1,2,3].map(v=>`<text x="${x(v*1e-3)}" y="${H-12}" font-size="12" text-anchor="middle" fill="var(--mute)">${v} ms</text>`).join("");
+ const yt=[0,1,2].map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="${v===1?1:.6}"/><text x="${m.l-8}" y="${y(v)+4}" font-size="12" text-anchor="end" fill="var(--mute)">${v} A</text>`).join("");
+ sim.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ sim.innerHTML=yt+ticks+`<path d="${rf}" fill="none" stroke="var(--mute)" stroke-width="1.4" stroke-dasharray="4 4"/><path d="${p}" fill="none" stroke="var(--ink)" stroke-width="2.4"/><text x="${W-m.r}" y="${m.t+12}" font-size="12" text-anchor="end" fill="var(--mute)">consigne (pointillés) et courant mesuré</text>`;
+ document.getElementById("pm").textContent=Math.round(r.pm)+"°";
+ document.getElementById("wc").textContent=Math.round(r.we/(2*Math.PI))+" Hz";
+ document.getElementById("verd").textContent=r.tail>0.2?"oscille":r.mx>1.3?"sonne":"propre";
+ document.getElementById("curv").textContent=curI.value+" A"}
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{g=+b.dataset.g;document.querySelectorAll(".seg button").forEach(c=>c.setAttribute("aria-pressed",c===b));drawSim()}));
+curI.addEventListener("input",drawSim);
+const roS=new ResizeObserver(drawSim);roS.observe(sim);
+
+/* rates */
+const RATES=[["Politique",93,"91–95 Hz (visé : 100)",""],["Commandes CAN",93,"idem",""],["Retour drive",200,"200 Hz",""],["IMU",200,"200 Hz",""],["Raie d'oscillation",700,"≈ 700 Hz","osc"],["Raie du MIT engagé",7100,"≈ 7,1 kHz","osc"],["Loi MIT (drive)",3000,"inconnue","unk"],["Boucle de courant",20000,"inconnue (souvent 10–40 kHz)","unk"]];
+const lg=f=>Math.log10(f)/5*100;
+document.getElementById("rates").innerHTML=RATES.map(([a,f,v,c])=>`<div>${a}</div><div class="bar ${c}" style="width:${lg(f).toFixed(1)}%"></div><div class="n" style="white-space:nowrap">${v}</div>`).join("")+`<div></div><div class="axis"><span>1 Hz</span><span>10</span><span>100</span><span>1 k</span><span>10 k</span><span>100 kHz</span></div><div></div>`;
+}
+</script>
+</body>
+</html>
