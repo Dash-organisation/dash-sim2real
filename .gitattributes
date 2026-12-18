@@ -17,6 +17,3 @@
 *.png binary
 *.pdf binary
 *.pptx binary
-
-# Preserve downloaded experiment evidence and frozen source manifests byte-for-byte.
-/docs/experiments/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
