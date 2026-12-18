@@ -20,6 +20,7 @@ Journal: [`DASH01_journal_2026-12-09.md`](../../DASH01_journal_2026-12-09.md). F
 | `fig_runs_stand08_sol.png`, `make_figure.py` | S3–S7: pitch, stiffness, cam torque |
 | `fig_positions_S5-S7.png`, `make_figure_positions.py` | S5–S7: joint positions, measured and target |
 | `fig_runs_stand08_20s.png`, `make_figure_20s.py` | S8–S15: pitch |
+| `Rendu/Rapport/Figures/stand08_2026-12-09/` (report repo) | per-run figures S8–S15, S8 detail, and `stand08_S05-S15_positions` (all ground runs); script `Rendu/Rapport/Figures/scripts/make_stand08_runs.py` |
 | `frames_S8_20s.jpg` | five frames of S8 |
 | `events_blackbox.jsonl.gz` | black box event log, all sessions |
 | `workspace_pi_xshape_sans_protege_genoux.npz` | workspace profile active on the Pi |
