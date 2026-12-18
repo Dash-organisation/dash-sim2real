@@ -177,7 +177,7 @@ BALANCE_IMU_STALE_S = 0.3         # older attitude than this: stop balancing, ho
                                    # correction instead; the policy tolerates 0.2 s the same way
 BALANCE_IMU_LATE_S = 0.05          # the IMU runs at 200 Hz: a sample older than this is a hiccup
 
-# Pelvis slider (pelvis.py, plan DASH01_plan_curseur_bassin_2026-11-30): inside MANUAL, slide the
+# Pelvis slider (pelvis.py, plan in tag pre-cleanup-2026-12-18): inside MANUAL, slide the
 # pelvis fore-aft over flat feet by a table built on the MuJoCo plant (both legs, cams + thighs;
 # hip rolls untouched), in whatever hold law hold_settings chose. The ramp and the guards live
 # HERE, in the 100 Hz loop, not in the browser: a tab that stalls or closes must not be able to

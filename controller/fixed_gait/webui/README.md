@@ -31,7 +31,7 @@ What it does (one page):
 
 After a 48 V power cycle the CubeMars drives cannot be trusted where they say they are: the
 AKE90-8 (cam, thigh) come back exact only **modulo 45°** (one rotor turn; measured 2026-12-02,
-`docs/sim2real/DASH01_journal_2026-12-02.md` §8), and the direction is re-checked by hand. The app
+`docs/sim2real/journal/2026-12-02_journal.md` §8), and the direction is re-checked by hand. The app
 therefore refuses any motion until you either do the wizard:
 
 1. put the robot **standing in its calibration setup** and press *Set zero* (motors are limp), then
@@ -71,6 +71,11 @@ of a reference pose is enough to find the exact zero again.
 2. Open *Capture zero reference — once* under the wizard, type a note (jig, firmware…) and press
    *💾 Capture zero reference* (motors limp, robot still). It writes `data/boot_reference.json`; the
    previous reference is copied, dated, to `data/boot_reference/`.
+
+**Validation still to do** (operator present; not done as of 2026-12-06): calibrate carefully on the jig with the
+wizard, then five times: cut the 48 V, move the legs, put the jig back, power up, press Set ref, and compare with a
+wizard calibration made right after. The difference must stay under 0.5° per joint, `check_stance` must pass and
+Home must work.
 
 **At every power-up**: robot back on the jig, motors limp, press **🎯 Set ref — every power-up (robot on the jig)**
 (step 1 of the wizard, or next to *Re-zero* when a calibration was restored from disk). It reads

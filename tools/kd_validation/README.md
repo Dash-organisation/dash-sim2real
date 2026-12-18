@@ -1,6 +1,6 @@
 # tools/kd_validation — is Kd the sim-to-real problem?
 
-Test plan (French): [`docs/sim2real/DASH01_plan_test_Kd_2026-11-24.md`](../../docs/sim2real/DASH01_plan_test_Kd_2026-11-24.md).
+Test plan (French): [`docs/sim2real/analysis/2026-11-24_analysis_kd-test.md`](../../docs/sim2real/analysis/2026-11-24_analysis_kd-test.md).
 
 **Current frame (2026-11-24, after the power cut on run A): `--frame home`, the default.** No policy
 step any more: every bundle sends the source bundle's *action 0* — target `nominal_ctrl` (the rest

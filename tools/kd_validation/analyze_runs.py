@@ -17,7 +17,7 @@ numbers are its folded trace, read them next to the audio notes):
 
   kp_cmd, kd_cmd      what was asked
   err_deg             mean of target - pos (the static deflection)
-  I_ripple_A          std of (current - its 90 ms moving mean)     [ANALYSE_bruit_moteurs.md §2]
+  I_ripple_A          std of (current - its 90 ms moving mean)     [2026-11-17_analysis_motor-noise.md §2]
   dI_rms_A            rms of the tick-to-tick current change          [run 5 metric]
   v_noise_dps         std of (velocity - its 90 ms moving mean), deg/s
   v_flip              fraction of ticks where the reported velocity changes sign
@@ -43,7 +43,7 @@ import numpy as np
 J = ["hip_roll_L", "cam_L", "thigh_L", "hip_roll_R", "cam_R", "thigh_R"]
 LEG = [1, 2, 4, 5]
 DT = 0.01
-MA = 9                      # 90 ms moving mean, as in ANALYSE_bruit_moteurs.md
+MA = 9                      # 90 ms moving mean, as in 2026-11-17_analysis_motor-noise.md
 COLS = {"t": 0, "pos": 1, "vel": 7, "tau": 13, "amps": 19, "temp": 25, "grav": 31, "gyro": 34,
         "target": 37, "kp": 43, "kd": 49}
 

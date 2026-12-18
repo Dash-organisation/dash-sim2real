@@ -245,7 +245,7 @@ A calibration is not durable across a 48 V power cycle, so this is not optional.
 or use **🎯 Set ref** (below); do not trust a calibration simply restored from disk.
 
 **Deliberate exception since 2026-12-03: Set ref.** The rule above used to say the drives
-"re-randomise" their origin. Measured on 2026-12-02 (`docs/sim2real/DASH01_journal_2026-12-02.md`
+"re-randomise" their origin. Measured on 2026-12-02 (`docs/sim2real/journal/2026-12-02_journal.md`
 §8), they do not: an AKE90-8 (cam, thigh) has one single-turn absolute encoder on the rotor, so at
 power-up its output angle is exact *within a 45° sector* (one rotor turn) and only the sector can be
 wrong. Untouched joints came back off by exact multiples of 45° (within 0.2°). So a calibration can

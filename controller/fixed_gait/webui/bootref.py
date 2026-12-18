@@ -1,6 +1,6 @@
 """Boot reference ("Set ref"): restore the session calibration at power-up from a jig reference.
 
-Measured on 2026-12-02 (docs/sim2real/DASH01_journal_2026-12-02.md, section 8): the AKE90-8 drives
+Measured on 2026-12-02 (docs/sim2real/journal/2026-12-02_journal.md, section 8): the AKE90-8 drives
 (cam, thigh) have ONE encoder, single-turn absolute, on the rotor side of the 8:1 gearbox. One rotor
 turn is 45 deg at the output. At power-up the drive knows the output angle exactly WITHIN its 45 deg
 sector but may pick the wrong sector: after a 48 V power cycle the raw angle is the old one plus an

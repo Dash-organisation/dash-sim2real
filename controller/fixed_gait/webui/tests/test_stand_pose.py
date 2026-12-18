@@ -26,7 +26,7 @@ def test_home_targets_the_measured_equilibrium_pose(robot):
 
 def test_home_pose_is_the_2026_12_06_equilibrium():
     """The targets sent during the 2026-12-06 equilibrium (zero reference frame, capture
-    Logs/DASH01_bassin_2026-12-06/pelvis_20260823_090340_+70mm.json), rounded to 0.01 deg."""
+    logs/2026-12-06_pelvis/pelvis_20260823_090340_+70mm.json), rounded to 0.01 deg."""
     assert daemon_mod.HOME_POSE_DEG == {"left.abd": -25.0, "left.cam": 51.47, "left.thigh": 9.55,
                                         "right.abd": -25.0, "right.cam": 51.25,
                                         "right.thigh": 9.28}

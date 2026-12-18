@@ -15,7 +15,7 @@ scp -r nemo@100.127.143.113:running_controller/fixed_gait* "C:\Users\Nathann\Dow
     cd ~/running_robot/robot && ../.venv/bin/python tools/mit_bench.py --channel can1 --id 105 --phase A --dry-run
 
 One drive, unlinked from the leg, with the daemon stopped. Runs the phase A steps of
-docs/sim2real/DASH01_plan_banc_came_2026-11-25.md with speed/current/temperature/error/silence/runaway
+docs/sim2real/journal/2026-11-25_journal.md with speed/current/temperature/error/silence/runaway
 guards; every stop releases (1 s of ticks "MIT limp frame, then SET_CURRENT 0", then SET_CURRENT 0).
 `--hold --kp K --kd D` holds one MIT setpoint until Ctrl+C. `--phase B` is the blocked-cam bench
 (cam against a rigid stop, Iq set by the MIT target offset, capped at 12 A): `--proof` load-tests

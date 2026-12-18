@@ -4,7 +4,7 @@
 READ-ONLY: only HTTP GETs on the running web UI (/api/sensors, /api/state_hot). It sends nothing
 to the motors and changes no setting. The robot must already be holding its pose (SET_POS).
 
-Method (docs/sim2real/DASH01_plan_jumeau_2026-11-30.md, M2b). The robot hangs from ONE cord tied
+Method (docs/sim2real/journal/2026-11-30_journal.md §5.9, M2b). The robot hangs from ONE cord tied
 to one hole of the top plate. At rest the centre of mass (CoM) is on the vertical through the
 cord's attachment point. The accelerometer at rest measures the world-up direction in the
 sensor's frame, which gives that vertical in the torso frame. Two hangs from two different holes

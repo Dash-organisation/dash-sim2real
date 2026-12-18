@@ -5,7 +5,7 @@
            [--sync-audio-t S] [--sync-data-t S] [--sync-search S]
 
 Input: the session .npz written on the Pi (every status frame of the drive, the step table, the
-journal). Plan: docs/sim2real/DASH01_plan_banc_came_2026-11-25.md.
+journal). Journal: docs/sim2real/journal/2026-11-25_journal.md.
 
 Without audio, per step (and per sub-phase: still / press / turn):
   rx_hz         feedback rate actually received
@@ -482,7 +482,7 @@ def markdown(res):
                                 for q in v["lines"]) or "none"
                 L.append("| {} | {:.1f} | {} |".format(lab, v["rms_dBFS"], txt))
     L += ["", "## Figures", ""] + ["- `{}`".format(f) for f in res["figures"]]
-    L += ["", "Reading the results: plan §6 (docs/sim2real/DASH01_plan_banc_came_2026-11-25.md)."]
+    L += ["", "Reading the results: table in tools/mit_bench/README.md (Lecture des résultats)."]
     return "\n".join(L) + "\n"
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Free-cam bench: is the AKE90-8 force-control ("MIT") oscillation in the drive, or in the leg?
 
-Plan: docs/sim2real/DASH01_plan_banc_came_2026-11-25.md. Operator procedure: tools/mit_bench/README.md
+Results: docs/sim2real/journal/2026-11-25_journal.md. Operator procedure: tools/mit_bench/README.md
 (repo root). Offline analysis (Mac, with the phone audio): tools/mit_bench/analyze.py.
 
 The left cam (can1, id 105) is screwed on its motor but NOT linked to the leg: a small inertia

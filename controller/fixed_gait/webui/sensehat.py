@@ -63,7 +63,7 @@ I2C_BUS = 1
 # 9.8%) and left the noise unchanged. But the age of the sample the 100 Hz control tick reads went
 # from 1.4 ms to 6.2 ms (p50), and from 5.6 to 10.3 ms (p99) -- `fast()` is stamped BEFORE the
 # ~1.7 ms I2C read, on top of the longer period. The simulator models no sensor delay at all, so
-# that is ~5 ms the policy never trained with. Data: SimToReal/DASH01_plan_C_RAPPORT.md section 7.4.
+# that is ~5 ms the policy never trained with. Data: docs/sim2real/analysis/2026-11-20_analysis_plan-c-raw-can.md section 7.4.
 # Fewer samples only makes sense together with reading the IMU in phase with the control tick.
 IMU_HZ = 200.0          # AHRS update rate (also the accel/gyro I2C read rate)
 MAG_HZ = 25.0           # magnetometer read rate

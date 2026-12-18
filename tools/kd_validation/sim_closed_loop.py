@@ -11,7 +11,7 @@ the noise and the domain randomization turned off:
 
 Used by the Kd validation test to (1) take a policy step from a run where the policy stands in
 simulation, and (2) check that the same step, FROZEN (constant target/kp/kd), still stands in the
-simulation, and what changing kd does there. See docs/sim2real/DASH01_plan_test_Kd_2026-11-24.md.
+simulation, and what changing kd does there. See docs/sim2real/analysis/2026-11-24_analysis_kd-test.md.
 """
 import os
 import sys

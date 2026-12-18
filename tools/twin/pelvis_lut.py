@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pelvis fore-aft table for the web UI's manual control (plan DASH01_plan_curseur_bassin_2026-11-30).
+"""Pelvis fore-aft table for the web UI's manual control (plan in tag pre-cleanup-2026-12-18).
 
 For a pelvis offset dx (mm, + = pelvis forward over the feet), the (cam, thigh) of each leg that keep
   - the foot's orientation relative to the torso equal to the reference (foot stays parallel to the
