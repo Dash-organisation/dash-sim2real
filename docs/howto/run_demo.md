@@ -151,7 +151,7 @@ To clear an E-STOP sent by software: `curl -X POST http://192.168.4.1:8081/api/e
 | `a standing start goes from the SET_POS hold` | MIT hold is on. Start `runningrobot-ui`, release the motors and untick it |
 | `... deg from the policy's start pose` | A joint is more than 1° away from the start pose. Run `pose` again |
 | `the IMU mount rotation has not been calibrated` | Calibrate the IMU in the *Gyro calibration* panel |
-| `... from the safe-workspace edge` | The active workspace profile is not the right one. Load `xshape_sans_protege_genoux`, the profile active on 9 December, in the *Safe workspace* panel |
+| `... from the safe-workspace edge` | The active workspace profile is not the right one. Load `xshape_sans_protege_genoux`, the profile used on 9 and 16 December, in the *Safe workspace* panel |
 | `the approach did not converge` | Seen with a start declared as hung. On its feet, the robot needs `--standing` |
 | `telemetry stale by ... ms` | No message from the motors for more than 50 ms. The motors were released. The cause is not known. Check that the page is closed, then start again from `pose` |
 | The robot switches off | Check the battery voltage and the alarms in the DALY app, then the connectors |
