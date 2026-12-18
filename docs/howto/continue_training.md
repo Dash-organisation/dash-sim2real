@@ -135,7 +135,7 @@ Then complete the entry in `docs/rl/EXPERIMENTS.md` with the main result and a l
 
 ### 7. Test on the robot
 
-Follow the main [README](../../README.md): section 5 to deploy, section 6 to run a policy, section 8 for the checks. Someone must be next to the robot, with the E-STOP within reach. Write what happened in `docs/sim2real/journal/YYYY-MM-DD_journal.md`, and put the raw logs in `dash-reports/sim2real-logs/`.
+Follow [`run_demo.md`](run_demo.md) to deploy and run the policy, with the name of your file, and section 8 of the main [README](../../README.md) for the checks. Someone must be next to the robot, with the E-STOP within reach. Write what happened in `docs/sim2real/journal/YYYY-MM-DD_journal.md`, and put the raw logs in `dash-reports/sim2real-logs/`.
 
 ### 8. Merge
 
