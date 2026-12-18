@@ -253,7 +253,7 @@ def main():
 <h2>Clearance and contact detail</h2><img src="figures/clearance01_trace.png"><p>Whole-foot height is the lower of the oriented heel/toe pad surfaces. Grey bands show force-qualified contact; proximity alone is not a contact. Trace uses frozen-model forward kinematics aligned to saved MJX contact flags.</p>
 <h2>Training progress and clearance consistency</h2><img src="figures/clearance01_learning.png">
 <p>Nominal evaluations do not establish robustness to pushes, different speeds or hardware. Qualification retains the full existing criteria; it was not relaxed after training.</p>
-<p><a href="../docs/clearance01-experiment-report.md">Experiment report</a> | <a href="data/clearance01/evaluations.csv">Evaluation data</a> | <a href="data/clearance01/replay-summary.json">Replay measurements</a> | <a href="flatfeet-clearance.md">Earlier clearance baseline</a></p>
+<p><a href="../docs/clearance01-experiment-report.md">Experiment report</a> | <a href="data/clearance01/evaluations.csv">Evaluation data</a> | <a href="data/clearance01/replay-summary.json">Replay measurements</a> | <a href="../docs/report-archive/flatfeet-clearance.md">Earlier clearance baseline</a></p>
 <script>function rate(r){document.querySelectorAll('video').forEach(v=>v.playbackRate=r)}</script></html>"""
     (ROOT / "report/clearance01-videos.html").write_text(html, encoding="utf-8")
     print(json.dumps(rows, indent=2))

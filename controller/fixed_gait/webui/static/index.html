@@ -52,6 +52,8 @@
         <span id="calib-summary-text"></span>
         <span class="spacer"></span>
         <button id="btn-recal-zero" class="btn">📍 Re-zero (re-capture + re-check directions)</button>
+        <button id="btn-set-ref-2" class="btn" title="After a 48 V power cycle: robot on the jig,
+restore the zero from the zero reference (lost 45° sectors corrected)">🎯 Set ref — every power-up (robot on the jig)</button>
         <button id="btn-recal-reset" class="btn">Reset calibration</button>
       </div>
     </div>
@@ -65,7 +67,9 @@
         recorded as those angles. <b>Not kneeling</b> any more — a kneeling capture would put every
         joint ~25–55° off. Motors are limp — move the legs by hand.</p>
         <div id="wiz-live" class="wiz-live"></div>
-        <button id="btn-set-zero" class="btn primary">📍 Set zero (capture all 6)</button>
+        <button id="btn-set-zero" class="btn primary" title="Once, robot on the jig, to build the zero reference (or when Set ref is refused)">📍 Set zero — once (capture all 6)</button>
+        <button id="btn-set-ref" class="btn" title="Robot on the jig: restore the zero from the
+zero reference instead of posing it by hand (lost 45° sectors corrected)">🎯 Set ref — every power-up (robot on the jig)</button>
       </div>
 
       <div id="wiz-step2" class="hidden">
@@ -82,6 +86,22 @@
         </div>
       </div>
     </div>
+
+    <div id="bootref-result" class="bootref-result hidden"></div>
+
+    <details id="bootref-panel" class="bootref-panel">
+      <summary>Capture zero reference — once
+        <span id="bootref-ref-text" class="hint">—</span></summary>
+      <p class="hint"><b>Once</b> (zero): robot <b>on the jig</b>, full wizard (📍 Set zero +
+      directions), then <b>Capture zero reference</b>.<br>
+      <b>Every power-up</b>: robot back on the jig, <b>🎯 Set ref</b>, Apply.<br>
+      A zero reference 2° off shifts every pose by 2°, with no alarm: do the wizard carefully.
+      Redo it after changing a motor, a board, the firmware, the jig or the robot's shape.</p>
+      <div class="row">
+        <input id="bootref-note" type="text" placeholder="note (jig, firmware, remarks)" size="40">
+        <button id="btn-bootref-capture" class="btn">💾 Capture zero reference</button>
+      </div>
+    </details>
   </section>
   <section class="panel" id="panel-workspace">
     <h2>Safe workspace
@@ -356,9 +376,9 @@ the other way round">⇄ flip left/right</button>
     <div class="row">
       <button id="btn-hold" class="btn primary">Hold pose (enter manual)</button>
       <button id="btn-home" class="btn" title="Slow guided move to the standing pose, in the hold law below
-(SET_POS or MIT): the equilibrium found on the robot on 2026-11-30 with the pelvis slider (HOME_POSE_DEG,
-controller/deploy/stand_pose.py): abd −25°, cam +50.90° / +50.68°, thigh +8.71° / +8.45°, left / right,
-soles flat, torso level, pelvis ~+78 mm on the slider's table. Not the pose the drives are zeroed in:
+(SET_POS or MIT): the equilibrium found on the robot on 2026-12-06 with the pelvis slider (HOME_POSE_DEG,
+controller/deploy/stand_pose.py), in the zero-reference frame: abd −25°, cam +51.47° / +51.25°,
+thigh +9.55° / +9.28°, left / right, pelvis +70 mm on the slider's table. Not the pose the drives are zeroed in:
 that is the model's standing pose (cam +55.5° / +55.3°, thigh +17.1° / +16.8°), the slider's 0 mm.">🏠 Home (slow → standing pose)</button>
       <button id="btn-center" class="btn" title="Slew both legs to the centre of the largest safe
 box in the workspace — the pose with the most room in every direction. Same slow guided move as
@@ -454,8 +474,8 @@ If it oscillates: lower Kp first, then Kd (the servo lags ~0.1 s, so too much D 
       <span class="hint" title="Slide the pelvis fore/aft over flat feet (+ = pelvis forward), soles
 parallel to the torso, both legs together, hip rolls untouched. The cam / thigh offsets come from a
 table solved on the MuJoCo plant (tools/twin/pelvis_lut.py); 0 is the (trimmed) MODEL standing
-pose, and 🏠 Home stands the robot at ~+78 mm, where the slider picks up: press 🏠 Home first.
-Back to 0 goes to the model pose, ~78 mm further back than Home, CoM ~48 mm behind mid-sole (table). MANUAL only, in the hold law above (SET_POS or MIT). The daemon ramps it at
+pose, and 🏠 Home stands the robot at +70 mm, where the slider picks up: press 🏠 Home first.
+Back to 0 goes to the model pose, 70 mm further back than Home, CoM ~48 mm behind mid-sole (table). MANUAL only, in the hold law above (SET_POS or MIT). The daemon ramps it at
 5 mm/s and FREEZES it (holds, never limp) on |IMU pitch| &gt; 15°, a cam / thigh current &gt; 15 A,
 a stale IMU or a refused target. Back to 0 lifts a freeze and is not frozen on the way back.
 A jog, Home, Centre, Balance or leaving MANUAL lets the slider go.">pelvis fore/aft:</span>

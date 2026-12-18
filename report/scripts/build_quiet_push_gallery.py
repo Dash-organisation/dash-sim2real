@@ -27,7 +27,7 @@ def main():
 <p>All models use their saved best quiet-pose policy, unchanged. Foot lifts and shifts are allowed during this evaluation so recovery remains visible. Survival, regaining a five-second quiet hold, and a quiet final five-second window are reported separately. Physical failures freeze visibly; no reset is spliced into a video.</p>
 <p>The plots cover four directions and two paired noise realizations,66trials per model. Videos show the first noise realization, forward and left directions. Counts out of two are exploratory observations, not proven safety limits.</p>
 <p>Speed: <button onclick="rate(.25)">0.25x</button><button onclick="rate(.5)">0.5x</button><button onclick="rate(1)">1x</button></p>
-<p><a href="quiet-push01-results.md">Protocol, plots and results</a> · <a href="quiet01v2-videos.html">Original quiet-pose videos</a></p>'''+graph+''.join(cards)+'''<script>function rate(r){document.querySelectorAll('video').forEach(v=>v.playbackRate=r)}</script></html>'''
+<p><a href="../docs/report-archive/quiet-push01-results.md">Protocol, plots and results</a> · <a href="quiet01v2-videos.html">Original quiet-pose videos</a></p>'''+graph+''.join(cards)+'''<script>function rate(r){document.querySelectorAll('video').forEach(v=>v.playbackRate=r)}</script></html>'''
     (REPORT/'quiet-push01-videos.html').write_text(page,encoding='utf-8')
     print('Push gallery updated',flush=True)
 

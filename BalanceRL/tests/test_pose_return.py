@@ -118,6 +118,29 @@ class PosePhaseTests(unittest.TestCase):
         self.assertFalse(m['success'])
         self.assertFalse(self.s['returning'])
 
+    def test_upright_mode_allows_drift_and_a_missed_recovery_deadline(self):
+        self.cfg = get_config('stand07_handover_relaxed')
+        shifted = self.xy + np.array([.08, 0.])
+        m = self.tick(xy=shifted, kinematic_quiet=False, pose_ok=False)
+        self.assertTrue(m['quiet_violation'])
+        self.assertFalse(m['task_bad'])
+
+        self.tick(xy=shifted, started=True, kinematic_quiet=False, pose_ok=False)
+        expirations = 0
+        for _ in range(500):
+            m = self.tick(xy=shifted, kinematic_quiet=False, pose_ok=False)
+            expirations += int(m['expired'])
+            self.assertFalse(m['task_bad'])
+            self.assertFalse(m['success'])
+        self.assertEqual(expirations, 1)
+
+        for _ in range(505):
+            m = self.tick(xy=shifted, pose_ok=True)
+        self.assertTrue(m['quiet_ok'])
+        self.assertFalse(m['success'])
+        outside = self.xy + np.array([self.cfg.recovery_episode_radius_m + .01, 0.])
+        self.assertTrue(self.tick(xy=outside)['task_bad'])
+
 
 if __name__=='__main__':
     unittest.main()

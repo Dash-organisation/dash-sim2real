@@ -8,7 +8,8 @@ workspace, governor, rate guard, dead-man, black box. This script only sends the
 panel's buttons send.
 
     python3 policy_cli.py pose standing04_xshape_best.npz     # MANUAL, slow move to the start pose
-    python3 policy_cli.py run  standing04_xshape_best.npz --allow-uncalibrated-thermal
+    python3 policy_cli.py run  standing04_xshape_best.npz --standing --allow-uncalibrated-thermal
+                                        # --standing: on its feet | --hung: feet off the ground
     python3 policy_cli.py stop          # soft stop of a running policy (--hard: gains to zero NOW)
     python3 policy_cli.py limp          # release every motor (0 A), after a run
     python3 policy_cli.py estop         # E-STOP
@@ -22,7 +23,7 @@ long as the run lasts:
   * the script dies / ssh drops / Wi-Fi drops -> no more keepalive -> the daemon soft-stops in 1.5 s
 At the end it saves the 200 Hz run log (data/policyruns/) and prints the timing summary.
 
-Runs last at most MAX_SECONDS (10 s, the operator's limit). Best run ON THE PI, so the dead-man
+Runs last at most MAX_SECONDS (20 s, the operator's limit; 10 s by default). Best run ON THE PI, so the dead-man
 does not depend on the Wi-Fi, and it pins itself to cores 2-3, away from the daemon:
     ssh nemo@192.168.4.1
     cd ~/running_robot/robot && python3 tools/policy_cli.py pose standing04_xshape_best.npz
@@ -42,7 +43,8 @@ import time
 import urllib.error
 import urllib.request
 
-MAX_SECONDS = 10.0             # the operator's cap for a run started from here
+MAX_SECONDS = 20.0             # the operator's cap for a run started from here (10 until 2026-12-09)
+DEFAULT_SECONDS = 10.0
 KEEPALIVE_S = 0.4              # 2.5 Hz; the daemon's dead-man is 1.5 s -> ~3 missed before a stop
 APPEAR_GRACE_S = 3.0           # like the panel: "no run in the state" right after arming = not yet
 POSE_TIMEOUT_S = 90.0
@@ -213,8 +215,13 @@ def cmd_run(api, a):
     # may start from LIMP, as in the panel
     if s.get("mode") != "MANUAL" and not (a.hung and s.get("mode") == "LIMP"):
         die("the robot is in {}, not MANUAL: run `pose` first".format(s.get("mode")))
+    if a.standing and "standing" not in (s.get("policy_start") or []):
+        die("this daemon does not know --standing (old code still running): it could drop the robot "
+            "on the kp-40 approach. Support the robot, then restart runningrobot-webui")
     if not a.yes:
-        ans = input("Robot in the harness, E-STOP within reach, web UI closed? [y/N] ")
+        ans = input("Robot {}, E-STOP within reach, web UI closed? [y/N] ".format(
+            "STANDING on its soles, harness attached" if a.standing
+            else "HUNG in the harness, feet unloaded"))
         if ans.strip().lower() not in ("y", "yes", "o", "oui"):
             die("not armed", 2)
     spec = {"file": a.file, "supported": True, "max_seconds": float(a.seconds),
@@ -225,6 +232,8 @@ def cmd_run(api, a):
         spec["skip_jointmap_check"] = True
     if a.hung:
         spec["hung"] = True
+    if a.standing:
+        spec["standing"] = True
     if a.no_worker:
         spec["worker"] = False
     pin_off_daemon_cores()
@@ -264,7 +273,7 @@ def cmd_run(api, a):
                 print("-> leaving; the dead-man stops whatever is left within 1.5 s")
                 return 3
             try:
-                st, d = api.call("/api/policy/keepalive", {}, timeout=1.0)
+                st, d = api.call("/api/policy/keepalive", {"brief": True}, timeout=1.0)
             except (urllib.error.URLError, OSError) as e:
                 print("   keepalive failed: {}".format(e))
                 d = {}
@@ -357,13 +366,17 @@ def main(argv=None):
     p.add_argument("--takeover", action="store_true")
     r = sub.add_parser("run", help="arm, hold the dead-man, save the log")
     r.add_argument("file")
-    r.add_argument("--seconds", type=float, default=MAX_SECONDS,
+    r.add_argument("--seconds", type=float, default=DEFAULT_SECONDS,
                    help="run length, at most {:.0f} (default %(default)s)".format(MAX_SECONDS))
     r.add_argument("--allow-uncalibrated-thermal", action="store_true",
                    help="the panel's 'run with PLACEHOLDER thermal parameters' box")
     r.add_argument("--skip-jointmap-check", action="store_true",
                    help="the panel's 'run with an UNVERIFIED joint map' box")
-    r.add_argument("--hung", action="store_true", help="the robot is hung, not standing")
+    how = r.add_mutually_exclusive_group(required=True)
+    how.add_argument("--standing", action="store_true",
+                     help="the robot stands on its soles: straight from the pose to the policy")
+    how.add_argument("--hung", action="store_true",
+                     help="the robot hangs, feet unloaded: kp-40 approach first")
     r.add_argument("--no-worker", action="store_true", help='"worker": false (control law in the daemon)')
     r.add_argument("--yes", action="store_true", help="do not ask for the harness confirmation")
     r.add_argument("--takeover", action="store_true")

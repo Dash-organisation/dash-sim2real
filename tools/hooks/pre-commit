@@ -1,11 +1,11 @@
 #!/bin/sh
-# Refuse staged files larger than 1 MiB, except deployed policies and warm-start checkpoints.
+# Refuse staged files larger than 1 MiB, except deployed policies, warm-start checkpoints and the xshape meshes.
 # Heavy outputs (videos, progress logs, archives, traces) go to dash-reports: tools/sync_reports.sh
 # Bypass once, on purpose:  git commit --no-verify
 LIMIT=1048576
 big=$(git diff --cached --name-only --diff-filter=AM -z | xargs -0 -I{} sh -c '
   case "$1" in
-    controller/deploy/bundles/*.npz|checkpoints/*/best.msgpack|checkpoints/*/*/best.msgpack) exit 0 ;;
+    controller/deploy/bundles/*.npz|xshape_closed/meshes/*.stl|checkpoints/*/best.msgpack|checkpoints/*/*/best.msgpack) exit 0 ;;
   esac
   s=$(git cat-file -s ":$1" 2>/dev/null || echo 0)
   [ "$s" -gt '"$LIMIT"' ] && printf "  %s (%s KiB)\n" "$1" $((s / 1024))

@@ -685,6 +685,14 @@ def test_the_keepalive_carries_the_daemon_state(client):
     assert j["state"]["mode"] in daemon_mod.MODES
 
 
+def test_the_brief_keepalive_feeds_the_dead_man_without_the_whole_state(client):
+    c, d = client
+    d._pol_deadman = -1e9
+    j = c.post("/api/policy/keepalive", json={"brief": True}).get_json()
+    assert j == {"ok": True, "state": {"policy": None}}
+    assert d._deadman_age() < 5.0
+
+
 def test_saving_with_nothing_to_save_is_a_404_not_a_crash(client):
     c, _d = client
     assert c.post("/api/policy/run/save", json={}).status_code == 404
@@ -1382,6 +1390,76 @@ def test_declared_hung_but_loaded_is_refused_and_held(staged_v2):
         assert wait_mode(d, "MANUAL")
     finally:
         mp.undo()
+
+
+@needs_v2
+def test_declared_standing_with_light_cams_hands_over_and_is_held_at_the_end(staged_v2):
+    """2026-12-09: at the STAND-08 pose the cams read 1.5 / 0.1 A, under the threshold.
+    Declared standing, the run must never touch the kp-40 approach, and a soft end must hold."""
+    d, _cal, name = staged_v2
+    _to_policy_pose(d, name)
+    mp = pytest.MonkeyPatch()
+    phases = []
+    real_send = d._policy_send
+
+    def send(p, target, kp, kd):
+        phases.append(p["phase"])
+        return real_send(p, target, kp, kd)
+    try:
+        mp.setattr(d, "_policy_send", send)
+        ok, why, info = d.policy_arm(v2_spec(hung=False, standing=True))
+        assert ok, why
+        assert info["standing"] is True
+        p = keep_alive_until(d, lambda p: p["phase"] in ("run", "done"), timeout=10.0)
+        assert p["phase"] == "run", p.get("exit_reason")
+        assert p["branch"] == "stand"
+        assert max(abs(p["tau_meas"][1]), abs(p["tau_meas"][4])) < daemon_mod.POLICY_STAND_TAU_NM
+        assert phases[0] == "handover" and "approach" not in phases
+        d.policy_stop(hard=False)
+        keep_alive_until(d, lambda p: p["phase"] == "done", timeout=5.0)
+        assert wait_mode(d, "MANUAL"), "a standing robot must be held, not dropped"
+    finally:
+        mp.undo()
+
+
+@needs_v2
+@pytest.mark.parametrize("hard", [False, True])
+def test_the_garbage_collector_is_off_during_a_run_and_back_on_after(staged_v2, hard):
+    import gc
+    d, _cal, name = staged_v2
+    _to_policy_pose(d, name)
+    assert gc.isenabled()
+    try:
+        ok, why, info = d.policy_arm(v2_spec(hung=False, standing=True))
+        assert ok, why
+        assert info["gc_ms"] >= 0.0
+        p = keep_alive_until(d, lambda p: p["phase"] in ("run", "done"), timeout=10.0)
+        assert p["phase"] == "run", p.get("exit_reason")
+        assert not gc.isenabled()
+        b = d.policy_brief()
+        assert b["running"] is True and b["phase"] == "run" and b["rate_hz"] > 0
+        d.policy_stop(hard=hard)
+        keep_alive_until(d, lambda p: p["phase"] == "done", timeout=5.0)
+        time.sleep(0.1)
+        assert gc.isenabled() and d.policy_brief()["running"] is False
+    finally:
+        gc.enable()
+
+
+@needs_v2
+def test_declared_standing_still_needs_the_policy_pose(staged_v2):
+    d, _cal, _name = staged_v2
+    d.request_mode("MANUAL")
+    assert wait_mode(d, "MANUAL")
+    ok, why, _ = d.policy_arm(v2_spec(hung=False, standing=True))
+    assert not ok and "default_motor_pos" in why, why
+
+
+@needs_v2
+def test_standing_and_hung_together_are_refused(staged_v2):
+    d, _cal, _name = staged_v2
+    ok, why, _ = d.policy_arm(v2_spec(hung=True, standing=True))
+    assert not ok and "not both" in why
 
 
 @needs_v2

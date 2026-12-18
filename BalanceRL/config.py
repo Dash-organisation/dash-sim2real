@@ -46,6 +46,10 @@ class Config:
     recovery_probe_every: int = 200
     recovery_probe_trials: int = 240        # 40 quiet + 200 pushes, 25 per sector
     recovery_pose_return: bool = False
+    robust_pose_recovery: bool = False
+    upright_success: bool = False          # full episode within the workspace; pose hold is diagnostic
+    recovery_no_push_fraction: float = .20
+    handover_bank: str = ''                 # precomputed free-base starts after the fixed MIT frame
     quiet_reference_path: str = ''
     return_balance_dwell_s: float = .25
     return_begin_s: float = 4.0             # start final quiet streak after regaining balance
@@ -68,8 +72,11 @@ class Config:
     quiet_pose_probe_every: int = 200
     quiet_pose_weight: float = 3.
     quiet_pose_max_foot_drift_m: float = .05
-    quiet_pose_retention_eval: bool = False  # separate longer diagnostic; never used for PPO
+    quiet_pose_retention_eval: bool = False  # strict pose score also requires a final hold
     quiet_pose_retention_s: float = 20.
+    quiet_pose_planted_hold: bool = False
+    quiet_pose_min_quiet_fraction: float = .95
+    quiet_pose_max_quiet_gap_s: float = .20
 
     # ----- the operator hold (how this robot is really started) -----------------------------------
     # The base is supported for the first hold_s of the episode, then let go -- the bring-up the
@@ -92,7 +99,7 @@ class Config:
     q_scale: tuple = (0.25, 0.50, 0.50, 0.25, 0.50, 0.50)
     drive_kp: tuple = (120.0, 200.0, 200.0, 120.0, 200.0, 200.0)   # a_kp = 0
     drive_kd: tuple = (4.0, 5.0, 5.0, 4.0, 5.0, 5.0)               # a_kd = 0
-    kp_lo: float = 20.0
+    kp_lo: float | tuple[float, ...] = 20.0  # scalar or one floor per actuator
     kp_hi: float = 500.0                    # joint-space stiffness limit (N*m/rad)
     kd_lo: float = 0.2
     kd_hi: float = 5.0                      # joint-space damping limit (N*m*s/rad)
@@ -344,6 +351,42 @@ for _name in ('v1', 'v2', 'xshape', 'xshape_measured_fwd'):
 
 PRESETS['quiet_xshape_measured_fwd']['quiet_pose_retention_s'] = 30.
 
+_quiet_forward = PRESETS['quiet_xshape_measured_fwd']
+PRESETS['stand08_quiet_provisional'] = dict(
+    _quiet_forward, model_path='model/stand_xshape_measured_home_dec06.xml',
+    quiet_reference_path='model/quiet_xshape_measured_home_dec06.json',
+    quiet_pose_bank='model/quiet_resets_xshape_measured_home_dec06.npz',
+    kp_lo=(20., 125., 125., 20., 125., 125.), w_gain=0., w_sym=.5,
+    dr_kp=.15, dr_kv=.20, dr_joint_zero_deg=1., ctrl_jitter_ms=3., ctrl_drop_prob=.05,
+)
+PRESETS['stand08_planted_hold'] = dict(
+    PRESETS['stand08_quiet_provisional'], episode_s=30., total_steps=50_000_000,
+    quiet_pose_planted_hold=True, quiet_pose_retention_eval=True,
+    quiet_pose_level_start=1, eval_every=200, ckpt_every=100,
+)
+
+PRESETS['stand07_pilot'] = dict(
+    _quiet_forward, quiet_pose_tracking=False, recovery_steps=True,
+    recovery_pose_return=True, robust_pose_recovery=True, return_pose_weight=3.,
+    recovery_no_push_fraction=1./3., quiet_pose_level_start=2,
+    episode_s=30., push_first_s=(5., 10.), push_interval_s=(100., 100.),
+    push_level_start=.10318,  # 15 N for 100 ms at the nominal 14.54 kg
+    learning_rate=1e-5, lr_max=3e-5, total_steps=8_000_000,
+    recovery_probe_every=110, eval_every=220,
+)
+PRESETS['stand07_conservative'] = dict(
+    PRESETS['stand07_pilot'], recovery_no_push_fraction=.50,
+    learning_rate=3e-6, lr_min=1e-6, lr_max=5e-6, target_kl=.005,
+    n_epochs=2, est_lr=1e-4, eval_every=110,
+)
+PRESETS['stand07_handover'] = dict(
+    PRESETS['stand07_conservative'], handover_bank='model/handover_xshape_measured_fwd.npz',
+    com_shift_m=(.015, 0., 0.), dr_mass_global=.05, dr_mass_body=0.,
+    dr_inertia=0., dr_com_offset=0., dr_gravity_tilt_deg=0., dr_joint_damping=0.,
+    dr_friction_range=(1., 1.), dr_effective_gain_range=(1., 1.), dr_torque=0.,
+)
+PRESETS['stand07_handover_relaxed'] = dict(PRESETS['stand07_handover'], upright_success=True)
+
 
 def get_config(name="balance", **over) -> Config:
     if name not in PRESETS:
@@ -367,5 +410,5 @@ def config_from_dict(d: dict) -> Config:
         if k in names:
             dflt = getattr(Config(), k)
             kw[k] = tuple(tuple(x) if isinstance(x, list) else x for x in v) \
-                if isinstance(dflt, tuple) and isinstance(v, list) else v
+                if (isinstance(dflt, tuple) or k == 'kp_lo') and isinstance(v, list) else v
     return Config(**kw)

@@ -302,6 +302,6 @@ Message à CubeMars (brouillon, à compléter avec les versions de firmware) :
 - `banc_came_spectrogramme.png`, `relache_mit_vs_setcurrent.png`,
   `robot_debout_politique_B_spectrogramme.png` ;
 - `analyse_run2/` (sortie de `analyze.py` : `summary.md`, `summary.json`, figures par étape).
-- **Plus de 1 MiB, à déplacer vers `dash-reports`** (`tools/sync_reports.sh`) : `audio_run2.m4a`
-  (3,6 Mo) et `analyse_run2/spectrogram.png` (2,0 Mo). L'enregistrement B (`B.m4a`) n'est pas dans
-  le repo.
+- `analyse_run2/spectrogram.png` (2,0 Mo, plus de 1 MiB) est dans
+  [`dash-reports/sim2real-logs/DASH01_banc_came_2026-11-25/`](https://github.com/Dash-organisation/dash-reports/tree/main/sim2real-logs/DASH01_banc_came_2026-11-25).
+  Les enregistrements audio (`audio_run2.m4a`, `B.m4a`) ne sont pas publiés.

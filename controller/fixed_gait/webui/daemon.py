@@ -17,6 +17,7 @@ Modes:
     ESTOPPED        latched; zero current streamed until cleared
 HTTP handlers never touch the buses — they only post requests into this object and read snapshots.
 """
+import gc
 import json
 import os
 import threading
@@ -1291,7 +1292,7 @@ class RobotDaemon(threading.Thread):
         `pose` when no full command is given), within the feasible range, and the MEASURED pose's
         largest error from that table pose -- what the start tolerance is checked on. Matching the
         command rather than the measurement keeps the sag under load (~1 deg on the cams) from
-        moving the start: Home's HOME_POSE_DEG is 0.11 deg from the +78 mm entry."""
+        moving the start: Home's HOME_POSE_DEG is the +70 mm entry."""
         lut = self._pelvis_lut
         names = list(paths.MOTOR_NAMES)
         ref = cmd if cmd and all(n in cmd for n in names) else pose
@@ -1322,7 +1323,7 @@ class RobotDaemon(threading.Thread):
 
         Refused outside MANUAL, without a valid table, outside the table's feasible range, during
         ⚖ Balance, without a live IMU (the pitch guard needs it), and -- on the first request -- unless
-        the robot stands on one of the table's poses (_pelvis_start; 🏠 Home puts it at ~+78 mm).
+        the robot stands on one of the table's poses (_pelvis_start; 🏠 Home puts it at +70 mm).
         The offset is always added to the trimmed MODEL standing pose (_model_stand_targets), the
         pose the table was built around, so it always means the same thing; the ramp starts from
         the offset the robot is found at, not from 0. The whole path from the current
@@ -1557,8 +1558,7 @@ class RobotDaemon(threading.Thread):
         name = "pelvis_{}_{:+.0f}mm.json".format(time.strftime("%Y%m%d_%H%M%S"), mm)
         path = os.path.join(paths.MEASURE_DIR, name)
         os.makedirs(paths.MEASURE_DIR, exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(doc, f, indent=1)
+        paths.write_json_durable(path, doc, indent=1)
         summary = {"file": name, "offset_mm": mm, "n_samples": len(sm),
                    "pitch_deg": (st.get("imu.pitch") or {}).get("mean"),
                    "amps": {n: (st.get("cur." + n) or {}).get("mean") for n in pelvismod.JOINTS},
@@ -1582,7 +1582,7 @@ class RobotDaemon(threading.Thread):
             out["imu_pitch_deg"] = round(float(imu[0]), 2)
         if lut is not None:
             out.update(lut.info())
-            # inactive: where the robot stands on the table now (Home = ~+78 mm), so the UI puts
+            # inactive: where the robot stands on the table now (Home = +70 mm), so the UI puts
             # the slider there and the first move starts from it; None off the table
             out["start_mm"] = None if p["active"] else self._pelvis_start_now()
             at = p["cur_mm"] if p["active"] else (out["start_mm"] or 0.0)
@@ -1664,10 +1664,7 @@ class RobotDaemon(threading.Thread):
                  "hold": {"mit": self._hold_mit,
                           "gains": {r: dict(g) for r, g in self._hold_gains.items()}}}
         try:
-            tmp = self._bal_file + ".tmp"
-            with open(tmp, "w", encoding="utf-8") as f:
-                json.dump(d, f, indent=2)
-            os.replace(tmp, self._bal_file)
+            paths.write_json_durable(self._bal_file, d)
         except OSError as e:
             print(f"!! could not save {self._bal_file}: {e}")
 
@@ -2121,6 +2118,18 @@ class RobotDaemon(threading.Thread):
     def latest_raw_positions(self):
         return {n: (self.by_name[n].pos if self.by_name else None) for n in paths.MOTOR_NAMES}
 
+    def latest_drive_status(self):
+        """Read-only {name: {"pos", "err", "age_s"}} for the web UI's Set ref reading (bootref).
+        age_s = seconds since that motor's last status frame, None if never heard from."""
+        now = time.monotonic()
+        out = {}
+        for n in paths.MOTOR_NAMES:
+            m = self.by_name.get(n) if self.by_name else None
+            t = self._rx_at.get(n)
+            out[n] = {"pos": (m.pos if m else None), "err": (int(m.err or 0) if m else 0),
+                      "age_s": (None if t is None else max(0.0, now - t))}
+        return out
+
     def mock_drag(self, name, norm_target=None):
         """Test hook: pull a limp mock joint toward a normalized angle (None = release)."""
         if not self.mock or name not in self.by_name:
@@ -2301,6 +2310,8 @@ class RobotDaemon(threading.Thread):
         and gets a Tier B dump of the full-rate window around it."""
         old = self.mode
         self.mode = mode
+        if old == "POLICY" and mode != "POLICY":
+            gc.enable()
         if old == "POLICY" and mode != "POLICY" and self._pol is not None:
             # whatever took the daemon out of POLICY, the run's worker does not outlive it
             self._policy_worker_release(self._pol, "mode {} -> {}: {}".format(old, mode, reason))
@@ -4014,7 +4025,12 @@ class RobotDaemon(threading.Thread):
         # changes the control law without moving. `hung` is the operator saying the robot hangs in
         # the harness: the old kp-40 crawl, which is only safe with the feet unloaded (the hold
         # re-checks that from the cam torque and aborts if they are not).
+        # `standing` is the opposite statement: the robot is on its feet, so the hold's cam torque
+        # does not get to send it to the kp-40 approach (_policy_choose_branch).
         hung = spec.get("hung") is True
+        standing = spec.get("standing") is True
+        if hung and standing:
+            return False, "a run is declared either standing or hung, not both", info
         trims = {n: v for n, v in self._joint_trim.items() if abs(float(v)) > 1e-9}
         if trims:
             return False, ("joint trim is non-zero on {} -- a trim says the calibration is off, and "
@@ -4160,7 +4176,7 @@ class RobotDaemon(threading.Thread):
             "has_brake": b.version == 2 and ctrl.brake is not None,
             "brake_window_s": (float(ctrl.brake.window_s) if getattr(ctrl, "brake", None) else 0.0),
             "never_stopped": never_stopped,
-            "hung": hung, "arm_pose_err_deg": pose_err,
+            "hung": hung, "standing": standing, "arm_pose_err_deg": pose_err,
             "drive_kp": drive_kp, "drive_kd": drive_kd,
         }
         info_pose = {k: info[k] for k in ("pose_err_deg", "warnings")}
@@ -4182,8 +4198,18 @@ class RobotDaemon(threading.Thread):
                 "has_brake": req["has_brake"], "brake_window_s": req["brake_window_s"],
                 "tick_budget_ms": round(budget_ms, 2), "max_step_ms": round(max_step_ms, 2),
                 "worker": worker is not None, **worker_info,
-                "hung": hung, **info_pose}
+                "hung": hung, "standing": standing, **info_pose}
         info.update(ws_info)        # the workspace clearances, for the panel and the log
+        # Python's garbage collector stops every thread while it walks the heap. Runs cut by the rate
+        # guard show one 70-115 ms stall outside the policy tick, in their first half second
+        # (2026-11-20 to 2026-12-09): the collector is the suspect. So pay for a full collection HERE,
+        # before the run is queued, set the survivors aside, and keep it off until the run ends
+        # (_start_policy / _policy_end). gc_ms in the log says what it cost.
+        t_gc = time.perf_counter()
+        gc.unfreeze()
+        gc.collect()
+        gc.freeze()
+        req["gc_ms"] = info["gc_ms"] = round((time.perf_counter() - t_gc) * 1e3, 1)
         self._pol_deadman = time.monotonic()          # arm the dead-man before the mode change
         with self.lock:
             old, self._pol_req = self._pol_req, req
@@ -4357,6 +4383,15 @@ class RobotDaemon(threading.Thread):
         and the deadlock lands in the thread that owns both CAN buses."""
         self._pol_deadman = time.monotonic()
 
+    def policy_brief(self):
+        """The four fields policy_cli prints during a run, without formatting the whole snapshot:
+        that cost the control loop ~6-10 ms at every keepalive."""
+        p = self._pol
+        if p is None:
+            return None
+        return {"phase": p["phase"], "running": p["phase"] != "done",
+                "elapsed_s": round(p["run_seconds"], 2), "rate_hz": round(float(p["rate_hz"]), 1)}
+
     def get_policy(self):
         """The finished run, for the HTTP layer to persist. None while one is still active."""
         p = self._pol
@@ -4396,6 +4431,7 @@ class RobotDaemon(threading.Thread):
         }
 
     def _start_policy(self, req, now):
+        gc.disable()                       # back on in _policy_end, or in _set_mode leaving POLICY
         p = dict(req)
         b = req["bundle"]
         p.update(phase="hold", t0=now, t_move=now + HOLD_BEFORE_MOVE_S, t_phase=now,
@@ -4602,10 +4638,15 @@ class RobotDaemon(threading.Thread):
 
     def _policy_choose_branch(self, p, now, pos):
         """End of the hold: standing (-> handover) or hung (-> the kp-40 approach), from the cam
-        torque the SET_POS hold has been producing, averaged over the hold."""
+        torque the SET_POS hold has been producing, averaged over the hold.
+
+        A run DECLARED standing takes the handover whatever the cams carry. Near Home a
+        robot on its feet can have almost unloaded cams (2026-12-06: under 0.6 A, threshold ~2.7 A),
+        so the torque alone can call it hung and drop it on the kp-40 approach. The pose check below
+        still applies."""
         tau_meas = p["tau_sum"] / max(1, p["tau_n"])
         cam_tau = float(max(abs(tau_meas[1]), abs(tau_meas[4])))
-        standing = cam_tau > POLICY_STAND_TAU_NM
+        standing = bool(p.get("standing")) or cam_tau > POLICY_STAND_TAU_NM
         pose_err = np.degrees(np.abs(pos - p["rest"]))
         branch = "handover" if standing else "approach"
         p["tau_meas"] = tau_meas
@@ -4626,6 +4667,7 @@ class RobotDaemon(threading.Thread):
         kd = p["drive_kd"] if standing and p.get("drive_kd") is not None else np.full(6, POLICY_APPROACH_KD)
         self._bb_event("policy.handover", file=p["file"], branch=("refused" if refuse else branch),
                        standing=standing, declared_hung=bool(p["hung"]),
+                       declared_standing=bool(p.get("standing")),
                        tau_meas=np.round(tau_meas, 2).tolist(), cam_tau=round(cam_tau, 2),
                        pose_err_deg=np.round(pose_err, 2).tolist(),
                        arm_pose_err_deg=np.round(p["arm_pose_err_deg"], 2).tolist(),
@@ -4756,7 +4798,9 @@ class RobotDaemon(threading.Thread):
         p["exit_reason"] = reason
         p["resend"] = None                 # nothing to re-stream once we are limp
         hold, tilt = False, None
-        if p.get("branch") is None and p.get("tau_n"):
+        if p.get("branch") is None and p.get("standing"):
+            p["branch"] = "stand"          # declared: holds even if it ends on the hold's first tick
+        elif p.get("branch") is None and p.get("tau_n"):
             tm = p["tau_sum"] / p["tau_n"]
             p["branch"] = ("stand" if max(abs(tm[1]), abs(tm[4])) > POLICY_STAND_TAU_NM
                            else "hung")
@@ -4780,6 +4824,7 @@ class RobotDaemon(threading.Thread):
             # worker is the last thing a run lets go of, and letting go never waits on the CAN
             # thread (the reaper joins it)
             self._policy_worker_release(p, reason)
+            gc.enable()
         g = p["gov"].status()
         self._bb_event("policy.done", file=p["file"], run=p["run_name"],
                        checkpoint=p["checkpoint"], reason=reason, reached_run=p["reached_run"],
@@ -4804,7 +4849,7 @@ class RobotDaemon(threading.Thread):
                        worker=p.get("worker") is not None,
                        worker_late_total=int(p.get("worker_late", 0)),
                        worker_late_max_run=int(p.get("worker_late_max_run", 0)),
-                       worker_failed=p.get("worker_failed"))
+                       worker_failed=p.get("worker_failed"), gc_ms=p.get("gc_ms"))
         self._bb_dump("policy_run", why=reason)
 
     def _policy_end_hold(self, now, reason, tilt):

@@ -82,7 +82,7 @@ Use quarter speed to inspect the short failure.</p>
 <p>These are one deterministic nominal trial per condition, not robustness statistics.
 Commands of 0.25 / 0.50 / 0.75 m/s do not imply those speeds were achieved.
 Clamping and reset-offset diagnostic variants also fell within 0.71–0.75 s.</p>
-<p><a href="policy-transfer01.md">Protocol, results and interpretation</a> ·
+<p><a href="../docs/report-archive/policy-transfer01.md">Protocol, results and interpretation</a> ·
 <a href="data/policy-transfer01/results.json">Raw metrics</a> · <a href="index.html">Report home</a></p>
 <img src="figures/policy_transfer01.png" alt="Twenty-second survival on the original model; subsecond falls and out-of-range commands on CAD-v2">
 """

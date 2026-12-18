@@ -6,7 +6,7 @@ Everything needed to train a policy for the DASH-01 robot and run it on the hard
 
 This repo comes with **git hooks**: small scripts that git runs on its own at certain moments.
 
-- **Before every commit**, a hook refuses any file larger than 1 MiB (except deployed policies in `controller/deploy/bundles/` and `best.msgpack` checkpoints). Videos, progress logs and traces must not end up in this repo; they go to `dash-reports`.
+- **Before every commit**, a hook refuses any file larger than 1 MiB (except deployed policies in `controller/deploy/bundles/`, `best.msgpack` checkpoints and the meshes in `xshape_closed/`). Videos, progress logs and traces must not end up in this repo; they go to `dash-reports`.
 - **After every commit, checkout or merge**, a hook refreshes the graphify graph in the background. Claude Code uses that graph to find code without reading whole files, which saves tokens. Without graphify installed, this hook does nothing.
 
 **Git never installs hooks by itself when you clone or pull**: for security, it does not run scripts that come from a repo until you allow it. You have to run the install script **once per clone**:
@@ -109,7 +109,7 @@ The robot must be in LIMP. After every deployment, add a line to [`CHANGELOG.md`
 
 ## 6. Running a policy without the web UI
 
-Use `controller/tools/policy_cli.py` on the Pi. All safety checks stay in the daemon, and a run lasts 10 s at most. The detailed procedure is in [`docs/sim2real/DASH01_journal_2026-11-20.md`](docs/sim2real/DASH01_journal_2026-11-20.md), §6 (in French).
+Use `controller/tools/policy_cli.py` on the Pi. All safety checks stay in the daemon, and a run lasts 10 s by default, 20 s at most (`--seconds`). The detailed procedure is in [`docs/sim2real/DASH01_journal_2026-11-20.md`](docs/sim2real/DASH01_journal_2026-11-20.md), §6 (in French).
 
 **Before you start:** the robot is in the harness, the physical E-STOP is within reach, and the web UI tab is closed on every device.
 
@@ -117,10 +117,11 @@ Use `controller/tools/policy_cli.py` on the Pi. All safety checks stay in the da
 ssh nemo@192.168.4.1 && cd ~/running_robot/robot
 python3 tools/policy_cli.py status
 python3 tools/policy_cli.py pose standing04_xshape_best.npz       # MANUAL + start pose
-python3 tools/policy_cli.py run  standing04_xshape_best.npz --allow-uncalibrated-thermal
+python3 tools/policy_cli.py run  standing04_xshape_best.npz --standing --allow-uncalibrated-thermal
 python3 tools/policy_cli.py limp                                  # releases every motor
 ```
 
+- **`--standing` or `--hung` (required):** on its soles, or feet off the ground. Never `--hung` on its feet: the legs go to kp 40 and the robot drops.
 - **Ctrl+C once:** soft stop. **Twice:** hard stop.
 - **E-STOP from a second terminal:** `curl -X POST http://192.168.4.1:8081/api/estop`.
 

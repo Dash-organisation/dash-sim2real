@@ -24,12 +24,12 @@ def test_home_targets_the_measured_equilibrium_pose(robot):
     assert wait_mode(d, "MANUAL")
 
 
-def test_home_pose_is_the_2026_11_30_equilibrium():
-    """The targets sent during the 2026-11-30 equilibrium (DASH01_bilan_2026-11-30.md §2, capture
-    Logs/DASH01_bassin_2026-11-30/pelvis_20260823_021359_+54mm.json), rounded to 0.01 deg."""
-    assert daemon_mod.HOME_POSE_DEG == {"left.abd": -25.0, "left.cam": 50.90, "left.thigh": 8.71,
-                                        "right.abd": -25.0, "right.cam": 50.68,
-                                        "right.thigh": 8.45}
+def test_home_pose_is_the_2026_12_06_equilibrium():
+    """The targets sent during the 2026-12-06 equilibrium (zero reference frame, capture
+    Logs/DASH01_bassin_2026-12-06/pelvis_20260823_090340_+70mm.json), rounded to 0.01 deg."""
+    assert daemon_mod.HOME_POSE_DEG == {"left.abd": -25.0, "left.cam": 51.47, "left.thigh": 9.55,
+                                        "right.abd": -25.0, "right.cam": 51.25,
+                                        "right.thigh": 9.28}
 
 
 def test_home_pose_is_inside_the_hard_clamps_and_close_to_symmetric():
@@ -40,13 +40,13 @@ def test_home_pose_is_inside_the_hard_clamps_and_close_to_symmetric():
                    - daemon_mod.HOME_POSE_DEG[f"right.{role}"]) < 0.3
 
 
-def test_home_pose_is_on_the_pelvis_table_near_plus_78_mm():
+def test_home_pose_is_on_the_pelvis_table_near_plus_70_mm():
     """The pose was found with the pelvis slider, so it must sit on the table built around the
-    model pose: within 0.2 deg of its +78 mm entry, hip rolls unchanged."""
+    model pose: within 0.2 deg of its +70 mm entry, hip rolls unchanged."""
     import pelvis
     lut, why = pelvis.PelvisLut.load()
     assert lut is not None, why
-    off = lut.offsets(78.0)
+    off = lut.offsets(70.0)
     for n, v in daemon_mod.HOME_POSE_DEG.items():
         want = daemon_mod.STAND_POSE_DEG[n] + off.get(n, 0.0)
         assert abs(v - want) < 0.2, (n, v, want)

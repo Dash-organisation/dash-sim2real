@@ -29,7 +29,8 @@ def advance(old, xy, base, normal_force, clearance, kinematic_quiet,
     switches = xp.sum(loaded != old['previous_loaded'])
     path = xp.linalg.norm(xy-old['previous_xy'], axis=1)
     foot_speed = path/dt
-    air_s = xp.where(clearance > .003, old['air_s']+dt, 0.)
+    air_limit = .005 if cfg.robust_pose_recovery else .003
+    air_s = xp.where(clearance > air_limit, old['air_s']+dt, 0.)
     recovering = old['recovering'] | started
     pulse_end = xp.where(started, now-dt+duration, old['pulse_end'])
     sector = xp.where(started, sector, old['sector'])
@@ -62,8 +63,12 @@ def advance(old, xy, base, normal_force, clearance, kinematic_quiet,
     quiet_start = xp.where(quiet_now & (quiet_old <= 0.), now, old['quiet_start'])
     quiet_ok = (quiet_s >= cfg.recovery_quiet_s-1e-4) & (loaded_s >= .95*quiet_s)
     drift = xp.linalg.norm(xy-old['anchor'], axis=1)
-    quiet_violation = ~recovering & ((drift > .020).any() | (air_s > .05).any()
-                                    | liftoff.any() | landing.any())
+    if cfg.robust_pose_recovery:
+        quiet_violation = ~recovering & ((drift > cfg.quiet_pose_max_foot_drift_m).any()
+                                        | (air_s > .10).any())
+    else:
+        quiet_violation = ~recovering & ((drift > .020).any() | (air_s > .05).any()
+                                        | liftoff.any() | landing.any())
     # A hard workspace envelope prevents cumulative walking across successive pushes.
     workspace_bad = ((xp.linalg.norm(xy-old['episode_feet'], axis=1) > cfg.recovery_episode_radius_m).any()
         | (xp.linalg.norm(base-old['episode_base']) > cfg.recovery_episode_radius_m)
@@ -78,17 +83,19 @@ def advance(old, xy, base, normal_force, clearance, kinematic_quiet,
         expired = recovering & ~success & (
             (~returning & (now > pulse_end+cfg.recovery_begin_s+.05))
             | (returning & (now > balanced_at+cfg.return_begin_s+cfg.recovery_quiet_s+.05)))
-    task_bad = quiet_violation | workspace_bad | expired
+    task_bad = workspace_bad if cfg.upright_success else quiet_violation | workspace_bad | expired
+    # End the timed recovery measurement so a later quiet hold can still be observed.
+    recovery_finished = success | task_bad | expired
     new = dict(old, anchor=xp.where(success, candidate, old['anchor']), candidate=candidate,
         quiet_anchor=quiet_anchor, quiet_s=quiet_s, loaded_s=loaded_s, quiet_start=quiet_start,
         previous_xy=xy, contact_latched=latched, previous_loaded=loaded, up_s=up_s,
-        down_s=down_s, air_s=air_s, recovering=recovering & ~success & ~task_bad,
+        down_s=down_s, air_s=air_s, recovering=recovering & ~recovery_finished,
         has_pushed=old['has_pushed'] | started, pulse_end=pulse_end, sector=sector,
         steps=steps, total_steps=old['total_steps']+xp.sum(landing, dtype=xp.int32),
         total_path=old['total_path']+path.sum(),
         recovery_path=xp.where(started, 0., old['recovery_path'])+xp.where(recovering, path.sum(), 0.))
     if pose_mode:
-        new.update(balance_stable_s=balance_stable_s, returning=returning & ~success & ~task_bad,
+        new.update(balance_stable_s=balance_stable_s, returning=returning & ~recovery_finished,
                    balanced_at=balanced_at)
     metrics = dict(quiet_ok=quiet_ok, success=success, task_bad=task_bad, expired=expired,
         quiet_violation=quiet_violation, workspace_bad=workspace_bad, recovering=recovering,

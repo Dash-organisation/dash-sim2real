@@ -235,10 +235,12 @@ class JointMap:
         self.e[name]["note"] = note
 
     def invalidate(self, why=""):
-        """Every drive re-randomises its raw origin on a power cycle, and the webui calibration
-        that this map sits on top of is re-captured with it. When that happens the offsets here
-        are stale too -- so a re-zero must clear these flags rather than leave a verified map
-        describing a frame that no longer exists."""
+        """After a 48 V power cycle the AKE90-8 drives come back exact only modulo 45 deg (one
+        rotor turn; journal 2026-12-02 section 8), and the webui calibration that this map sits on
+        top of is re-captured (wizard) or restored from the jig reference (Set ref, bootref.py).
+        Either way the frame is re-established, and the offsets here may be stale -- so a re-zero
+        must clear these flags rather than leave a verified map describing a frame that no longer
+        exists."""
         for n in MODEL_TO_MOTOR:
             self.e[n]["verified"] = False
             self.e[n]["note"] = why or "invalidated"

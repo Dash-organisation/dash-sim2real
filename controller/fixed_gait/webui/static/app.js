@@ -222,7 +222,7 @@ function updatePelvis(p, st) {
   for (const id of ["pel-slider", "pel-minus", "pel-plus", "btn-pel-capture"]) $(id).disabled = !usable;
   $("btn-pel-home").disabled = !(usable && p.active);
   $("btn-pel-capture").disabled = !(usable && p.active) || p.capturing;
-  // inactive: the slider sits where the robot stands on the table (start_mm: ~+78 mm after 🏠 Home),
+  // inactive: the slider sits where the robot stands on the table (start_mm: +70 mm after 🏠 Home),
   // so the first move starts from there instead of yanking the pelvis back to 0
   const here = p.active ? p.cur_mm : (p.start_mm ?? 0);
   if (!PEL.dragging && !PEL.pending && document.activeElement !== sl) sl.value = p.active ? p.req_mm : here;
@@ -428,6 +428,93 @@ $("btn-recal-reset").onclick = () => {
   if (confirm("Reset calibration entirely? All motion stays locked until the wizard is redone."))
     api("/api/calibration/reset", { method: "POST" });
 };
+
+/* ---------------------------------------------------------------- Set ref (bootref.py)
+ * Robot on the jig after a power cycle: preview (reads ~1 s, writes nothing), show k / r per motor,
+ * then "Apply" calls restore. A refusal keeps the table and says to do the wizard. */
+async function bootrefPost(path, json = {}) {
+  // not api(): a 409 refusal carries the plan, which the table must show
+  if (S.token) json.token = S.token;
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify(json) });
+  const d = await r.json();
+  if (d && d.token) S.token = d.token;
+  if (d && d.state) applyState(d.state);
+  return d;
+}
+
+function bootrefTable(plan) {
+  const rows = MOTORS.map((n) => {
+    const m = (plan.motors || {})[n];
+    if (!m) return `<tr><td>${n}</td><td colspan="5">—</td></tr>`;
+    return `<tr><td>${n}</td><td>${m.k === null ? "—" : (m.k > 0 ? "+" : "") + m.k}</td>` +
+      `<td>${fmt(m.r, 2)}°</td><td>${fmt(m.norm_now, 1)}°</td><td>${fmt(m.std, 2)}</td>` +
+      `<td class="${m.ok ? "ok" : "bad"}">${m.ok ? "✓" : "✗"}</td></tr>`;
+  }).join("");
+  return `<table><tr><th>motor</th><th>k (×45°)</th><th>r</th><th>pose</th><th>std</th>` +
+    `<th></th></tr>${rows}</table>`;
+}
+
+function bootrefRefused(plan, error) {
+  const why = (plan && plan.reasons && plan.reasons.length) ? plan.reasons : [error || "refused"];
+  return `<div class="why">✗ Set ref refused, nothing written:<br>${why.map((r) => "• " + r).join("<br>")}` +
+    `<br><b>→ do the wizard (Set zero + directions).</b></div>`;
+}
+
+async function bootrefPreview() {
+  const box = $("bootref-result");
+  box.classList.remove("hidden");
+  box.innerHTML = "Reading the motors (1 s)…";
+  const d = await bootrefPost("/api/bootref/preview");
+  if (!d.ok) { box.innerHTML = bootrefRefused(null, d.error); return; }
+  const plan = d.plan;
+  box.innerHTML = `<b>Set ref — zero reference of ${plan.ref_id || "?"}</b>` + bootrefTable(plan) +
+    (plan.ok
+      ? `<div class="row"><button id="btn-bootref-apply" class="btn primary">Apply</button>` +
+        `<button id="btn-bootref-cancel" class="btn">Cancel</button></div>`
+      : bootrefRefused(plan) + `<button id="btn-bootref-cancel" class="btn">Close</button>`);
+  $("btn-bootref-cancel").onclick = () => box.classList.add("hidden");
+  if (plan.ok) $("btn-bootref-apply").onclick = bootrefApply;
+}
+
+async function bootrefApply() {
+  const box = $("bootref-result");
+  box.innerHTML = "Reading the motors (1 s) and restoring…";
+  const d = await bootrefPost("/api/bootref/restore");
+  if (!d.ok) {
+    box.innerHTML = (d.plan ? bootrefTable(d.plan) : "") + bootrefRefused(d.plan, d.error);
+    return;
+  }
+  const stage = d.calibration && d.calibration.stage;
+  box.innerHTML = `<b class="ok">✓ zero restored from the zero reference of ${d.plan.ref_id}</b>` +
+    bootrefTable(d.plan) +
+    (stage === "complete" ? "" : `<div class="hint">Now confirm each direction ` +
+      `(wizard step 2). A sign different from the reference cancels Set ref.</div>`) +
+    `<button id="btn-bootref-cancel" class="btn">Close</button>`;
+  $("btn-bootref-cancel").onclick = () => box.classList.add("hidden");
+}
+
+async function bootrefRefresh() {
+  try {
+    const d = await (await fetch("/api/bootref")).json();
+    const r = d.reference;
+    $("bootref-ref-text").textContent = !d.ok ? ("⚠ " + d.error)
+      : r ? `zero reference of ${r.created}${r.note ? " — " + r.note : ""}` : "no zero reference: capture it once";
+    $("btn-set-ref").disabled = $("btn-set-ref-2").disabled = !(d.ok && r);
+  } catch (_) { /* polling shows the connection state */ }
+}
+
+$("btn-set-ref").onclick = bootrefPreview;
+$("btn-set-ref-2").onclick = bootrefPreview;
+$("btn-bootref-capture").onclick = async () => {
+  if (!confirm("Capture zero reference (once):\nrobot on the jig? full wizard done on the jig?\n\n" +
+               "It replaces the previous one (archived).")) return;
+  const d = await bootrefPost("/api/bootref/capture", { note: $("bootref-note").value });
+  if (!d.ok) { setBanner(d.error, "error", 8000); return; }
+  setBanner("zero reference captured" + (d.archived ? ` (previous one archived: ${d.archived})` : ""), "", 5000);
+  bootrefRefresh();
+};
+bootrefRefresh();
 
 /* ================================================================ strip charts */
 /* The longest window the buffers RETAIN, independent of what is currently displayed. Keeping the

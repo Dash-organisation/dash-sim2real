@@ -18,9 +18,9 @@ What it does (one page):
 | Telemetry | live raw/normalized position, current, temperature per motor + strip charts |
 | Sense HAT (B) | live 9-DOF IMU (attitude horizon, accel/gyro/mag), air temperature/humidity/pressure, ambient light/colour, 4 analog inputs, and the **gyro calibration** (upright reference, gyro zero, a four-tilt axis sequence with flips, a still-robot noise recorder, 3D frame view) — see below |
 | Calibration wizard | **blocks all motion after boot** until zero pose + direction check are done |
-| Manual control | per-actuator slider that **tracks the live motor position** (grab to jog) + exact-angle box; **🏠 Home** slowly drives both legs to the **standing pose**, in the active hold law (SET_POS or MIT): since 2026-12-02 this is `HOME_POSE_DEG` (`controller/deploy/stand_pose.py`), the equilibrium found on the robot on 2026-11-30 with the pelvis slider (abd −25°, cam +50.90° / +50.68°, thigh +8.71° / +8.45°, left / right; soles flat, torso level, ≈ +78 mm on the pelvis table). The model's standing pose `STAND_POSE_DEG` (cam +55.47° / +55.25°, thigh +17.11° / +16.84°, from `tools/solve_stand_pose.py`) is no longer where Home goes: it stays the calibration's zero pose, the `deploy_map.json` reference and the pelvis slider's 0 mm. The joint trims, the standing hold and ⚖ Balance follow Home's pose and **⌖ Centre** parks both legs where the safe workspace leaves the most room in every direction (the largest inscribed box — the pose to excite from); per-actuator sine (start↔stop **preset to 70% of the safe range**, frequency); workspace-override checkbox |
+| Manual control | per-actuator slider that **tracks the live motor position** (grab to jog) + exact-angle box; **🏠 Home** slowly drives both legs to the **standing pose**, in the active hold law (SET_POS or MIT): since 2026-12-02 this is `HOME_POSE_DEG` (`controller/deploy/stand_pose.py`), since 2026-12-06 the equilibrium found on the robot with the pelvis slider in the zero-reference frame (abd −25°, cam +51.47° / +51.25°, thigh +9.55° / +9.28°, left / right; +70 mm on the pelvis table, stable in SET_POS and MIT; the 2026-11-30 Home, +78 mm, was in the old hand-posed zero). The model's standing pose `STAND_POSE_DEG` (cam +55.47° / +55.25°, thigh +17.11° / +16.84°, from `tools/solve_stand_pose.py`) is no longer where Home goes: it stays the calibration's zero pose, the `deploy_map.json` reference and the pelvis slider's 0 mm. The joint trims, the standing hold and ⚖ Balance follow Home's pose and **⌖ Centre** parks both legs where the safe workspace leaves the most room in every direction (the largest inscribed box — the pose to excite from); per-actuator sine (start↔stop **preset to 70% of the safe range**, frequency); workspace-override checkbox |
 | ⚖ Balance | manual panel, after 🏠 Home: IMU loop around the standing pose (`balance.py`) — pitch P+D shift the CoM along the soles and I levels the torso, roll P+D shift the CoM sideways; CoM fore/aft + lateral trims; Stop holds, a >15° tilt goes limp. Tested in `tools/balance_sim.py` (MuJoCo, measured SET_POS lag): survives zero errors ~0.75° (vs 0.5° without) and 49 N side pushes (vs 45), but no posture loop beats ~8 N/0.2 s fore-aft on 66 mm soles |
-| ↔ Pelvis fore/aft | manual panel, after 🏠 Home (IMU mount calibrated): slides the pelvis ±80 mm over flat feet, both legs, from a table solved on the MuJoCo plant (`tools/twin/pelvis_lut.py` → `data/pelvis_lut.json`, refused if `deploy_map.json` changed since). The offsets are relative to the model's standing pose (`STAND_POSE_DEG` = 0 mm), not to Home: after 🏠 Home the robot is at ≈ +78 mm, the inactive slider shows that (`start_mm`) and the first move ramps from there. It starts from any table pose the commanded pose matches, as long as every measured joint is within 4° of it. **Back to 0 goes to the model pose, ≈ 78 mm behind Home** (model CoM ≈ 48 mm behind mid-sole). The daemon ramps it at 5 mm/s in the active hold law and freezes it (holds) on \|pitch\| > 15°, a cam/thigh current > 15 A or a stale IMU; Back to 0, Resume, Capture this point (`data/measurements/pelvis_*.json`). Shows the model's CoM on the soles and holding currents next to the measured ones. MIT hold gains are drive units (A/rad, A·s/rad) |
+| ↔ Pelvis fore/aft | manual panel, after 🏠 Home (IMU mount calibrated): slides the pelvis ±80 mm over flat feet, both legs, from a table solved on the MuJoCo plant (`tools/twin/pelvis_lut.py` → `data/pelvis_lut.json`, refused if `deploy_map.json` changed since). The offsets are relative to the model's standing pose (`STAND_POSE_DEG` = 0 mm), not to Home: after 🏠 Home the robot is at +70 mm, the inactive slider shows that (`start_mm`) and the first move ramps from there. It starts from any table pose the commanded pose matches, as long as every measured joint is within 4° of it. **Back to 0 goes to the model pose, 70 mm behind Home** (model CoM ≈ 48 mm behind mid-sole). The daemon ramps it at 5 mm/s in the active hold law and freezes it (holds) on \|pitch\| > 15°, a cam/thigh current > 15 A or a stale IMU; Back to 0, Resume, Capture this point (`data/measurements/pelvis_*.json`). Shows the model's CoM on the soles and holding currents next to the measured ones. MIT hold gains are drive units (A/rad, A·s/rad) |
 | Safe workspace | abduction bar + (cam, thigh) pixel editor — draw/erase/flood-fill, undo, save/export/import |
 | Gait trajectory | hand-**draw** a path, or **teach** by backdriving (record takes), smooth + save |
 | Digital twin | the init-pose MJCF (kneeling) rendered in the browser (WebGL), posed live from the six motors — backdrive the robot and the twin follows; also plays the gait preview, and a policy's dry run |
@@ -29,11 +29,15 @@ What it does (one page):
 
 ## Why the calibration wizard exists
 
-The CubeMars encoders report a **random angle (and possibly inverted direction) after every power
-cycle**. The app therefore refuses any motion until you:
+After a 48 V power cycle the CubeMars drives cannot be trusted where they say they are: the
+AKE90-8 (cam, thigh) come back exact only **modulo 45°** (one rotor turn; measured 2026-12-02,
+`docs/sim2real/DASH01_journal_2026-12-02.md` §8), and the direction is re-checked by hand. The app
+therefore refuses any motion until you either do the wizard:
 
 1. put the robot **standing in its calibration setup** and press *Set zero* (motors are limp), then
-2. backdrive each joint in its positive direction and *Confirm* (or *Flip*) its sign.
+2. backdrive each joint in its positive direction and *Confirm* (or *Flip*) its sign;
+
+or, robot on the jig, press **🎯 Set ref** (below).
 
 Everything the app stores (workspaces, gaits, zero) is in this **normalized frame**
 (`norm = sign · (raw − offset)`), so recordings survive reboots.
@@ -53,8 +57,36 @@ app would read every joint ~25–55° off and Home would drive the robot there. 
 (`z` key) — files without a stored zero cannot be normalized and are refused.
 
 After a **server** restart the calibration is restored from disk with a warning banner: it is only
-valid if the motors were NOT power-cycled in between. Re-zero when unsure — it never invalidates
-saved data.
+valid if the motors were NOT power-cycled in between. Re-zero (or Set ref) when unsure — it never
+invalidates saved data.
+
+### 🎯 Set ref: restore the zero from the jig (`bootref.py`, 2026-12-03)
+
+Since the drives only lose whole 45° sectors, a jig that holds the robot within ±5° (at the motor)
+of a reference pose is enough to find the exact zero again.
+
+**Reference, once** (redo it after a motor, board, firmware or jig change):
+1. Robot on the jig (set with the protractor to `STAND_POSE_DEG`), full wizard on the jig: *Set
+   zero*, then every direction confirmed, *Finish calibration*.
+2. Open *Capture zero reference — once* under the wizard, type a note (jig, firmware…) and press
+   *💾 Capture zero reference* (motors limp, robot still). It writes `data/boot_reference.json`; the
+   previous reference is copied, dated, to `data/boot_reference/`.
+
+**At every power-up**: robot back on the jig, motors limp, press **🎯 Set ref — every power-up (robot on the jig)**
+(step 1 of the wizard, or next to *Re-zero* when a calibration was restored from disk). It reads
+the motors for 1 s and shows, per motor, `k` (45° sectors lost), `r` (the residual, the jig's own
+error) and the restored pose. *Apply* restores the calibration, complete at once
+(`BOOTREF_REQUIRE_DIRECTION_CHECK = False` since 2026-12-06; with `True` you confirm each direction
+in step 2, and flipping a sign away from the reference cancels Set ref). Once complete, the jig can be removed: the drives count
+turns while powered.
+
+Refused (nothing written, do the wizard) when: no reference; not LIMP; a motor silent, moving
+(std ≥ 0.2°) or reporting a drive error; a different bus/ID than the reference; cam/thigh residual
+`|r|` > 15°; abd deviation > 4° (the AK60-39 is not sector-corrected); a restored pose outside the
+joint's hard range. Per-joint 📍 Zero is refused on a Set ref calibration. Every capture, restore
+and refusal is in the black box (`bootref.capture`, `calib.bootref_restore`, `bootref.refused`).
+API: `GET /api/bootref`, `POST /api/bootref/capture {note}`, `/api/bootref/preview` (writes
+nothing), `/api/bootref/restore` (409 + reasons when refused).
 
 ## The digital twin (2026-09-21)
 

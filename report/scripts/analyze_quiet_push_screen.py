@@ -125,8 +125,8 @@ def main():
         'failure terminate. Post-push quiet must last five continuous seconds with sufficient',
         'loaded contact; posture tolerances stay identical to QUIET-01v2. No fixed return deadline.',
         'Survival, a regained hold and a final quiet window are separate results.','',
-        '![Push outcomes](figures/quiet_push01_outcomes.png)','',
-        '![Torso response over time](figures/quiet_push01_tilt_response.png)','',
+        '![Push outcomes](../../report/figures/quiet_push01_outcomes.png)','',
+        '![Torso response over time](../../report/figures/quiet_push01_tilt_response.png)','',
         'Cells show observed counts out of two, not a statistically established safety limit.',
         'Zero-force controls are reused in the four direction rows, not four independent sets.',
         'Check pre-push readiness and controls before attributing a failure to the force.',
@@ -169,10 +169,10 @@ def main():
         'the videos as reaching the stated fall criterion, not a measurement of',
         'physical ground contact for every fall. No hardware or general safety limit',
         'is inferred from two noise realizations and a single pulse duration.','']
-    report+=['','[Video gallery](quiet-push01-videos.html). Raw per-trialCSV andJSON, measured delivered',
+    report+=['','[Video gallery](../../report/quiet-push01-videos.html). Raw per-trialCSV andJSON, measured delivered',
         'impulse, torso tilt, foot displacement, clearance, contact events and torque utilization',
         'are under`report/data/quiet_push01/{model}/`. CPU-MJX backend, float32; no policy updates.','']
-    (ROOT/'report/quiet-push01-results.md').write_text('\n'.join(report),encoding='utf-8')
+    (ROOT/'docs/report-archive/quiet-push01-results.md').write_text('\n'.join(report),encoding='utf-8')
     print(json.dumps({s['model']:{d:[r['retained'] for r in entries] for d,entries in s['counts_by_direction'].items()} for s in summaries}),flush=True)
 
 

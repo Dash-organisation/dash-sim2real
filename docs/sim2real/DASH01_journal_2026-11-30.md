@@ -717,11 +717,11 @@ décocher en fin de séance (`hold.mit`).
 - `mit_hold_105_kp50_kd1_20260822_182751.npz` (origine, sans appui), `…182856.npz` (÷ 2),
   `…182957.npz` (× 1,5), `…183043.npz` (÷ 2), `…183455.npz` (origine, avec appui) ;
 - `mit_bench_105_gains_half.npz` : banc A2d–A3b avec Kp_I / Ki_I ÷ 2 (§5.5) ; analyse dans
-  `analyse_gains_half/` (`summary.md`, figures par étape). L'audio `audio_gains_half.m4a` (2 Mo) et
-  `analyse_gains_half/spectrogram.png` (2 Mo) dépassent 1 Mo : ils vont dans `dash-reports`
-  (`tools/sync_reports.sh`), pas dans ce repo ;
+  `analyse_gains_half/` (`summary.md`, figures par étape). `analyse_gains_half/spectrogram.png` (2 Mo) est dans
+  [`dash-reports/sim2real-logs/DASH01_banc_courant_2026-11-30/`](https://github.com/Dash-organisation/dash-reports/tree/main/sim2real-logs/DASH01_banc_courant_2026-11-30) ;
+  l'audio `audio_gains_half.m4a` n'est pas publié ;
 - `mit_bench_105_gains_quarter.npz` : banc A2d–A3b avec Kp_I / Ki_I ÷ 4 (§5.6) ; analyse dans
-  `analyse_gains_quarter/`. Audio `audio_gains_quarter.m4a` et `spectrogram.png` : `dash-reports` ;
+  `analyse_gains_quarter/`. `spectrogram.png` : `dash-reports`, même dossier ; audio `audio_gains_quarter.m4a` non publié ;
 - `fig_spectres_gains.png` et `make_fig_spectres.py` : spectres sonores origine / ÷ 2 / ÷ 4 (§5.7) ;
 - `../DASH01_pose_2026-11-30/pose_equilibre_avant_20260822_221648.json` : capture du point
   d'équilibre (§5.8) ; script de capture en lecture seule `capture_pose.py` (sur le Pi, dans `~`) ;

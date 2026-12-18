@@ -7,7 +7,7 @@ différents.
     python3 make_fig_spectres.py --orig audio_run2.m4a --half audio_gains_half.m4a \
         --quarter audio_gains_quarter.m4a --out fig_spectres_gains.png
 
-Les audios (> 1 MiB) sont dans dash-reports/sim2real-logs/. Décalages audio − session :
+Les audios ne sont pas publiés. Décalages audio − session :
 run 2 +4,677 s, ÷ 2 −0,50 s, ÷ 4 −1,494 s (analyze.py, recalage sur le coup de SYNC).
 """
 import argparse, os, subprocess, tempfile
