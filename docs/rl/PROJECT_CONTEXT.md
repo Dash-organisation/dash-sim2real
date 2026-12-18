@@ -8,7 +8,7 @@ Since 18 December 2026, the paths below that start with `report/` or `docs/exper
 
 ## Current state
 
-- **Measured standing plant, 30 November (sim2real side).** **Current standing plant: `BalanceRL/model/stand_xshape_measured.xml`** (2026-11-30): the X-shape plant rebuilt with the torso CoM measured by plumb line (whole robot −8.7 / +1.8 mm vs the draft) and its stand pose / `nominal_cmd` recomputed. `stand_xshape.xml` (draft CoM) is kept unchanged because every STAND/QUIET record and checkpoint up to STAND-05 was trained on it. New training (STAND-06) and twin checks use the measured plant; no preset or checkpoint uses it yet. Build and validation: `docs/sim2real/DASH01_journal_2026-11-30.md` §5.14. Next series: `docs/sim2real/DASH01_plan_config_entrainement_2026-11-30.md`.
+- **Measured standing plant, 30 November (sim2real side).** **Current standing plant: `BalanceRL/model/stand_xshape_measured.xml`** (2026-11-30): the X-shape plant rebuilt with the torso CoM measured by plumb line (whole robot −8.7 / +1.8 mm vs the draft) and its stand pose / `nominal_cmd` recomputed. `stand_xshape.xml` (draft CoM) is kept unchanged because every STAND/QUIET record and checkpoint up to STAND-05 was trained on it. New training (STAND-06) and twin checks use the measured plant; no preset or checkpoint uses it yet. Build and validation: `docs/sim2real/journal/2026-11-30_journal.md` §5.14. Next series: `docs/sim2real/DASH01_plan_config_entrainement_2026-11-30.md`.
 
 - **Push-only evaluation completed, 23 November.** No training or policy updates.
   Best QUIET-01v2 checkpoint for each model, 66 independent trials each (198 total).
@@ -231,7 +231,7 @@ Since 18 December 2026, the paths below that start with `report/` or `docs/exper
   a soft reward bound, not a kinematic clamp. Preserve previous symmetry,
   flat support, slip, plant difficulty and warm-start settings. 24 h ceiling,
   10 min save reserve; checkpoint every 2M, evaluation every ~7.37M.
-  [Contract](docs/clearance02-experiment-report.md),
+  [Contract](https://github.com/leorizkallah/DASH-01/blob/1650134567a631479c4af326fac2c14cb4de3fa1/docs/clearance02-experiment-report.md),
   [submission/status](https://github.com/Dash-organisation/dash-reports/blob/main/docs/experiments/clearance02_20261026_v1/STATUS.md).
   Stop after successful submission; user explicitly requested no repeated monitoring.
 
@@ -241,7 +241,7 @@ Since 18 December 2026, the paths below that start with `report/` or `docs/exper
   **23.62/20.91 mm**, speed error **0.0292 m/s**. No checkpoint qualifies:
   scheduled mid-swing >=20 mm coverage is **57.18%/71.43%**, below 80% per foot.
   [Results and video gallery](https://github.com/Dash-organisation/dash-reports/blob/main/report/clearance01-videos.html);
-  [exact report](docs/clearance01-experiment-report.md). Replay job **3231710**.
+  [exact report](https://github.com/leorizkallah/DASH-01/blob/1650134567a631479c4af326fac2c14cb4de3fa1/docs/clearance01-experiment-report.md). Replay job **3231710**.
   A separate single-environment pinned-command replay falls at 3.67 s despite
   that evaluation survival; this failure is retained in the gallery. Replay
   **3231713** preserves the saved reset command and 12-environment batch.
@@ -280,7 +280,7 @@ only in this new preset. Existing symmetry, support and slip terms remain.
 Frozen inherited plant difficulty, lower fine-tuning LR, 50M extra steps, 8 h
 allocation ceiling. 23 local/SCITAS tests pass; an in-job GPU smoke and baseline
 reward/survival check must pass before training. Separate clearance-aware candidates
-avoid selecting only for speed tracking. See [contract](docs/clearance01-experiment-report.md)
+avoid selecting only for speed tracking. See [contract](https://github.com/leorizkallah/DASH-01/blob/1650134567a631479c4af326fac2c14cb4de3fa1/docs/clearance01-experiment-report.md)
 and [job receipt/status](https://github.com/Dash-organisation/dash-reports/blob/main/docs/experiments/clearance01_20261025_v1/STATUS.md).
 The submission command records the actual job ID. Do not monitor repeatedly or
 start additional runs; wait for an explicit user status request.
@@ -387,7 +387,7 @@ No hardware validation or robust clean gait/START/STOP demonstration is claimed.
 
 ## Evidence and reproducibility
 
-- [Latest full report](docs/flatfeet-symmetry-v1.md),
+- [Latest full report](https://github.com/leorizkallah/DASH-01/blob/1650134567a631479c4af326fac2c14cb4de3fa1/docs/flatfeet-symmetry-v1.md),
   [six videos and graphs](https://github.com/Dash-organisation/dash-reports/blob/main/report/flatfeet-videos.html),
   [status](https://github.com/Dash-organisation/dash-reports/blob/main/docs/experiments/dash01_flatfeet_symmetry_v1/STATUS.md),
   [numerical summary](https://github.com/Dash-organisation/dash-reports/blob/main/docs/experiments/dash01_flatfeet_symmetry_v1/results-summary.json).

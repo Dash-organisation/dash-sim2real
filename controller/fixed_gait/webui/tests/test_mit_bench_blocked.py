@@ -394,7 +394,7 @@ def test_save_roundtrip(tmp_path):
 
 
 # ------------------------------------------------------------------ detector on real recordings
-LOGS = os.path.join(REPO, "docs", "sim2real", "Logs")
+LOGS = os.path.join(REPO, "docs", "sim2real", "logs")
 
 
 def _replay(path, step_id=None):
@@ -425,21 +425,21 @@ def _replay(path, step_id=None):
 def test_detector_catches_the_x1p5_oscillation_within_half_a_second():
     """2026-11-30, current-loop gains x1.5: 3.6 s of oscillation the old detector let through."""
     trip, onset = _replay(os.path.join(
-        LOGS, "DASH01_banc_courant_2026-11-30", "mit_hold_105_kp50_kd1_20260822_182957.npz"))
+        LOGS, "2026-11-30_current-loop-bench", "mit_hold_105_kp50_kd1_20260822_182957.npz"))
     assert trip is not None and trip - onset < 0.5
 
 
 def test_detector_catches_run2_a3b_within_one_second():
     """2026-11-25 run 2, A3b: audible ~3 s before the old detector cut it."""
     trip, onset = _replay(os.path.join(
-        LOGS, "DASH01_banc_came_2026-11-25", "mit_bench_105_20260822_173124.npz"), "A3b")
+        LOGS, "2026-11-25_cam-bench", "mit_bench_105_20260822_173124.npz"), "A3b")
     assert trip is not None and trip - onset < 1.0
 
 
 def test_detector_stays_quiet_on_the_calm_holds():
     for name in ("mit_hold_105_kp50_kd1_20260822_182856.npz",
                  "mit_hold_105_kp50_kd1_20260822_183043.npz"):
-        trip, _ = _replay(os.path.join(LOGS, "DASH01_banc_courant_2026-11-30", name))
+        trip, _ = _replay(os.path.join(LOGS, "2026-11-30_current-loop-bench", name))
         assert trip is None, name
 
 

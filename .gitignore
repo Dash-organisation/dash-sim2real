@@ -29,8 +29,8 @@ wandb/
 *.msgpack
 *.ckpt
 events.out.tfevents.*
-# ...except the sim2real run analyses (on macOS, `logs/` also matches `Logs/`)
-!docs/sim2real/Logs/
+# ...except the sim2real run analyses
+!docs/sim2real/logs/
 # Archives belong in dash-reports; files > 1 MiB are also refused by tools/hooks/pre-commit
 *.tar.gz
 *.tgz

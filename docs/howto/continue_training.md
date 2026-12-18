@@ -135,7 +135,7 @@ Then complete the entry in `docs/rl/EXPERIMENTS.md` with the main result and a l
 
 ### 7. Test on the robot
 
-Follow the main [README](../../README.md): section 5 to deploy, section 6 to run a policy, section 8 for the checks. Someone must be next to the robot, with the E-STOP within reach. Write what happened in a journal in `docs/sim2real/`, and put the raw logs in `dash-reports/sim2real-logs/`.
+Follow the main [README](../../README.md): section 5 to deploy, section 6 to run a policy, section 8 for the checks. Someone must be next to the robot, with the E-STOP within reach. Write what happened in `docs/sim2real/journal/YYYY-MM-DD_journal.md`, and put the raw logs in `dash-reports/sim2real-logs/`.
 
 ### 8. Merge
 
@@ -151,7 +151,7 @@ Open one pull request per repo, each with a link to the other. Merge `dash-repor
 | Short entry: goal, result, status | `dash-sim2real`: `docs/rl/EXPERIMENTS.md` |
 | Full record of a run | `dash-reports`: `docs/experiments/<series>_<date>/` |
 | Figures, galleries, videos | `dash-reports`: `report/` |
-| Journal of the robot tests | `dash-sim2real`: `docs/sim2real/` |
+| Journal of the robot tests | `dash-sim2real`: `docs/sim2real/journal/` |
 | Raw robot logs | `dash-reports`: `sim2real-logs/` |
 | `runs/`, `results/`, `logs/` | not in git |
 

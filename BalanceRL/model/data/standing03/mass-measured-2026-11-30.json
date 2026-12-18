@@ -295,8 +295,8 @@
       4.84
     ],
     "torso_shift_rule": "whole-robot shift x 14.537 kg / 5.409 kg (torso carries battery, electronics and the estimated extra kg)",
-    "data": "docs/sim2real/Logs/DASH01_twin_2026-11-30/",
+    "data": "docs/sim2real/logs/2026-11-30_twin/",
     "tool": "tools/twin/hang_com.py --fit-bias",
-    "journal": "docs/sim2real/DASH01_journal_2026-11-30.md \u00a75.9"
+    "journal": "docs/sim2real/journal/2026-11-30_journal.md \u00a75.9"
   }
 }
