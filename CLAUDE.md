@@ -17,7 +17,7 @@ Run `git config core.hooksPath`. If it does not print `tools/hooks`, the git hoo
 
 ## Workflow
 
-- **Training work (new series, continuing a run, export, records): read `docs/howto/continue_training.md` first and follow it.** It says which checkpoint can be a parent, which files go in which repo, and what a record contains. Continue in the existing repos; never create a new repo or a fork.
+- **Training work (new series, continuing a run, export, records): read `docs/howto/continue_training.md` first and follow it.** It says which checkpoint can be a parent, which files go in which repo, and what a record contains. Work for DASH-01, including a new behaviour such as running, stays in the existing repos. A new repo is only for another robot or a tool that is useful without DASH-01: ask the user first.
 - Work on one branch: `train/<topic>` (training), `hw/<topic>` (hardware), `exp/<topic>` (throwaway). Never commit to `main` directly.
 - Commit messages: `area: what changes` (e.g. `BalanceRL: add quiet-pose curriculum`).
 - **Files over 1 MiB never go in this repo** (pre-commit hook; only `controller/deploy/bundles/*.npz`, `checkpoints/**/best.msgpack` and `xshape_closed/meshes/*.stl` are allowed). Videos, `progress.jsonl`, archives and traces go in the `dash-reports` repo. Do not use `--no-verify` to get around it.

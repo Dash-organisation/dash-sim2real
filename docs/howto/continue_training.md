@@ -4,7 +4,7 @@ This guide is for the student who takes over the RL training, and for the AI ass
 
 ## Repositories
 
-Continue in the existing repositories of the [`Dash-organisation`](https://github.com/Dash-organisation) GitHub organisation. No new repository or fork is needed.
+Continue in the existing repositories of the [`Dash-organisation`](https://github.com/Dash-organisation) GitHub organisation. Work on DASH-01 does not need a new repository or a fork.
 
 | Repo | What it holds | When you change it |
 | --- | --- | --- |
@@ -13,6 +13,20 @@ Continue in the existing repositories of the [`Dash-organisation`](https://githu
 | [`dash-cad`](https://github.com/Dash-organisation/dash-cad) | CAD files | when the mechanical design changes |
 
 Each file lives in one repo only, and there is nothing to synchronise between them. `nathmo/running_robot` and `leorizkallah/DASH-01` are the previous repositories. Use them only to look something up.
+
+### New projects
+
+A project belongs in `dash-sim2real` if its result has to run on DASH-01 with the current robot code. It needs the same robot model, export and safety layer, and a copy of them in another repo would miss later fixes.
+
+| Project | Where |
+| --- | --- |
+| New behaviour on DASH-01, such as running or turning | new branch and new series in `dash-sim2real` |
+| Different training method for DASH-01 | `dash-sim2real`, in a new folder next to `BalanceRL/` and `RLframework/` if the code is very different |
+| Modified DASH-01, such as new feet or motors | new model in `dash-sim2real`, CAD in `dash-cad` |
+| Another robot, with its own electronics and code | new repo in the organisation |
+| Tool that is useful without DASH-01 | new repo in the organisation |
+
+At the end of a student project, tag the commits used for the report (for example `semester-2026-autumn`). The next student continues from `main`.
 
 ## Setup
 
