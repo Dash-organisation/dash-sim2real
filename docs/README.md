@@ -2,6 +2,7 @@
 
 | Folder or file | Content |
 | --- | --- |
+| [`howto/run_demo.md`](howto/run_demo.md) | How to run the standing demo on the robot: preparation, commands, options, error messages |
 | [`howto/continue_training.md`](howto/continue_training.md) | How to continue the training work: setup, one training series, where each file goes |
 | [`howto/retest_cubemars.md`](howto/retest_cubemars.md) | How to test the motor drives again after a change of settings (in French) |
 | [`sim2real/README.md`](sim2real/README.md) | State of the robot tests, open gaps with the simulation, dated journals and analyses |
