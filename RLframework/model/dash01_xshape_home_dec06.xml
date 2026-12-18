@@ -104,7 +104,7 @@
   </equality>
   <custom>
     <!-- "cad_v2" tells RLframework/plant.py that the Achilles links are closed loops too. Only change
-         from BalanceRL/model/stand_xshape_measured_home_dec06.xml (branch train/stand08-sim2real). -->
+         from BalanceRL/model/stand_xshape_measured_home_dec06.xml. -->
     <numeric name="cad_v2" data="1" />
     <numeric name="nominal_ctrl" data="-0.00169840857945618 -0.0705289242113243 0.141878812333507 -0.00161370310624656 0.0727220158939136 -0.146004429461551" />
     <numeric name="nominal_cmd" data="-0.0313265823703895 -0.0188168882051683 0.148947956623018 0.027400742090335 0.0240544517197117 -0.150927872912115" />
