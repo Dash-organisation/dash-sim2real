@@ -56,10 +56,11 @@ A new standing run can start from the weights of an earlier one with `--initiali
 | --- | --- | --- | --- |
 | STAND-03, STAND-04 | `stand_v1`, `stand_v2`, `stand_xshape` | `checkpoints/standing03/`, `checkpoints/standing04/` | `dash-reports/report/data/standing03/results/<model>/`, same for `standing04` |
 | QUIET-01v2 | same three | `checkpoints/quiet01v2/` | `dash-reports/report/data/quiet01v2/results/<model>/` |
-| STAND-06, STAND-07 | `stand_xshape_measured_fwd` | **not in the repos** | **not in the repos** |
-| STAND-08 | `stand_xshape_measured_home_dec06` | **not in the repos** | **not in the repos** |
+| STAND-06 | `stand_xshape_measured_fwd` | `checkpoints/stand06/` | same folder |
+| STAND-07 | `stand_xshape_measured_fwd` | **not in the repos** | **not in the repos** |
+| STAND-08 (planted hold, job 3284663) | `stand_xshape_measured_home_dec06` | `checkpoints/stand08_planted_hold/` | same folder |
 
-On 18 December 2026, the STAND-06 to STAND-08 checkpoints were not in any repo. Their records place them in Léo-Paul's SCITAS home, under `/home/rizkalla/running_robot_experiments/`. The exported `.npz` policies in `controller/deploy/bundles/` run on the robot, but `BalanceRL/train.py` cannot start from them. Until these checkpoints are added to `checkpoints/`, a series on the STAND-08 model has to start from zero.
+[`checkpoints/README.md`](../../checkpoints/README.md) gives the preset, the Slurm job and a warm-start command for STAND-06 and STAND-08. STAND-07 and the other runs of these series are only in Léo-Paul's SCITAS home, under `/home/rizkalla/running_robot_experiments/`. The exported `.npz` policies in `controller/deploy/bundles/` run on the robot, but `BalanceRL/train.py` cannot start from them.
 
 Some older presets do not load from a fresh clone (checked on 18 December 2026). The presets ending in `_v2` need the folder `dash-01CAD-v2/`, which is not in the repo. `return_v1`, `quiet_v1`, `return_xshape` and `quiet_xshape` stop with `posture reference belongs to a different model`, because their reference was computed on a model file with Windows line endings. The STAND-06, STAND-07 and STAND-08 presets load.
 
@@ -118,7 +119,7 @@ mkdir -p checkpoints/stand09/<model>
 cp BalanceRL/runs/<run>/best.msgpack BalanceRL/runs/<run>/best.json checkpoints/stand09/<model>/
 ```
 
-The git hook accepts `best.msgpack` files there even above 1 MiB. Nobody else can count on files that are only in a personal cluster folder.
+Add a row for it to `checkpoints/README.md`. The git hook accepts `best.msgpack` files there even above 1 MiB. Nobody else can count on files that are only in a personal cluster folder.
 
 ### 6. Write the record in `dash-reports`
 
