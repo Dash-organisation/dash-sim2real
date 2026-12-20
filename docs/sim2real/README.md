@@ -15,7 +15,7 @@ The numbers come from the [analysis of 2 December](analysis/2026-12-02_analysis_
 
 | Gap | Last known status |
 | --- | --- |
-| **E1.** At the same joint angles, the torso is about 3° further back in the simulation than on the robot | Open. The joint zeros alone do not explain it (6 December). Next: test T1, an inclinometer on each leg segment |
+| **E1.** At the same joint angles, the torso is about 3° further back in the simulation than on the robot (30 November) | Open. The joint zeros alone do not explain it (6 December). On 7 December, a kinematic check on the measured model at the encoder angles P5 gave a gap of +0.8° ([STAND-08 status](https://github.com/Dash-organisation/dash-reports/blob/main/docs/experiments/stand08_20261207/STATUS.md)). Next: test T1, an inclinometer on each leg segment |
 | **E2.** The load is shared differently: the cams carry it in the simulation, the thighs on the robot | Open, to check again once E1 is corrected |
 | **E3.** The IMU reads −3.6° when the torso is level | The IMU was recalibrated on 9 December. Not confirmed: whether the calibration was complete |
 | **E4.** The gyroscope has a bias of about 1 °/s | No later measurement in the journals |

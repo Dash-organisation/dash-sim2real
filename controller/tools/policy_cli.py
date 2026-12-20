@@ -18,7 +18,9 @@ panel's buttons send.
 `run` asks you to confirm the robot is in the harness (that is the panel's "supported" box; --yes
 skips the question), arms, then holds the dead-man (POLICY_DEADMAN_S = 1.5 s in the daemon) for as
 long as the run lasts:
-  * Ctrl+C once  -> soft stop (target frozen, gains bled out over 0.3 s: the robot is put down)
+  * Ctrl+C once  -> soft stop. After a --standing start the drives hold the measured pose (SET_POS,
+                    then MANUAL), unless the torso leans by 10 deg or more, the IMU is stale or a
+                    drive faulted: then they are released (LIMP). After a --hung start: LIMP
   * Ctrl+C twice -> hard stop (gains to zero this tick: it drops)
   * the script dies / ssh drops / Wi-Fi drops -> no more keepalive -> the daemon soft-stops in 1.5 s
 At the end it saves the 200 Hz run log (data/policyruns/) and prints the timing summary.

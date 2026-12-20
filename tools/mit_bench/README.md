@@ -8,8 +8,8 @@ résultats : dernière section de ce fichier.
 > MIT in slow rotation and SET_RPM, with speed / current / temperature / error / silence / runaway
 > guards. Every stop releases with 1 s of ticks that each send `mit.limp_payload()` then
 > SET_CURRENT 0 (SET_CURRENT 0 last), then SET_CURRENT 0 alone. It writes one `.npz` per session.
-> `--hold --kp --kd` holds one MIT setpoint until Ctrl+C. **Phase B** (blocked cam, plan
-> `Claude outputs/DASH01_plan_calibration_boucle_courant.md`): finds the stop and its side, then
+> `--hold --kp --kd` holds one MIT setpoint until Ctrl+C. **Phase B** (blocked cam, section "Phase B"
+> below): finds the stop and its side, then
 > either a stop proof load (`--proof`, kp_MIT 50 / kd_MIT 0.5, 2 -> 12 A, operator OK per level) or
 > the calibration ladder ((kp_MIT, kd_MIT) x Iq 2 -> 12 A by MIT target offset, a 1 deg / 50 ms kick,
 > stable / damped / sustained), optionally SET_CURRENT points (`--with-current`). Iq is capped at
@@ -83,7 +83,8 @@ seul ; après du servo seulement, `SET_CURRENT 0` seul.
 
 ## Phase B : came bloquée (calibration de la boucle de courant)
 
-Plan : `Claude outputs/DASH01_plan_calibration_boucle_courant.md`. Came gauche **sur le robot,
+Le plan du 30/11 n'est pas publié : cette section en reprend le montage et le déroulé. Aucun journal ne
+rapporte de session de phase B. Came gauche **sur le robot,
 tibia non relié**, contre une **butée rigide fixée au châssis** ; corps du robot fixé. Le principe :
 Iq = kp_MIT × écart (journal du 30/11 §5.3), donc une cible MIT placée **derrière** la butée de
 Δθ = Iq / kp_MIT donne un courant connu ; si la butée lâche, la came ne va qu'à Δθ plus loin.

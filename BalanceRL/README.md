@@ -32,9 +32,9 @@ rule 2).
   `thigh ∓(0.3·g_x + 0.06·ω_y)`, from the newest measured frame, clipped to ±0.25 rad.
   `kp = kp0·(500/kp0)^a` for a ≥ 0 and `kp0·(kp0/20)^a` below (kd: 0.2–5). **a = 0 is exactly the
   standing command** (kp 120/200, kd 4/5).
-* **Observation (436)** = 10 frames, 20 ms apart, of `[q − q_stance, q̇, τ, gravity, gyro, previous action]`,
-  plus a 16-wide **slow block**: leaky integrals (τ 2 s, gyro 0.3 s) of measured gravity xy, gyro xy,
-  joint error and torque. Without it the DC lean that cancels a CoM offset is not inferable — see below.
+* **Observation (438)** = 10 frames, 20 ms apart, of `[q − q_stance, q̇, τ, gravity, gyro, previous action]`,
+  plus an 18-wide **slow block**: leaky integrals of measured gravity xy (twice: τ 2 s and 0.5 s),
+  gyro xy (0.3 s), joint error and torque (2 s). Without it the DC lean that cancels a CoM offset is not inferable — see below.
   passed through RLframework's measurement chain (encoder / velocity / torque noise and bias, IMU
   noise, bias, random walk, mount rotation, accelerometer leak, dropout). The critic also sees
   base velocity, height, contacts, the CoM shift, the push force and the plant draw.
