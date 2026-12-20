@@ -33,7 +33,7 @@ Artifact rule (from `docs/experiments/README.md` in `dash-reports`): code and sm
 
 **Current standing plant: `BalanceRL/model/stand_xshape_measured.xml`** (2026-11-30): the X-shape plant rebuilt with the torso CoM measured by plumb line (whole robot −8.7 / +1.8 mm vs the draft) and its stand pose / `nominal_cmd` recomputed. `stand_xshape.xml` (draft CoM) is kept unchanged because every STAND/QUIET record and checkpoint up to STAND-05 was trained on it. STAND-06, STAND-07 and the twin checks use the measured plant. STAND-08 uses a variant with the Home pose of 6 December (`stand_xshape_measured_home_dec06.xml`). Build and validation: `docs/sim2real/journal/2026-11-30_journal.md` §5.14. Training changes: same journal, §5.16.
 
-The STAND-03/04 and QUIET-01v2 `best.msgpack` checkpoints are in `checkpoints/standing0{3,4}/{v1,v2,xshape}/` and `checkpoints/quiet01v2/{v1,v2,xshape}/` (parents for a warm start). How to use them and how to add a series: [`docs/howto/continue_training.md`](../howto/continue_training.md).
+The STAND-03/04 and QUIET-01v2 `best.msgpack` checkpoints are in `checkpoints/standing0{3,4}/{v1,v2,xshape}/` and `checkpoints/quiet01v2/{v1,v2,xshape}/`, and the STAND-06 and STAND-08 planted-hold best checkpoints in `checkpoints/stand06/` and `checkpoints/stand08_planted_hold/` (parents for a warm start, see [`checkpoints/README.md`](../../checkpoints/README.md)). How to use them and how to add a series: [`docs/howto/continue_training.md`](../howto/continue_training.md).
 
 ## Entries
 

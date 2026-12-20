@@ -2,8 +2,8 @@
 
 | Run | Izar job | Saved best | Training preset | Files |
 | --- | ---: | ---: | --- | --- |
-| STAND-06 | 3272023 | 44,236,800 steps | `quiet_xshape_measured_fwd` | [Weights](stand06/best.msgpack), [checkpoint metadata](stand06/best.json), [resolved config](stand06/config.json), [experiment record](../docs/experiments/stand06_20261201_v1/STATUS.md) |
-| STAND-08 planted hold | 3284663 | 22,118,400 additional steps | `stand08_planted_hold` | [Weights](stand08_planted_hold/best.msgpack), [checkpoint metadata](stand08_planted_hold/best.json), [resolved config](stand08_planted_hold/config.json), [experiment record](../docs/experiments/stand08_20261209_planted_hold/STATUS.md) |
+| STAND-06 | 3272023 | 44,236,800 steps | `quiet_xshape_measured_fwd` | [Weights](stand06/best.msgpack), [checkpoint metadata](stand06/best.json), [resolved config](stand06/config.json), [experiment record](https://github.com/Dash-organisation/dash-reports/blob/main/docs/experiments/stand06_20261201_v1/STATUS.md) |
+| STAND-08 planted hold | 3284663 | 22,118,400 additional steps | `stand08_planted_hold` | [Weights](stand08_planted_hold/best.msgpack), [checkpoint metadata](stand08_planted_hold/best.json), [resolved config](stand08_planted_hold/config.json), [experiment record](https://github.com/Dash-organisation/dash-reports/blob/main/docs/experiments/stand08_20261209_planted_hold/STATUS.md) |
 
 Keep `best.msgpack` and `best.json` together. `BalanceRL/train.py` loads the weights and the observation normalizer from this pair. Each `config.json` records the original settings. The training CLI takes those settings through the preset and optional overrides. The STAND-06 config comes from `best.json` and matches the preset resolved from the frozen training source. The STAND-08 config is the original run file.
 
