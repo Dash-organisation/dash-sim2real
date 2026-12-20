@@ -96,7 +96,7 @@ The folders keep their names from the old repo, because paths in the code and on
 | `dash-01CAD/` | model of the current robot: homing v8 export (web UI twin), meshes, `dash01.xml` |
 | `BalanceRL/` | standing training (STAND, QUIET) and the `stand_*.xml` plants |
 | `RLframework/` | locomotion training (STOP, GAIT, SPEED, WALK, CLEARANCE), without `results/` |
-| `checkpoints/` | STAND-03/04 and QUIET-01v2 `best.msgpack` files, parents for a warm start |
+| `checkpoints/` | parents for a warm start: STAND-03/04 and QUIET-01v2 `best.msgpack` files, STAND-06 and STAND-08 with their `best.json` ([`checkpoints/README.md`](checkpoints/README.md)) |
 | `tools/` | repo tooling: git hooks, `install-hooks.sh`; bench, twin and validation tools |
 | `docs/sim2real/` | state of the robot tests, open gaps, dated journals, analyses and logs (in French, with English summaries) |
 | `docs/howto/` | procedures: run the demo, continue the training, test the drives again |
