@@ -1,13 +1,13 @@
 # HISTORY — DASH-01 timeline
 
-One line per milestone. The details, with the full git history from before the migration, are in two archive repos: [`nathmo/running_robot`](https://github.com/nathmo/running_robot) (Nathann's era, up to 2026-09-30) and [`leorizkallah/DASH-01`](https://github.com/leorizkallah/DASH-01) (October–November 2026: Léo-Paul's RL branches). Tim's `homing-v7` and `policy-worker` branches were never pushed: their final state is the first two commits of this repo (`controller/` at `cfd33c9`, then at `b25d404`), and the commits along the way are described in `docs/sim2real/`. Missing dates are still to be filled in.
+One line per milestone. The details, with the full git history from before the migration, are in two archive repos: [`nathmo/running_robot`](https://github.com/nathmo/running_robot) (Nathann's era, up to 2026-09-30) and [`leorizkallah/DASH-01`](https://github.com/leorizkallah/DASH-01) (October–November 2026: Léo-Paul's RL branches). Tim's `homing-v7` and `policy-worker` branches were never pushed: their final state is the first two commits of this repo (`controller/` at `cfd33c9`, then at `b25d404`), and the commits along the way are described in `docs/sim2real/`.
 
 | When | Milestone | Where to read more |
 | --- | --- | --- |
 | before 2026 | **Theses of Nathann Morand and Max Aebi**: V1 robot, RL sprint m1→m6, Fourier gait, `walk_mit`, `leg2d`; 3 m/s in simulation, with a historical wall at m3 | theses not published; `training/`, `walk_mit/`, `leg2d/`, `walk_v2/`, `rl/` stacks in [`nathmo/running_robot`](https://github.com/nathmo/running_robot) (removed from the tree on 2026-09-17, `0031885`) |
 | 2026-09-17 | Nathann creates `RLframework/` (`7180ee5`) | `RLframework/` |
 | 2026-09-24 | Nathann creates `BalanceRL/` (`356c10f`) | `BalanceRL/` |
-| to be filled in | **Tim's V2 rebuild**: hip, foot, homing v7 then v8, locked ankle | `dash-01CAD/homing/dash01_homing_v8/`, `controller/README.md` |
+| 2026-10-12 to 11-04 | **Tim's V2 rebuild**: hip, foot, homing v7 then v8, locked ankle (Fusion v34 on 10-12, homing v7 on 10-27, xshape v8 on 11-04, [`dash-cad/CHANGELOG.md`](https://github.com/Dash-organisation/dash-cad/blob/main/CHANGELOG.md)) | `dash-01CAD/homing/dash01_homing_v8/`, `controller/README.md` |
 | 2026-10-02 to 10-12 | Léo-Paul, **STOP-01 to 06** series (stopping and holding: PPO, imitation, rehearsal) | `docs/rl/EXPERIMENTS.md`, `dash-reports/docs/experiments/` |
 | 2026-10-14 to 10-19 | **GAIT-01 to 11**, **SPEED-01**, **WALK-01** (walking on the CAD-v2 plant) | same |
 | 2026-10-25 to 10-27 | **CLEARANCE-01/02** (lifting the foot while walking) | same |
