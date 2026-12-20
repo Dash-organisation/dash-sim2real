@@ -3,7 +3,7 @@
 
     python tools/mit_bench/stability_map.py a.npz [b.npz ...] [--out DIR]
 
-Plan: Claude outputs/DASH01_plan_calibration_boucle_courant.md §3.6. One session = one current-loop
+Procedure: tools/mit_bench/README.md, "Phase B" and "Analyse". One session = one current-loop
 setting (Kp_I / Ki_I, named by the session's --tag). For each session and each (kp_MIT, kd_MIT)
 pair: the largest Iq still stable, the first damped Iq, the first sustained Iq; and, per point, the
 extinction time after the target kick (how close the threshold is above the last stable Iq).

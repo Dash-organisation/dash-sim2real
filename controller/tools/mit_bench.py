@@ -49,7 +49,7 @@ SAFETY (every guard is exercised by fixed_gait/webui/tests/test_mit_bench.py on 
   phenomenon under test); temperature, error code, silence, a foreign command, an exception or a
   second Ctrl+C stop the whole session.
 
-PHASE B: BLOCKED CAM (plan: Claude outputs/DASH01_plan_calibration_boucle_courant.md). The left cam,
+PHASE B: BLOCKED CAM (procedure: tools/mit_bench/README.md, "Phase B"). The left cam,
 on the robot, tibia unlinked, rests against a rigid stop fixed to the frame. Since Iq = kp_MIT x
 offset (journal 2026-11-30 §5.3), a MIT target placed BEHIND the stop by d = Iq / kp_MIT gives a
 known static current with no mass, and if the stop gives way the cam only travels d.
@@ -869,7 +869,7 @@ def summary_lines(table):
 
 
 # ---------------------------------------------------------------- phase B: blocked cam
-# Plan: Claude outputs/DASH01_plan_calibration_boucle_courant.md. Iq = kp_MIT x offset (journal
+# Procedure: tools/mit_bench/README.md, "Phase B". Iq = kp_MIT x offset (journal
 # 2026-11-30 §5.3): a MIT target BEHIND the stop by d = Iq / kp_MIT holds a known current.
 BLOCKED_IQ_MAX = 12.0            # A. The stop's limit, set by the operator: nothing above, ever.
 BLOCKED_DTHETA_MAX_DEG = 15.0    # target offset behind the stop, at most
